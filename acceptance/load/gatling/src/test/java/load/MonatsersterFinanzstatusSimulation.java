@@ -16,14 +16,14 @@ import static io.gatling.javaapi.core.CoreDsl.atOnceUsers;
 import static io.gatling.javaapi.core.CoreDsl.constantConcurrentUsers;
 import static io.gatling.javaapi.core.CoreDsl.details;
 import static io.gatling.javaapi.core.CoreDsl.exec;
-import static io.gatling.javaapi.core.CoreDsl.feeder;
 import static io.gatling.javaapi.core.CoreDsl.jsonPath;
+import static io.gatling.javaapi.core.CoreDsl.listFeeder;
 import static io.gatling.javaapi.core.CoreDsl.pause;
 import static io.gatling.javaapi.core.CoreDsl.rampConcurrentUsers;
 import static io.gatling.javaapi.core.CoreDsl.scenario;
 import static io.gatling.javaapi.http.HttpDsl.http;
 import static io.gatling.javaapi.http.HttpDsl.status;
-import static io.gatling.javaapi.core.CoreDsl.injectClosed;
+import static io.gatling.javaapi.core.CoreDsl.injectOpen;
 
 /**
  * Lasttest „Monatserster Finanzstatus“ nach dem Steckbrief
@@ -81,7 +81,7 @@ public class MonatsersterFinanzstatusSimulation extends Simulation {
                     .check(status().is(204)));
 
     private final ScenarioBuilder szenario = scenario("Monatserster Finanzstatus")
-            .feed(feeder(nutzerListe()).circular())
+            .feed(listFeeder(nutzerListe()).circular())
             .exec(http("POST /api/anmeldung")
                     .post("/api/anmeldung")
                     .body(StringBody("{\"kennung\":\"#{kennung}\",\"pin\":\"#{pin}\"}"))
@@ -105,7 +105,7 @@ public class MonatsersterFinanzstatusSimulation extends Simulation {
 
     {
         setUp(
-                vorbereitung.injectClosed(atOnceUsers(1))
+                vorbereitung.injectOpen(atOnceUsers(1))
         )
                 .andThen(
                         szenario.injectClosed(
