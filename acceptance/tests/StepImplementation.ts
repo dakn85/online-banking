@@ -900,12 +900,13 @@ export default class StepImplementation {
     await page.locator('.tageslimit').waitFor();
   }
 
-  /** Gibt den Betrag so ein, wie er im Szenario steht, und wählt „Speichern“; wartet auf die neu gezeichnete Seite. */
+  /** Gibt den Betrag so ein, wie er im Szenario steht, und wählt „Speichern“; wartet auf die neu gezeichnete Seite.
+   * „leer“ steht für das leere Feld aus UC-015 A1 („Das Feld … ist leer“). */
   @Step('Die Kundin setzt das Tageslimit auf <betrag>')
   public async tageslimitSetzen(betrag: string) {
     const page = await this.tageslimitSeite();
     const form = page.getByRole('form', { name: 'Tageslimit ändern' });
-    await form.getByLabel('Neues Tageslimit in Euro').fill(text(betrag));
+    await form.getByLabel('Neues Tageslimit in Euro').fill(text(betrag).trim() === 'leer' ? '' : text(betrag));
     await page.locator('.tageslimit').evaluate(e => e.setAttribute('data-alt', ''));
     await form.getByRole('button', { name: 'Speichern' }).click();
     await page.locator('.tageslimit:not([data-alt])').waitFor();
