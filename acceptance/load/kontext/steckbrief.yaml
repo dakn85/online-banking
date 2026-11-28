@@ -20,3 +20,13 @@ tests:
         value: Anmeldung über POST /api/anmeldung; jeder virtuelle Nutzer meldet sich einmal an und bleibt angemeldet.
         by: Mandanten Admin
         at: 2026-11-28T19:17:43.528Z
+      - questionId: randbedingungen.aufraeumen
+        question: Dürfen Lastläufe Daten auf default liegen lassen?
+        value: "Der Test legt keine Daten an: die Anmeldung erzeugt nur eine Sitzung, Konten und Umsätze werden nur gelesen."
+        by: Mandanten Admin
+        at: 2026-11-28T19:17:56.605Z
+      - questionId: randbedingungen.testdaten
+        question: Mit welchen Testnutzern meldet sich der Test an?
+        value: Alle virtuellen Nutzer melden sich mit demselben Testnutzer an.
+        by: Mandanten Admin
+        at: 2026-11-28T19:18:05.525Z
