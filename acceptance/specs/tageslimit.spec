@@ -49,3 +49,20 @@ Tags: UC-015, PK-46, NFR-001
 
 * Testdaten sind zurückgesetzt
 * Das Tageslimit ist ohne Anmeldung nicht erreichbar
+
+## Ein ungültiges Tageslimit wird abgelehnt und das bisherige Limit bleibt
+Tags: UC-015, BR-0070, A1, PK-92
+
+| betrag    |
+|-----------|
+|           |
+| -100,00 € |
+| 500,123 € |
+
+* Testdaten sind zurückgesetzt
+* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* Die Kundin öffnet das Tageslimit
+* Die Kundin setzt das Tageslimit auf "1.000,00 €"
+* Die Kundin setzt das Tageslimit auf <betrag>
+* Das Tageslimit zeigt die Meldung "Das Tageslimit muss zwischen 0,00 EUR und 5.000,00 EUR liegen."
+* Das Tageslimit zeigt das aktuelle Limit "1.000,00 €" und das Standardlimit "5.000,00 €"
