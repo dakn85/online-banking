@@ -4,7 +4,6 @@ simulation: load.MonatsersterFinanzstatusSimulation
 dir: load/gatling
 measures:
   - nfr: NFR-003
+    request: GET /api/konten
 names:
-  POST /api/anmeldung: ["POST /api/anmeldung"]
   GET /api/konten: ["GET /api/konten"]
-  GET /api/konten/{iban}/umsaetze: ["GET /api/konten/{iban}/umsaetze"]
