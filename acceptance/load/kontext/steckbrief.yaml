@@ -30,3 +30,8 @@ tests:
         value: Alle virtuellen Nutzer melden sich mit demselben Testnutzer an.
         by: Mandanten Admin
         at: 2026-11-28T19:18:05.525Z
+    needs:
+      lastmodell:
+        value: "Offenes Modell: in 30 s von 1 auf 20 neue Kundinnen pro Sekunde steigern, dann 2 min bei 20/s halten. Jede Kundin: Anmeldung, Konten, Umsätze des ersten Kontos, 1 s Denkzeit dazwischen. p95 je Anfrage unter 500 ms, Serverfehler unter 0,5 %."
+        by: Mandanten Admin
+        at: 2026-11-28T19:18:21.266Z
