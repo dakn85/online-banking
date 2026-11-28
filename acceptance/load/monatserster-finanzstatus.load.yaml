@@ -1,0 +1,10 @@
+title: Monatserster Finanzstatus
+tool: gatling
+simulation: load.MonatsersterFinanzstatusSimulation
+dir: load/gatling
+measures:
+  - nfr: NFR-003
+names:
+  POST /api/anmeldung: ["POST /api/anmeldung"]
+  GET /api/konten: ["GET /api/konten"]
+  GET /api/konten/{iban}/umsaetze: ["GET /api/konten/{iban}/umsaetze"]
