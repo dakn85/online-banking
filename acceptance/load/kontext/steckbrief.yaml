@@ -1,0 +1,22 @@
+# Steckbrief der Lasttests: Antworten und Festlegungen. Gepflegt über die Seite Last und den Testautor.
+# Antworten auf Fragen, die für das Projekt gelten, gelten für jeden Lasttest des Projekts.
+tests:
+  load/kontostand-am-monatsersten.load.yaml:
+    draft:
+      title: Kontostand am Monatsersten
+      goal: Hält das Banking 50 Kundinnen pro Sekunde, die sich anmelden, ihre Konten abrufen und die letzten Umsätze ansehen? p95 unter 500 ms, keine Serverfehler.
+      tool: gatling
+      from: frei
+      by: Mandanten Admin
+      at: 2026-11-28T19:17:21.898Z
+    answers:
+      - questionId: ablauf.anfragen
+        question: Welche Anfragen soll der Test schicken?
+        value: POST /api/anmeldung, dann GET /api/konten, dann GET /api/konten/{iban}/umsaetze für das erste Konto
+        by: Mandanten Admin
+        at: 2026-11-28T19:17:35.226Z
+      - questionId: anfragen.anmeldung
+        question: Wie meldet sich der Test an?
+        value: Anmeldung über POST /api/anmeldung; jeder virtuelle Nutzer meldet sich einmal an und bleibt angemeldet.
+        by: Mandanten Admin
+        at: 2026-11-28T19:17:43.528Z
