@@ -15,3 +15,18 @@ tests:
         value: POST /api/anmeldung → GET /api/konten → GET /api/konten/{iban}/umsaetze
         by: Mandanten Admin
         at: 2026-11-28T22:55:58.279Z
+      - questionId: anfragen.anmeldung
+        question: Wie meldet sich der Test an?
+        value: Anmeldung über POST /api/anmeldung; jeder virtuelle Nutzer meldet sich einmal an und bleibt angemeldet.
+        by: Mandanten Admin
+        at: 2026-11-28T22:56:07.393Z
+      - questionId: lastmodell.dauer
+        question: Wie lange soll der Test die Last halten?
+        value: 200 Nutzer, 30 s Anstieg, 2 min halten, 1–2 s Denkzeit, p95 ≤ 500 ms, höchstens 0,5 % Fehler
+        by: Mandanten Admin
+        at: 2026-11-28T22:56:17.708Z
+      - questionId: randbedingungen.testdaten
+        question: Reichen die Testnutzer für 200 gleichzeitige Nutzer?
+        value: Testnutzer lasttest-001 bis lasttest-200, PIN aus dem Zugang LASTTEST_PIN. Der Test liest nur; im Setup einmal POST /api/test/lasttest/reset.
+        by: Mandanten Admin
+        at: 2026-11-28T22:56:28.628Z
