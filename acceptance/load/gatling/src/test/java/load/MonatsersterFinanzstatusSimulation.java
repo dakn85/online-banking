@@ -1,9 +1,14 @@
 package load;
 
 import io.gatling.javaapi.core.ScenarioBuilder;
+import io.gatling.javaapi.core.Session;
 import io.gatling.javaapi.core.Simulation;
 import io.gatling.javaapi.http.HttpProtocolBuilder;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -12,7 +17,6 @@ import java.util.Map;
 import java.util.Objects;
 
 import static io.gatling.javaapi.core.CoreDsl.StringBody;
-import static io.gatling.javaapi.core.CoreDsl.atOnceUsers;
 import static io.gatling.javaapi.core.CoreDsl.constantConcurrentUsers;
 import static io.gatling.javaapi.core.CoreDsl.details;
 import static io.gatling.javaapi.core.CoreDsl.exec;
@@ -23,7 +27,6 @@ import static io.gatling.javaapi.core.CoreDsl.rampConcurrentUsers;
 import static io.gatling.javaapi.core.CoreDsl.scenario;
 import static io.gatling.javaapi.http.HttpDsl.http;
 import static io.gatling.javaapi.http.HttpDsl.status;
-import static io.gatling.javaapi.core.CoreDsl.injectOpen;
 
 /**
  * Lasttest „Monatserster Finanzstatus“ nach dem Steckbrief
@@ -74,12 +77,6 @@ public class MonatsersterFinanzstatusSimulation extends Simulation {
             .userAgentHeader("Gatling Lasttest Monatserster Finanzstatus")
             .disableCaching();
 
-    /** Lastdaten einmal zuruecksetzen (nur Testbetrieb), vor der Last, ohne Zeit- oder Fehlerziel. */
-    private final ScenarioBuilder vorbereitung = scenario("Vorbereitung Lastdaten")
-            .exec(http("POST /api/test/lasttest/reset")
-                    .post("/api/test/lasttest/reset")
-                    .check(status().is(204)));
-
     private final ScenarioBuilder szenario = scenario("Monatserster Finanzstatus")
             .feed(listFeeder(nutzerListe()).circular())
             .exec(http("POST /api/anmeldung")
@@ -91,7 +88,7 @@ public class MonatsersterFinanzstatusSimulation extends Simulation {
                     .get("/api/konten")
                     .check(status().is(200))
                     .check(jsonPath("$.konten[?(@.art == 'Girokonto')].iban").findAll().saveAs("girokonten")))
-            .exec((io.gatling.javaapi.core.Session session) -> {
+            .exec((Session session) -> {
                 List<String> girokonten = session.getList("girokonten");
                 if (girokonten == null || girokonten.isEmpty()) {
                     return session.markAsFailed();
@@ -105,14 +102,11 @@ public class MonatsersterFinanzstatusSimulation extends Simulation {
 
     {
         setUp(
-                vorbereitung.injectOpen(atOnceUsers(1))
-        )
-                .andThen(
-                        szenario.injectClosed(
-                                rampConcurrentUsers(0).to(NUTZER).during(Duration.ofSeconds(30)),
-                                constantConcurrentUsers(NUTZER).during(Duration.ofMinutes(2))
-                        )
+                szenario.injectClosed(
+                        rampConcurrentUsers(0).to(NUTZER).during(Duration.ofSeconds(30)),
+                        constantConcurrentUsers(NUTZER).during(Duration.ofMinutes(2))
                 )
+        )
                 .protocols(httpProtokoll)
                 .maxDuration(Duration.ofMinutes(5))
                 .assertions(
@@ -123,5 +117,34 @@ public class MonatsersterFinanzstatusSimulation extends Simulation {
                         details("GET /api/konten/{iban}/umsaetze").responseTime().percentile(95.0).lt(500),
                         details("GET /api/konten/{iban}/umsaetze").failedRequests().percent().lt(0.5)
                 );
+    }
+
+    /**
+     * Einmalige Vorbereitung vor der Last: Lastdaten zuruecksetzen
+     * (POST /api/test/lasttest/reset, nur Testbetrieb). Nicht gemessen, ohne
+     * Zeit- oder Fehlerziel.
+     */
+    @Override
+    public void before() {
+        try {
+            HttpClient client = HttpClient.newBuilder()
+                    .connectTimeout(Duration.ofSeconds(10))
+                    .build();
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(BASIS_URL + "/api/test/lasttest/reset"))
+                    .timeout(Duration.ofSeconds(30))
+                    .POST(HttpRequest.BodyPublishers.noBody())
+                    .build();
+            HttpResponse<String> antwort = client.send(request, HttpResponse.BodyHandlers.ofString());
+            if (antwort.statusCode() != 204) {
+                throw new IllegalStateException(
+                        "Lastdaten liessen sich nicht zuruecksetzen (Status " + antwort.statusCode()
+                                + ", laeuft der Dienst mit TEST_MODE=1?)");
+            }
+        } catch (IllegalStateException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IllegalStateException("Lastdaten liessen sich nicht zuruecksetzen: " + e.getMessage(), e);
+        }
     }
 }
