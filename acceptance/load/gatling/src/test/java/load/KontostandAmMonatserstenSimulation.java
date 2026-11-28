@@ -8,6 +8,7 @@ import io.gatling.javaapi.core.Simulation;
 import io.gatling.javaapi.http.HttpProtocolBuilder;
 
 import java.time.Duration;
+import java.util.Objects;
 
 /**
  * Lasttest „Kontostand am Monatsersten“ nach load/kontext/steckbrief.yaml.
