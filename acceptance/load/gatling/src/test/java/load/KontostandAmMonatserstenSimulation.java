@@ -22,7 +22,7 @@ import java.time.Duration;
 public class KontostandAmMonatserstenSimulation extends Simulation {
 
     private static final String BASIS_URL = System.getenv("BANKING_URL");
-    private static final String KENNUNG = System.getenv().getOrDefault("LASTTEST_KENNUNG", "lasttest-001");
+    private static final String KENNUNG = Objects.requireNonNullElse(System.getenv("LASTTEST_KENNUNG"), "lasttest-001");
     private static final String PIN = System.getenv("LASTTEST_PIN");
 
     private static final String ANMELDUNG = "Anmeldung";
