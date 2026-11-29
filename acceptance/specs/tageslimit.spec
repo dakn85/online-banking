@@ -10,15 +10,19 @@ Tags: UC-015, PK-46, BR-0070
 * Das Tageslimit zeigt das aktuelle Limit "5.000,00 €" und das Standardlimit "5.000,00 €"
 
 ## Die Kundin senkt ihr Tageslimit
-
 Tags: UC-015, PK-46, BR-0070
+
+| betrag     |
+|------------|
+| 1.000,00 € |
+| 1.234,56 € |
 
 * Testdaten sind zurückgesetzt
 * "lena.hoffmann" meldet sich mit der PIN "24680" an
 * Die Kundin öffnet das Tageslimit
-* Die Kundin setzt das Tageslimit auf "1.000,00 €"
+* Die Kundin setzt das Tageslimit auf <betrag>
 * Das Tageslimit zeigt die Meldung "Tageslimit gespeichert."
-* Das Tageslimit zeigt das aktuelle Limit "1.000,00 €" und das Standardlimit "5.000,00 €"
+* Das Tageslimit zeigt das aktuelle Limit <betrag> und das Standardlimit "5.000,00 €"
 
 ## Die Kundin hebt ihr gesenktes Tageslimit bis zum Standardlimit an
 
