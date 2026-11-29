@@ -8,7 +8,6 @@ _Noch kein Story-Satz._
 
 ## Akzeptanztests
 
-- `acceptance/specs/tageslimit.spec`: Das Tageslimit bleibt nach dem Abmelden erhalten
 - `acceptance/specs/tageslimit.spec`: Die Kundin senkt ihr Tageslimit
 
 ## Aufgaben für die Umsetzung

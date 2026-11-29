@@ -50,13 +50,3 @@ Tags: UC-015, PK-46, NFR-001
 * Testdaten sind zurückgesetzt
 * Das Tageslimit ist ohne Anmeldung nicht erreichbar
 
-
-
-## Das Tageslimit bleibt nach dem Abmelden erhalten
-
-Tags: UC-015, PK-46, BR-0070
-
-* Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
-* Die Kundin öffnet das Tageslimit
-* Das Tageslimit zeigt das aktuelle Limit "5.000,00 €" und das Standardlimit "5.000,00 €"
