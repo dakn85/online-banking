@@ -6,10 +6,6 @@
 
 _Noch kein Story-Satz._
 
-## Akzeptanztests
-
-- `acceptance/specs/postfach.spec`: DELETE /api/nachrichten/{nachrichtId} mit ungültiger Kennung antwortet mit 400 (Härtung B)
-
 ## Aufgaben für die Umsetzung
 
 - [ ] Fehlende Steps der Akzeptanztests mit Tag PK-99 implementieren

@@ -180,7 +180,7 @@ Tags: UC-020, PK-57
 * "lena.hoffmann" meldet sich mit der PIN "24680" an
 * Die Kundin ruft "PATCH /api/nachrichten/N-01234567890123456789012345678901234" mit einer ungültigen Nachrichten-Kennung auf und erhält Status "400"
 
-## DELETE /api/nachrichten/{nachrichtId} mit ungültiger Kennung antwortet mit 400 (Härtung B)
+## DELETE /api/nachrichten/{nachrichtId} mit ungültiger Kennung antwortet mit 400
 
 Tags: UC-020, PK-57
 
