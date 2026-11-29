@@ -1,5 +1,7 @@
 # Postfach
 
+Nachrichten der Bank an die Kundin; ungelesene stehen oben und sind fett.
+
 ## Das Postfach zeigt die Nachrichten der Kundin, neueste zuerst
 
 Tags: UC-020, PK-57
