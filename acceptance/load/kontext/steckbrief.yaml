@@ -1,0 +1,17 @@
+# Steckbrief der Lasttests: Antworten und Festlegungen. Gepflegt über die Seite Last und den Testautor.
+# Antworten auf Fragen, die für das Projekt gelten, gelten für jeden Lasttest des Projekts.
+tests:
+  load/umbuchung-spitze-b-ueber-100.load.yaml:
+    draft:
+      title: Umbuchung/Spitze <b>&Über "100%"
+      goal: Hält die Umbuchung zwischen eigenen Konten 20 gleichzeitige Kundinnen aus?
+      tool: k6
+      from: frei
+      by: Mandanten Admin
+      at: 2026-11-29T09:48:53.288Z
+    answers:
+      - questionId: ablauf.anfragen
+        question: Welche Anfragen soll der Test schicken?
+        value: POST /api/umbuchungen
+        by: Mandanten Admin
+        at: 2026-11-29T09:49:05.360Z
