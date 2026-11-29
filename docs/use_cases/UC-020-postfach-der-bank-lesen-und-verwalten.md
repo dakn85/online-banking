@@ -108,7 +108,7 @@ sequenceDiagram
 
 ### Fehlschlag
 
-- Keine Nachricht ist als gelesen markiert oder gelöscht; die Kundin bleibt im Postfach.
+- Keine Nachricht ist als gelesen oder ungelesen markiert und keine ist gelöscht; der Lesestatus bleibt wie vor der Aktion, die Kundin bleibt im Postfach.
 
 ## Geschäftsregeln
 
@@ -118,11 +118,11 @@ Der Dienst liefert, markiert als gelesen und löscht nur Nachrichten der angemel
 
 ### BR-0086: Zahl ungelesener Nachrichten
 
-Als ungelesen zählt jede Nachricht der angemeldeten Kundin mit Lesestatus false; gelöschte Nachrichten zählen nicht. Der Dienst nennt die Zahl als anzahlUngelesen in der Antwort auf GET /api/nachrichten. Die Zahl sinkt beim Öffnen und beim Löschen einer ungelesenen Nachricht.
+Als ungelesen zählt jede Nachricht der angemeldeten Kundin mit Lesestatus false; gelöschte Nachrichten zählen nicht. Der Dienst nennt die Zahl als anzahlUngelesen in der Antwort auf GET /api/nachrichten. Die Zahl sinkt beim Öffnen und beim Löschen einer ungelesenen Nachricht und steigt beim Markieren einer gelesenen Nachricht als ungelesen um eins.
 
-### BR-0087: Lesestatus beim Öffnen
+### BR-0087: Lesestatus beim Öffnen und Markieren als ungelesen
 
-Eine Nachricht gilt als gelesen, sobald die Kundin sie öffnet: der Dienst setzt den Lesestatus auf true und speichert ihn. Eine eigene Aktion zum Markieren gibt es nicht, ein Zurücksetzen auf ungelesen auch nicht. Öffnet die Kundin eine gelesene Nachricht erneut, bleibt der Lesestatus true, die Zahl ungelesener Nachrichten unverändert und der Dienst antwortet mit 200.
+Eine Nachricht gilt als gelesen, sobald die Kundin sie öffnet: der Dienst setzt den Lesestatus auf true und speichert ihn. Markiert die Kundin eine Nachricht als ungelesen, setzt der Dienst den Lesestatus auf false und speichert ihn. Ein schon erreichter Lesestatus bleibt unverändert, die Zahl ungelesener Nachrichten ändert sich dann nicht, und der Dienst antwortet auch dann mit 200.
 
 ## Weitere Prüfungen
 

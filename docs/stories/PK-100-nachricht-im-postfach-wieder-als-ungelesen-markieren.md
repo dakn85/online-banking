@@ -22,7 +22,9 @@ Filter oder Ansicht nur ungelesener Nachrichten: Die Idee nennt keine Filterung 
 | NachrichtLesestatus | Neu | Schema neu |
 | Nachricht | Geändert | Beschreibung geändert, Attribut gelesen geändert, Einschränkungen geändert |
 | Postfach | Geändert | Aktion Als ungelesen markieren neu, Skizze geändert |
-| UC-020 Postfach der Bank lesen und verwalten | Geändert | A4 geändert, A5 geändert, A7 neu: Nachricht als ungelesen markieren, und 2 weitere |
+| UC-020 Postfach der Bank lesen und verwalten | Geändert | A4 geändert, A5 geändert, A7 neu: Nachricht als ungelesen markieren, und 5 weitere |
+| BR-0086 Zahl ungelesener Nachrichten | Geändert | Text geändert |
+| BR-0087 Lesestatus beim Öffnen und Markieren als ungelesen | Geändert | Titel geändert, Text geändert |
 | Vision | Geändert | Abschnitt „Abgrenzung“ geändert |
 
 ## Akzeptanztests
@@ -49,6 +51,21 @@ Filter oder Ansicht nur ungelesener Nachrichten: Die Idee nennt keine Filterung 
 - [ ] UC-020: A7 neu: Nachricht als ungelesen markieren
 - [ ] UC-020: Sequenzdiagramm geändert
 - [ ] UC-020: Erfolg 1 geändert
+- [ ] UC-020: Fehlschlag 1 geändert
+- [ ] UC-020: BR-0086 geändert
+- [ ] UC-020: BR-0087 geändert
+- [ ] BR-0086: Text geändert
+- [ ] BR-0087: Titel geändert
+- [ ] BR-0087: Text geändert
 - [ ] Vision: Abgrenzung geändert
 - [ ] Fehlende Steps der Akzeptanztests mit Tag PK-100 implementieren
 - [ ] Alle Akzeptanztests mit Tag PK-100 grün
+
+## Entscheidungen
+
+- BR-0087 verbietet heute ausdrücklich das Markieren als ungelesen; die Story führt es ein. Wie soll die Regel lauten? (Aussage „BR-0087 sagt: „Eine eigene Aktion zum Markieren gibt es nicht, ein Zurücksetzen “)
+  **Antwort:** BR-0087 wird ersetzt: Öffnen setzt gelesen true, Markieren als ungelesen setzt gelesen false; ein schon erreichter Lesestatus bleibt unverändert, der Dienst antwortet mit 200.
+  _→ eingearbeitet in UC-020, BR-0086, BR-0087_
+- BR-0086 nennt nur das Sinken der Zahl; das Markieren als ungelesen lässt sie steigen. Wie soll die Regel lauten? (Aussage „BR-0086 sagt: „Die Zahl sinkt beim Öffnen und beim Löschen einer ungelesenen Nac“)
+  **Antwort:** BR-0086 wird ergänzt: Die Zahl sinkt beim Öffnen und beim Löschen einer ungelesenen Nachricht und steigt beim Markieren einer gelesenen Nachricht als ungelesen um eins.
+  _→ eingearbeitet in UC-020, BR-0086, BR-0087_
