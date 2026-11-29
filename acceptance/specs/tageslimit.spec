@@ -59,3 +59,13 @@ Tags: UC-015
 * "lena.hoffmann" meldet sich mit der PIN "24680" an
 * Die Kundin öffnet das Tageslimit
 * Die Kundin setzt das Tageslimit auf "0,00 €"
+
+
+## Die Kundin sieht ihr Tageslimit nach erneuter Anmeldung
+
+Tags: UC-015, PK-46, BR-0070
+
+* Testdaten sind zurückgesetzt
+* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* Die Kundin öffnet das Tageslimit
+* Das Tageslimit zeigt das aktuelle Limit "5.000,00 €" und das Standardlimit "5.000,00 €"
