@@ -9,6 +9,7 @@ _Noch kein Story-Satz._
 ## Akzeptanztests
 
 - `acceptance/specs/tageslimit.spec`: Die Kundin senkt ihr Tageslimit
+- `acceptance/specs/tageslimit.spec`: Die Kundin setzt das Tageslimit auf null
 
 ## Aufgaben für die Umsetzung
 
