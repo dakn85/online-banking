@@ -48,19 +48,19 @@
 
 ### A4: Nachricht nicht vorhanden
 
-**Auslöser:** Die Kennung der gewählten Nachricht ist unbekannt oder gehört einer anderen Kundin, etwa weil die Nachricht inzwischen gelöscht ist; PATCH und DELETE antworten mit 404 (BR-0085). (Schritt 3).  
+**Auslöser:** Die Kennung der gewählten Nachricht ist unbekannt oder gehört einer anderen Kundin, etwa weil die Nachricht inzwischen gelöscht ist; PATCH und DELETE antworten mit 404 (BR-0085). (Schritt 2).  
 **Ablauf:**
 
 1. Das System ändert nichts und zeigt das Postfach mit der aktuellen Liste und Zahl neu.
-2. Die Kundin wählt eine andere Nachricht; der Ablauf geht bei Schritt 3 weiter, oder sie bricht ab.
+2. Die Kundin wählt eine andere Nachricht oder ein anderes Ziel für ihre Aktion; der Ablauf geht bei Schritt 2 oder 3 weiter, oder sie bricht ab.
 
-### A5: Formatfehler der Nachrichten-Kennung
+### A5: Formatfehler der Kennung oder des Lesestatus
 
-**Auslöser:** Die Kennung der Nachricht verletzt die Feldregeln des Datenmodells (Nachricht.nachrichtId); PATCH und DELETE antworten mit 400. (Schritt 3).  
+**Auslöser:** Die Kennung der Nachricht verletzt die Feldregeln des Datenmodells (Nachricht.nachrichtId), oder der Auftrag verletzt sie (Nachricht.gelesen fehlt oder ist kein Wahrheitswert); PATCH und DELETE antworten mit 400. (Schritt 2).  
 **Ablauf:**
 
 1. Das System ändert nichts und zeigt das Postfach mit der aktuellen Liste und Zahl neu.
-2. Die Kundin wählt eine andere Nachricht; der Ablauf geht bei Schritt 3 weiter, oder sie bricht ab.
+2. Die Kundin wählt eine andere Nachricht oder ein anderes Ziel für ihre Aktion; der Ablauf geht bei Schritt 2 oder 3 weiter, oder sie bricht ab.
 
 ### A6: Keine Nachrichten
 
@@ -69,6 +69,13 @@
 
 1. Das System zeigt statt der Tabelle den Hinweis „Keine Nachrichten.“ und die Zahl ungelesener Nachrichten 0; die Navigation zeigt den Eintrag „Postfach“ ohne Zahl (BR-0086).
 2. Die Auswahllisten „Nachricht zum Öffnen“ und „Nachricht zum Löschen“ sind leer, „Öffnen“ und „Löschen“ sind nicht auswählbar, ein vorher angezeigter Text der Nachricht wird geleert; die Kundin verlässt das Postfach über die Navigation.
+
+### A7: Nachricht als ungelesen markieren
+
+**Auslöser:** Die Kundin wählt an einer Nachricht „Als ungelesen markieren“. (Schritt 2).  
+**Ablauf:**
+
+1. Das System setzt den Lesestatus der Nachricht auf ungelesen (BR-0087) und zeigt die Nachrichten mit der Meldung „Nachricht als ungelesen markiert.“; war die Nachricht gelesen, steigt die Zahl ungelesener Nachrichten um eins (BR-0086).
 
 ## Sequenzdiagramm
 
@@ -80,9 +87,13 @@ sequenceDiagram
     banking->>banking: GET /api/nachrichten
     banking-->>kundin: Nachrichten mit Absender, Betreff, Datum und Lesestatus, Zahl ungelesener
     kundin->>banking: Nachricht öffnen
-    banking->>banking: PATCH /api/nachrichten/{nachrichtId}
+    banking->>banking: PATCH /api/nachrichten/{nachrichtId} mit gelesen true
     banking-->>kundin: Text der Nachricht, Lesestatus gelesen
-    alt Löschen bestätigt
+    alt Nachricht als ungelesen markiert
+        kundin->>banking: „Als ungelesen markieren“
+        banking->>banking: PATCH /api/nachrichten/{nachrichtId} mit gelesen false
+        banking-->>kundin: Lesestatus ungelesen, „Nachricht als ungelesen markiert.“
+    else Löschen bestätigt
         kundin->>banking: „Löschen“ und „Ja“
         banking->>banking: DELETE /api/nachrichten/{nachrichtId}
         banking-->>kundin: Nachrichten ohne die gelöschte, „Nachricht gelöscht.“
@@ -93,7 +104,7 @@ sequenceDiagram
 
 ### Erfolg
 
-- Die geöffnete Nachricht hat den Lesestatus gelesen, eine bestätigt gelöschte Nachricht ist aus dem Postfach entfernt, und die Zahl ungelesener Nachrichten in der Navigation stimmt mit dem Postfach überein.
+- Die geöffnete Nachricht hat den Lesestatus gelesen, war eine Nachricht als ungelesen markiert, hat sie den Lesestatus ungelesen, eine bestätigt gelöschte Nachricht ist aus dem Postfach entfernt, und die Zahl ungelesener Nachrichten in der Navigation stimmt mit dem Postfach überein.
 
 ### Fehlschlag
 

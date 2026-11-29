@@ -191,3 +191,36 @@ Tags: UC-020, PK-57
 * Testdaten sind zurückgesetzt
 * "lena.hoffmann" meldet sich mit der PIN "24680" an
 * Die Kundin ruft "DELETE /api/nachrichten/N-01234567890123456789012345678901234" mit einer ungültigen Nachrichten-Kennung auf und erhält Status "400"
+
+## Markieren als ungelesen macht eine gelesene Nachricht wieder ungelesen
+
+Tags: UC-020, PK-100, BR-0087, BR-0086
+
+* Testdaten sind zurückgesetzt
+* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* Die Kundin öffnet das Postfach
+* Die Kundin markiert die Nachricht "Ihr Kontoauszug für Oktober" als ungelesen
+* Das Postfach zeigt die Meldung "Nachricht als ungelesen markiert."
+* Das Postfach zeigt die Nachrichten
+| Absender                  | Betreff                                     | Datum      | Status    |
+|---------------------------|---------------------------------------------|------------|-----------|
+| Aventa Bank Kartenservice | Ihre Kreditkartenabrechnung liegt vor       | 17.11.2026 | ungelesen |
+| Aventa Bank               | Neue Sicherheitshinweise zum Online-Banking | 12.11.2026 | ungelesen |
+| Aventa Bank               | Ihr Kontoauszug für Oktober                 | 02.11.2026 | ungelesen |
+* Die Navigation zeigt am Eintrag Postfach "3"
+
+## Eine schon ungelesene Nachricht bleibt beim Markieren als ungelesen ungelesen
+
+Tags: UC-020, PK-100, BR-0087
+
+* Testdaten sind zurückgesetzt
+* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* Die Kundin öffnet das Postfach
+* Die Kundin markiert die Nachricht "Neue Sicherheitshinweise zum Online-Banking" als ungelesen
+* Das Postfach zeigt die Nachrichten
+| Absender                  | Betreff                                     | Datum      | Status    |
+|---------------------------|---------------------------------------------|------------|-----------|
+| Aventa Bank Kartenservice | Ihre Kreditkartenabrechnung liegt vor       | 17.11.2026 | ungelesen |
+| Aventa Bank               | Neue Sicherheitshinweise zum Online-Banking | 12.11.2026 | ungelesen |
+| Aventa Bank               | Ihr Kontoauszug für Oktober                 | 02.11.2026 | gelesen   |
+* Die Navigation zeigt am Eintrag Postfach "2"

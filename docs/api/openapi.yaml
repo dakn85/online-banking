@@ -979,9 +979,9 @@ paths:
         - UC-020
   /api/nachrichten/{nachrichtId}:
     patch:
-      summary: Nachricht öffnen und als gelesen markieren
-      description: "Öffnet die Nachricht der angemeldeten Kundin: setzt den Lesestatus auf gelesen und liefert die Nachricht mit ihrem Text. Der Aufruf braucht keinen Inhalt; bei einer schon gelesenen Nachricht ändert er nichts und antwortet ebenfalls mit 200. Eine Kennung außerhalb der Länge 1 bis 36 beantwortet der Dienst mit 400, eine wohlgeformte unbekannte Kennung oder eine Nachricht einer anderen Kundin mit 404, ohne gültige Sitzung mit 401."
-      operationId: nachrichtOeffnen
+      summary: "Lesestatus einer Nachricht setzen: gelesen oder ungelesen"
+      description: "Setzt den Lesestatus der Nachricht der angemeldeten Kundin auf den Wert im Auftrag: gelesen true beim Öffnen, gelesen false beim Markieren als ungelesen, und liefert die Nachricht mit ihrem Text und dem neuen Lesestatus. Ein schon erreichter Lesestatus bleibt unverändert; der Dienst antwortet auch dann mit 200. Eine Kennung außerhalb der Länge 1 bis 36 oder ein Auftrag ohne gelesen beantwortet der Dienst mit 400, eine wohlgeformte unbekannte Kennung oder eine Nachricht einer anderen Kundin mit 404, ohne gültige Sitzung mit 401."
+      operationId: nachrichtLesestatusSetzen
       tags:
         - Postfach
       parameters:
@@ -995,15 +995,16 @@ paths:
             maxLength: 36
       responses:
         "200":
-          description: Nachricht mit Lesestatus gelesen
+          description: Nachricht mit dem neuen Lesestatus
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Nachricht"
         "400":
-          description: Kennung verletzt die Feldregeln
+          description: Kennung oder Auftrag verletzen die Feldregeln
           x-rules:
             - Nachricht.nachrichtId
+            - Nachricht.gelesen
           content:
             application/json:
               schema:
@@ -1024,6 +1025,12 @@ paths:
                 $ref: "#/components/schemas/Fehler"
       x-use-cases:
         - UC-020
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NachrichtLesestatus'
+        required: true
     delete:
       summary: Nachricht löschen
       description: Löscht die Nachricht der angemeldeten Kundin endgültig; sie erscheint nicht mehr in der Liste und zählt nicht mehr als ungelesen. Eine Kennung außerhalb der Länge 1 bis 36 beantwortet der Dienst mit 400, eine wohlgeformte unbekannte Kennung oder eine Nachricht einer anderen Kundin mit 404, ohne gültige Sitzung mit 401.
@@ -2375,4 +2382,13 @@ components:
           type: string
       required:
         - eigenerName
+      type: object
+    NachrichtLesestatus:
+      description: Befehl zum Setzen des Lesestatus; kein Teil der Nachricht, sondern der Zielstatus der Aktion.
+      properties:
+        gelesen:
+          description: "Zielstatus der Nachricht: true öffnet und markiert als gelesen, false markiert als ungelesen"
+          type: boolean
+      required:
+        - gelesen
       type: object

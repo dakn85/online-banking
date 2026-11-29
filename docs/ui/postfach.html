@@ -15,12 +15,13 @@
     {"label":"Öffnen","useCase":"UC-020#3","operation":"PATCH /api/nachrichten/{nachrichtId}","screen":"postfach"},
     {"label":"Löschen","useCase":"UC-020","screen":"postfach"},
     {"label":"Ja","useCase":"UC-020","operation":"DELETE /api/nachrichten/{nachrichtId}","screen":"postfach"},
-    {"label":"Nein","useCase":"UC-020","screen":"postfach"}
+    {"label":"Nein","useCase":"UC-020","screen":"postfach"},
+    {"label":"Als ungelesen markieren","useCase":"UC-020","operation":"PATCH /api/nachrichten/{nachrichtId}","screen":"postfach"}
   ]
 } -->
 <header data-wf="kopf" data-erscheinen="einblenden">
   <h1>Postfach</h1>
-  <p>Nachrichten der Bank lesen und löschen. Die Navigation zeigt „Postfach (n)“ erst ab 1 ungelesenen Nachricht, sonst nur „Postfach“.</p>
+  <p>Nachrichten der Bank lesen, als ungelesen markieren und löschen. Die Navigation zeigt „Postfach (n)“ erst ab 1 ungelesenen Nachricht, sonst nur „Postfach“.</p>
 </header>
 <section data-wf="gruppe" data-erscheinen="aufsteigen">
   <h2>Ihre Nachrichten</h2>
@@ -29,9 +30,9 @@
   </dl>
   <div data-wf="spalten" data-teilung="1-1">
     <ul data-wf="liste" data-hover="anheben" data-zeichen="initialen">
-      <li><strong title="Betreff">Ihre Kreditkartenabrechnung liegt vor</strong><span title="Absender">Aventa Bank Kartenservice</span><small title="Datum">17.11.2026</small><small title="Status">ungelesen</small><button data-symbol="muell">Löschen</button></li>
-      <li><strong title="Betreff">Neue Sicherheitshinweise zum Online-Banking</strong><span title="Absender">Aventa Bank</span><small title="Datum">12.11.2026</small><small title="Status">ungelesen</small><button data-symbol="muell">Löschen</button></li>
-      <li><strong title="Betreff">Ihr Kontoauszug für Oktober</strong><span title="Absender">Aventa Bank</span><small title="Datum">02.11.2026</small><small title="Status">gelesen</small><button data-symbol="muell">Löschen</button></li>
+      <li><strong title="Betreff">Ihre Kreditkartenabrechnung liegt vor</strong><span title="Absender">Aventa Bank Kartenservice</span><small title="Datum">17.11.2026</small><small title="Status">ungelesen</small><button data-symbol="muell">Löschen</button><button>Als ungelesen markieren</button></li>
+      <li><strong title="Betreff">Neue Sicherheitshinweise zum Online-Banking</strong><span title="Absender">Aventa Bank</span><small title="Datum">12.11.2026</small><small title="Status">ungelesen</small><button data-symbol="muell">Löschen</button><button>Als ungelesen markieren</button></li>
+      <li><strong title="Betreff">Ihr Kontoauszug für Oktober</strong><span title="Absender">Aventa Bank</span><small title="Datum">02.11.2026</small><small title="Status">gelesen</small><button data-symbol="muell">Löschen</button><button>Als ungelesen markieren</button></li>
     </ul>
     <section data-wf="flaeche">
       <h3>Nachricht lesen</h3>
@@ -49,6 +50,7 @@
 <details data-wf="klappe">
   <summary>Meldungen</summary>
   <p data-wf="meldung" role="status">Nachricht gelöscht.</p>
+  <p data-wf="meldung" role="status">Nachricht als ungelesen markiert.</p>
 </details>
 <aside data-wf="rueckfrage">
   <h2>Nachricht löschen?</h2>
