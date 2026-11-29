@@ -1,5 +1,7 @@
 # Postfach
 
+Das Postfach zeigt der Kundin Nachrichten der Bank; gelesene bleiben 90 Tage sichtbar.
+
 ## Das Postfach zeigt die Nachrichten der Kundin, neueste zuerst
 
 Tags: UC-020, PK-57
