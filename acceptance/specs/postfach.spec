@@ -1,6 +1,7 @@
 # Postfach
 
 Nachrichten der Bank an die Kundin; ungelesene stehen oben und sind fett. Das Postfach zeigt der Kundin Nachrichten der Bank; gelesene bleiben 90 Tage sichtbar.
+
 ## Das Postfach zeigt die Nachrichten der Kundin, neueste zuerst
 
 Tags: UC-020, PK-57
@@ -14,6 +15,8 @@ Tags: UC-020, PK-57
 | Aventa Bank Kartenservice | Ihre Kreditkartenabrechnung liegt vor       | 17.11.2026 | ungelesen |
 | Aventa Bank               | Neue Sicherheitshinweise zum Online-Banking | 12.11.2026 | ungelesen |
 | Aventa Bank               | Ihr Kontoauszug für Oktober                 | 02.11.2026 | gelesen   |
+
+Das Öffnen setzt den Status sofort, ohne dass die Liste neu geladen wird.
 
 ## Eine ungelesene Nachricht gilt nach dem Öffnen als gelesen
 
