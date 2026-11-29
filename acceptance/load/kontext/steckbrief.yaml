@@ -15,3 +15,8 @@ tests:
         value: POST /api/umbuchungen
         by: Mandanten Admin
         at: 2026-11-29T09:49:05.360Z
+      - questionId: anfragen.anmeldung
+        question: Wie meldet sich der Test an?
+        value: Keine. Der Dienst nimmt Anfragen ohne Anmeldung an.
+        by: Mandanten Admin
+        at: 2026-11-29T09:49:12.753Z
