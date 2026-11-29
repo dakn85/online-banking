@@ -6,6 +6,10 @@
 
 _Noch kein Story-Satz._
 
+## Akzeptanztests
+
+- `acceptance/specs/tageslimit.spec`: Die Kundin senkt ihr Tageslimit
+
 ## Aufgaben für die Umsetzung
 
 - [ ] Fehlende Steps der Akzeptanztests mit Tag PK-96 implementieren
