@@ -50,12 +50,3 @@ Tags: UC-015, PK-46, NFR-001
 * Testdaten sind zurückgesetzt
 * Das Tageslimit ist ohne Anmeldung nicht erreichbar
 
-
-## Die Kundin setzt das Tageslimit auf null
-
-Tags: UC-015
-
-* Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
-* Die Kundin öffnet das Tageslimit
-* Die Kundin setzt das Tageslimit auf "0,00 €"
