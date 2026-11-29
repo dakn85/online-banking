@@ -16,6 +16,8 @@ Tags: UC-020, PK-57
 | Aventa Bank               | Neue Sicherheitshinweise zum Online-Banking | 12.11.2026 | ungelesen |
 | Aventa Bank               | Ihr Kontoauszug für Oktober                 | 02.11.2026 | gelesen   |
 
+Gelesen heißt: Die Kundin hat die Nachricht geöffnet; eine Vorschau in der Liste zählt nicht.
+
 Das Öffnen setzt den Status sofort, ohne dass die Liste neu geladen wird.
 
 ## Eine ungelesene Nachricht gilt nach dem Öffnen als gelesen
