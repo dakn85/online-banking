@@ -5,7 +5,7 @@
 Tags: UC-021, PK-58
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umbuchung
 
 ## Eine Umbuchung vom Girokonto aufs Tagesgeldkonto bucht sofort um
@@ -13,7 +13,7 @@ Tags: UC-021, PK-58
 Tags: UC-021, PK-58, BR-0091
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umbuchung
 * Die Kundin erfasst Quellkonto "Girokonto", Zielkonto "Tagesgeldkonto" und Betrag "500,00 €"
 * Die Kundin wählt „Umbuchen“ "1" Mal
@@ -27,7 +27,7 @@ Tags: UC-021, PK-58, BR-0091
 Tags: UC-021, PK-58
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umbuchung
 * Die Kundin erfasst Quellkonto "Girokonto", Zielkonto "Tagesgeldkonto" und Betrag "500,00 €"
 * Die Kundin wählt „Umbuchen“ "1" Mal
@@ -43,7 +43,7 @@ Tags: UC-021, PK-58
 Tags: UC-021, PK-58, BR-0092
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umbuchung
 * Die Kundin erfasst Quellkonto "Girokonto", Zielkonto "Tagesgeldkonto" und Betrag "500,00 €"
 * Die Kundin wählt „Umbuchen“ "2" Mal
@@ -56,7 +56,7 @@ Tags: UC-021, PK-58, BR-0092
 Tags: UC-021, PK-58, BR-0089
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umbuchung
 * Die Kundin erfasst Quellkonto "Girokonto", Zielkonto "Tagesgeldkonto" und Betrag "3.200,00 €"
 * Die Kundin wählt „Umbuchen“ "1" Mal
@@ -67,7 +67,7 @@ Tags: UC-021, PK-58, BR-0089
 Tags: UC-021, PK-58
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umbuchung
 * Die Kundin erfasst Quellkonto "Girokonto", Zielkonto "Tagesgeldkonto" und Betrag "0,09 €"
 * Die Kundin wählt „Umbuchen“ "1" Mal
@@ -78,7 +78,7 @@ Tags: UC-021, PK-58
 Tags: UC-021, PK-58, BR-0088
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umbuchung
 * Die Kundin erfasst Quellkonto "Girokonto", Zielkonto "Girokonto" und Betrag "50,00 €"
 * Die Kundin wählt „Umbuchen“ "1" Mal
@@ -89,15 +89,15 @@ Tags: UC-021, PK-58, BR-0088
 Tags: UC-021, PK-58, BR-0088
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
-* Die Schnittstelle lehnt die Umbuchung von der IBAN "DE89370400440532013000" auf die IBAN "DE02500105175407324911" über "10,00 €" mit dem Status "403" ab
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Schnittstelle lehnt die Umbuchung von der IBAN "DE89370400440532013000" auf die IBAN "{{IBAN_GIRO_LENA}}" über "10,00 €" mit dem Status "403" ab
 
 ## Eine Umbuchung erzeugt einen Umsatz auf beiden Konten
 
 Tags: UC-021, PK-58, BR-0090
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umbuchung
 * Die Kundin erfasst Quellkonto "Girokonto", Zielkonto "Tagesgeldkonto" und Betrag "500,00 €"
 * Die Kundin wählt „Umbuchen“ "1" Mal
@@ -117,7 +117,7 @@ Tags: UC-021, PK-58, BR-0090
 Tags: UC-021, PK-58, BR-0089
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umbuchung
 * Die Kundin erfasst Quellkonto "Tagesgeldkonto", Zielkonto "Girokonto" und Betrag "10,00 €"
 * Die Kundin wählt „Umbuchen“ "1" Mal
@@ -128,16 +128,16 @@ Tags: UC-021, PK-58, BR-0089
 Tags: UC-021, PK-58
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
-* Die Schnittstelle lehnt die Umbuchung von der IBAN "DE02500105175407324911" auf die IBAN "<IBAN des Tagesgeldkontos von lena.hoffmann>" über "0,09 €" mit dem Status "400" ab
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Schnittstelle lehnt die Umbuchung von der IBAN "{{IBAN_GIRO_LENA}}" auf die IBAN "{{IBAN_TAGESGELD_LENA}}" über "0,09 €" mit dem Status "400" ab
 
 ## Die Schnittstelle lehnt dasselbe Konto als Quell- und Zielkonto mit 422 ab
 
 Tags: UC-021, PK-58, BR-0088
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
-* Die Schnittstelle lehnt die Umbuchung von der IBAN "DE02500105175407324911" auf die IBAN "DE02500105175407324911" über "50,00 €" mit dem Status "422" ab
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Schnittstelle lehnt die Umbuchung von der IBAN "{{IBAN_GIRO_LENA}}" auf die IBAN "{{IBAN_GIRO_LENA}}" über "50,00 €" mit dem Status "422" ab
 
 ## Ohne Anmeldung ist die Umbuchung nicht erreichbar
 
@@ -152,7 +152,7 @@ Tags: UC-021, PK-58, NFR-001
 Tags: UC-001, PK-58
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Zeile "Tagesgeldkonto" zeigt "Saldo" "0,00 €"
 * Der Finanzstatus zeigt das Gesamtvermögen "1.757,85 €"
 
@@ -161,7 +161,7 @@ Tags: UC-001, PK-58
 Tags: UC-021, PK-58
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umbuchung
 * Die Kundin erfasst Quellkonto "Girokonto", Zielkonto "Tagesgeldkonto" und Betrag "50,00 €"
 * Der Dienst antwortet auf die Umbuchung mit dem Status "500"
@@ -174,7 +174,7 @@ Tags: UC-021, PK-58
 Tags: UC-021, PK-58, BR-0092
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umbuchung
 * Die Kundin erfasst Quellkonto "Tagesgeldkonto", Zielkonto "Girokonto" und Betrag "10,00 €"
 * Die Kundin wählt „Umbuchen“ "1" Mal
@@ -190,8 +190,8 @@ Tags: UC-021, PK-58, BR-0092
 Tags: UC-021, PK-58, BR-0092, BR-0090
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
-* Die Schnittstelle bucht von der IBAN "DE02500105175407324911" auf das Tagesgeldkonto über "500,00 €" mit derselben Auftrags-Kennung zweimal um und erhält die Status "201" und "200"
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Schnittstelle bucht von der IBAN "{{IBAN_GIRO_LENA}}" auf das Tagesgeldkonto über "500,00 €" mit derselben Auftrags-Kennung zweimal um und erhält die Status "201" und "200"
 * Die Kundin öffnet die Umsätze des Kontos "Tagesgeldkonto"
 * Die Umsätze zeigen die Zeilen
 | Gegenpartei | Verwendungszweck | Betrag   | Saldo danach |
@@ -203,7 +203,7 @@ Tags: UC-021, PK-58, BR-0092, BR-0090
 Tags: UC-021, PK-58, BR-0088
 
 * Testdaten sind zurückgesetzt
-* "lasttest-001" meldet sich mit der Vorgabe-PIN der Lastkunden an
+* "{{KUNDE_LAST}}" meldet sich mit der PIN "{{KUNDE_LAST_PIN}}" an
 * Die Kundin öffnet die Umbuchung
 * Die Kundin erfasst Quellkonto "Girokonto", Zielkonto "Tagesgeldkonto" und Betrag "50,00 €"
 * Die Kundin wählt „Umbuchen“ "1" Mal
@@ -214,13 +214,13 @@ Tags: UC-021, PK-58, BR-0088
 Tags: UC-021, PK-58, BR-0088
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
-* Die Schnittstelle lehnt die Umbuchung von der IBAN "DE89370400440532013000" auf die IBAN "<IBAN des Tagesgeldkontos von lena.hoffmann>" über "1.000.000,00 €" mit dem Status "403" ab
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Schnittstelle lehnt die Umbuchung von der IBAN "DE89370400440532013000" auf die IBAN "{{IBAN_TAGESGELD_LENA}}" über "1.000.000,00 €" mit dem Status "403" ab
 
 ## Die Schnittstelle prüft die Kontenpaarung vor der Betragsgrenze und nennt die Meldung zu BR-0088
 
 Tags: UC-021, PK-58, BR-0088, BR-0089
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
-* Die Schnittstelle lehnt die Umbuchung von der IBAN "DE02500105175407324911" auf die IBAN "DE02500105175407324911" über "1.000.000,00 €" mit dem Status "422" und der Meldung "Eine Umbuchung ist nur zwischen Girokonto und Tagesgeldkonto möglich." ab
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Schnittstelle lehnt die Umbuchung von der IBAN "{{IBAN_GIRO_LENA}}" auf die IBAN "{{IBAN_GIRO_LENA}}" über "1.000.000,00 €" mit dem Status "422" und der Meldung "Eine Umbuchung ist nur zwischen Girokonto und Tagesgeldkonto möglich." ab

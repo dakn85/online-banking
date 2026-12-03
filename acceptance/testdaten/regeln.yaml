@@ -1,0 +1,112 @@
+# Regeln für den Testdaten-Pool (env/<umgebung>/testdaten.properties): prüfen, finden, erzeugen.
+# Keine Werte, nur Platzhalter; die Datei gilt in jeder Umgebung. API: docs/api/openapi.yaml.
+
+verbindungen:
+  bank:                                   # ohne Anmeldung: Anmeldung selbst prüfen, Testbetrieb
+    url: "{{BANKING_URL}}"
+  als_lena:
+    url: "{{BANKING_URL}}"
+    anmeldung:
+      art: login
+      aufruf: { methode: POST, pfad: /api/anmeldung, json: { kennung: "{{KUNDE_LENA}}", pin: "{{KUNDE_LENA_PIN}}" } }
+      sitzung: cookie                     # Cookie aventa_sitzung
+  als_jonas:
+    url: "{{BANKING_URL}}"
+    anmeldung:
+      art: login
+      aufruf: { methode: POST, pfad: /api/anmeldung, json: { kennung: "{{KUNDE_JONAS}}", pin: "{{KUNDE_JONAS_PIN}}" } }
+      sitzung: cookie
+  als_lastkunde:
+    url: "{{BANKING_URL}}"
+    anmeldung:
+      art: login
+      aufruf: { methode: POST, pfad: /api/anmeldung, json: { kennung: "{{KUNDE_LAST}}", pin: "{{KUNDE_LAST_PIN}}" } }
+      sitzung: cookie
+
+abfragen:
+  # Anmeldung: 200 mit { name } oder 401 mit { fehler }
+  anmeldung_lena:   { verbindung: bank, methode: POST, pfad: /api/anmeldung, json: { kennung: "{{KUNDE_LENA}}", pin: "{{KUNDE_LENA_PIN}}" } }
+  anmeldung_maria:  { verbindung: bank, methode: POST, pfad: /api/anmeldung, json: { kennung: "{{KUNDE_MARIA}}", pin: "{{KUNDE_MARIA_PIN}}" } }
+  konten_lena:      { verbindung: als_lena, methode: GET, pfad: /api/konten }
+  debitkarte_lena:  { verbindung: als_lena, methode: GET, pfad: "/api/konten/{{IBAN_GIRO_LENA}}/debitkarte" }
+  vorlagen_jonas:   { verbindung: als_jonas, methode: GET, pfad: /api/empfaengervorlagen }
+  konten_lastkunde: { verbindung: als_lastkunde, methode: GET, pfad: /api/konten }
+  # nur mit TEST_MODE=1: setzt die Demo-Kundinnen auf den Ausgangsstand (204)
+  zuruecksetzen:    { verbindung: bank, methode: POST, pfad: /api/test/reset }
+
+regeln:
+  # --- Kundinnen: die Anmeldung mit Kennung und PIN gelingt
+  KUNDE_LENA:
+    pruefen:
+      abfrage: anmeldung_lena
+      bedingungen:
+        - { feld: "$.name", ist: existiert }
+
+  KUNDE_LENA_NAME:
+    pruefen:
+      abfrage: anmeldung_lena
+      bedingungen:
+        - { feld: "$.name", ist: "=", wert: "{{wert}}" }
+    finden:                               # der Name kommt aus der Anmeldung
+      abfrage: anmeldung_lena
+      liste: "$.name"
+
+  KUNDE_JONAS:
+    pruefen:
+      abfrage: vorlagen_jonas             # meldet sich an und braucht volle 50 Empfängervorlagen (BR-0015)
+      bedingungen:
+        - { feld: "$[*]", ist: anzahl, wert: 50 }
+
+  KUNDE_MARIA:
+    pruefen:
+      abfrage: anmeldung_maria
+      bedingungen:
+        - { feld: "$.name", ist: existiert }
+
+  KUNDE_LAST:
+    pruefen:
+      abfrage: konten_lastkunde           # meldet sich an; die Szenarien brauchen eine Kundin ohne Tagesgeldkonto
+      bedingungen:
+        - { feld: "$.konten[?(@.art=='Tagesgeldkonto')]", ist: fehlt }
+
+  # --- Konten von Lena: das Konto gibt es, es gehört ihr und hat die richtige Art
+  IBAN_GIRO_LENA:
+    pruefen:
+      abfrage: konten_lena
+      bedingungen:
+        - { feld: "$.konten[?(@.iban=='{{wert}}')].art", ist: "=", wert: Girokonto }
+        - { feld: "$.konten[?(@.iban=='{{wert}}')].saldo", ist: "≥", wert: 500 }   # Umbuchung über 500,00 €
+    finden:
+      abfrage: konten_lena
+      liste: "$.konten[?(@.art=='Girokonto' && @.saldo >= 500)].iban"
+    erzeugen:                             # die Bank eröffnet per API keine Konten; der Testbetrieb stellt den Ausgangsstand her
+      - { abfrage: zuruecksetzen }
+      - { abfrage: konten_lena, merken: { neu: "$.konten[?(@.art=='Girokonto')].iban" } }
+    ergebnis: "{{neu}}"
+
+  IBAN_TAGESGELD_LENA:
+    pruefen:
+      abfrage: konten_lena
+      bedingungen:
+        - { feld: "$.konten[?(@.iban=='{{wert}}')].art", ist: "=", wert: Tagesgeldkonto }
+    finden:
+      abfrage: konten_lena
+      liste: "$.konten[?(@.art=='Tagesgeldkonto')].iban"
+
+  IBAN_KREDITKARTE_LENA:
+    pruefen:
+      abfrage: konten_lena
+      bedingungen:
+        - { feld: "$.konten[?(@.iban=='{{wert}}')].art", ist: "=", wert: Kreditkarte }
+    finden:
+      abfrage: konten_lena
+      liste: "$.konten[?(@.art=='Kreditkarte')].iban"
+
+  DEBITKARTE_LENA:                        # die Karte zum Girokonto; hängt an IBAN_GIRO_LENA
+    pruefen:
+      abfrage: debitkarte_lena
+      bedingungen:
+        - { feld: "$.kartennummerMaskiert", ist: "=", wert: "{{wert}}" }
+    finden:
+      abfrage: debitkarte_lena
+      liste: "$.kartennummerMaskiert"

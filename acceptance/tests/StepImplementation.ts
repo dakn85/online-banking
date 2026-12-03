@@ -1,4 +1,5 @@
-import { AfterScenario, AfterSuite, BeforeSuite, Step, Table } from 'gauge-ts';
+import { AfterScenario, AfterSuite, BeforeSuite, Table } from 'gauge-ts';
+import { Step } from './testdaten';
 import assert = require('assert');
 import { Browser, chromium, Locator, Page } from 'playwright';
 // pdfjs-dist 3 (CommonJS) liest den Text des Kontoauszugs aus dem PDF.
@@ -13,6 +14,8 @@ const text = (wert: unknown) => String(wert);
 const sichtbar = (wert: string | null) => (wert ?? '').replace(/\u00a0/g, ' ').replace(/\u2212/g, '-').trim();
 // \u201e1.000,00\u201c \u2192 1000: Betrag aus einer Szenario-Zelle als Zahl in Euro, wie die Seite sie in die Abfrage schreibt.
 const euroZahl = (wert: string) => Number(wert.replace(/[\s\u20ac.]/g, '').replace(',', '.'));
+// Die Oberfläche zeigt eine IBAN in Vierergruppen (docs/architecture.md), der Pool hält sie wie die API ohne Leerzeichen.
+const vierergruppen = (iban: string) => iban.replace(/\s+/g, '').replace(/(.{4})(?=.)/g, '$1 ');
 
 export default class StepImplementation {
   private static browser?: Browser;
@@ -165,7 +168,7 @@ export default class StepImplementation {
     const zeile = page.locator(`.kontenliste [data-zeile][data-konto="${text(konto)}"]`);
     await zeile.waitFor();
     const [[ist]] = await this.listenzeilen(page.locator('.kontenliste'), [text(spalte)], zeile);
-    assert.strictEqual(ist, sichtbar(text(wert)), `Zeile „${konto}“, Spalte „${spalte}“`);
+    assert.strictEqual(ist, spalte === 'IBAN' ? vierergruppen(text(wert)) : sichtbar(text(wert)), `Zeile „${konto}“, Spalte „${spalte}“`);
   }
 
   @Step('Der Finanzstatus zeigt das Gesamtvermögen <betrag>')
@@ -1130,11 +1133,11 @@ export default class StepImplementation {
     assert.deepStrictEqual(staende[staende.length - 1], staende[staende.length - 2]);
   }
 
-  /** Ein gültiger Terminauftrag von Lenas Girokonto, den die Tabelle des Szenarios Feld für Feld überschreibt. */
-  private static terminauftrag(tabelle: Table): Record<string, unknown> {
+  /** Ein gültiger Terminauftrag vom Girokonto der angemeldeten Kundin, den die Tabelle des Szenarios Feld für Feld überschreibt. */
+  private static terminauftrag(tabelle: Table, girokonto: string): Record<string, unknown> {
     const auftrag: Record<string, unknown> = {
       auftragsId: `test-${Date.now()}-${Math.random().toString(16).slice(2)}`,
-      auftraggeberIban: 'DE02500105175407324911', empfaenger: 'Möbel Nord GmbH', empfaengerIban: 'DE89370400440532013000',
+      auftraggeberIban: girokonto, empfaenger: 'Möbel Nord GmbH', empfaengerIban: 'DE89370400440532013000',
       betrag: 50, waehrung: 'EUR', verwendungszweck: 'Rechnung 4711', ausfuehrungstag: StepImplementation.inTagen(5),
     };
     for (const zeile of tabelle.getTableRows()) {
@@ -1154,7 +1157,7 @@ export default class StepImplementation {
   @Step('Die angemeldete Kundin ruft <operation> mit den Angaben auf und erhält den Status <status> <tabelle>')
   public async angemeldetAufrufen(operation: string, status: string, tabelle: Table) {
     const page = await this.seite();
-    const angaben = StepImplementation.terminauftrag(tabelle);
+    const angaben = StepImplementation.terminauftrag(tabelle, await this.girokontoIban(page));
     const { methode, pfad } = StepImplementation.aufruf(operation, angaben);
     // page.request teilt die Cookies der Seite, also die Sitzung der angemeldeten Kundin.
     const antwort = await page.request.fetch(`${basisUrl}${pfad}`, {
@@ -1793,7 +1796,7 @@ export default class StepImplementation {
   @Step('Der Kontoauszug zeigt im Kopf Kontoname <name>, IBAN <iban> und Monat <monat>')
   public async kontoauszugKopf(name: string, iban: string, monat: string) {
     assert.strictEqual(this.auszugKopf('Kontoname'), text(name));
-    assert.strictEqual(this.auszugKopf('IBAN'), text(iban));
+    assert.strictEqual(this.auszugKopf('IBAN'), vierergruppen(text(iban)));
     assert.strictEqual(this.auszugKopf('Monat'), text(monat));
   }
 
