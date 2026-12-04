@@ -5,7 +5,7 @@
 Tags: UC-022, PK-59, BR-0095
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin wählt bei der Lastschrift von "Fitnessstudio Vital" die Rückgabe
 * Die Umsätze zeigen die Rückfrage "Lastschrift über 29,90 € von Fitnessstudio Vital zurückgeben? Die Rückgabe lässt sich nicht rückgängig machen."
@@ -26,7 +26,7 @@ Tags: UC-022, PK-59, BR-0095
 Tags: UC-022, PK-59
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin wählt bei der Lastschrift von "Fitnessstudio Vital" die Rückgabe
 * Die Kundin bricht die Rückgabe ab
@@ -44,7 +44,7 @@ Tags: UC-022, PK-59
 Tags: UC-022, PK-59, BR-0093
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin wählt bei der Lastschrift von "Zeitungsverlag Nord" die Rückgabe
 * Die Kundin bestätigt die Rückgabe
@@ -63,7 +63,7 @@ Tags: UC-022, PK-59, BR-0093
 Tags: UC-022, PK-59, BR-0094
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Der Dienst weist die Rückgabe der Lastschrift von "Bäckerei Krause" mit Status "422" und der Meldung "Dieser Umsatz ist keine SEPA-Lastschrift." ab
 
@@ -72,7 +72,7 @@ Tags: UC-022, PK-59, BR-0094
 Tags: UC-022, PK-59, BR-0094
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin wählt bei der Lastschrift von "Fitnessstudio Vital" die Rückgabe
 * Die Kundin bestätigt die Rückgabe
@@ -92,7 +92,7 @@ Tags: UC-022, PK-59, BR-0094
 Tags: UC-022, PK-59, BR-0094
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Der Dienst weist die Rückgabe der Lastschrift von "Unbekannte Gegenpartei" mit Status "404" und der Meldung "Der Umsatz wurde nicht gefunden." ab
 
@@ -101,7 +101,7 @@ Tags: UC-022, PK-59, BR-0094
 Tags: UC-022, PK-59, BR-0011
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Der Dienst weist die Rückgabe auf dem Konto mit der IBAN "DE00 1234 5678 9012 3456 78" mit Status "404" und der Meldung "Das Konto wurde nicht gefunden." ab
 
 ## Umsätze der Kreditkarte bieten keine Rückgabe an
@@ -109,7 +109,7 @@ Tags: UC-022, PK-59, BR-0011
 Tags: UC-022, PK-59, BR-0094
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Kreditkarte"
 * Die Umsätze zeigen keine Rückgabe
 
@@ -125,5 +125,5 @@ Tags: UC-022, PK-59
 Tags: UC-022, PK-59
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Der Dienst weist die Rückgabe mit einer umsatzId von "37" Zeichen mit Status "400" ab

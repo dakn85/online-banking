@@ -7,7 +7,7 @@ Nachrichten der Bank an die Kundin; ungelesene stehen oben und sind fett.
 Tags: UC-020, PK-57
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Postfach
 * Das Postfach zeigt die Nachrichten
 | Absender                  | Betreff                                     | Datum      | Status    |
@@ -23,7 +23,7 @@ Gelesen heißt: Die Kundin hat die Nachricht geöffnet; eine Vorschau in der Lis
 Tags: UC-020, PK-57, BR-0087
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Postfach
 * Die Kundin öffnet die Nachricht "Neue Sicherheitshinweise zum Online-Banking" und sieht den Text "Bitte geben Sie Ihre PIN niemals an Dritte weiter. Die Bank fragt sie nie per E-Mail oder Telefon ab."
 * Das Postfach zeigt die Nachrichten
@@ -38,7 +38,7 @@ Tags: UC-020, PK-57, BR-0087
 Tags: UC-020, PK-57, BR-0087
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Postfach
 * Die Kundin öffnet die Nachricht "Ihr Kontoauszug für Oktober" und sieht den Text "Ihr Kontoauszug für Oktober liegt zum Abruf bereit."
 * Die Navigation zeigt am Eintrag Postfach "2"
@@ -54,7 +54,7 @@ Tags: UC-020, PK-57, BR-0087
 Tags: UC-020, PK-57, BR-0086
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Navigation zeigt am Eintrag Postfach "2"
 * Die Kundin öffnet das Postfach
 * Die Kundin öffnet die Nachricht "Neue Sicherheitshinweise zum Online-Banking" und sieht den Text "Bitte geben Sie Ihre PIN niemals an Dritte weiter. Die Bank fragt sie nie per E-Mail oder Telefon ab."
@@ -65,7 +65,7 @@ Tags: UC-020, PK-57, BR-0086
 Tags: UC-020, PK-57, BR-0086
 
 * Testdaten sind zurückgesetzt
-* "jonas.weber" meldet sich mit der PIN "13579" an
+* "{{KUNDE_JONAS}}" meldet sich mit der PIN "{{KUNDE_JONAS_PIN}}" an
 * Die Navigation zeigt am Eintrag Postfach "keine Zahl"
 
 ## Eine gelöschte Nachricht erscheint nicht mehr und zählt nicht als ungelesen
@@ -73,7 +73,7 @@ Tags: UC-020, PK-57, BR-0086
 Tags: UC-020, PK-57, BR-0086
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Postfach
 * Die Kundin löscht die Nachricht "Ihre Kreditkartenabrechnung liegt vor" und antwortet auf die Sicherheitsabfrage "Ja"
 * Das Postfach zeigt die Meldung "Nachricht gelöscht."
@@ -89,7 +89,7 @@ Tags: UC-020, PK-57, BR-0086
 Tags: UC-020, PK-57
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Postfach
 * Die Kundin löscht die Nachricht "Ihre Kreditkartenabrechnung liegt vor" und antwortet auf die Sicherheitsabfrage "Nein"
 * Das Postfach zeigt die Nachrichten
@@ -105,7 +105,7 @@ Tags: UC-020, PK-57
 Tags: UC-020, PK-57, BR-0085
 
 * Testdaten sind zurückgesetzt
-* "jonas.weber" meldet sich mit der PIN "13579" an
+* "{{KUNDE_JONAS}}" meldet sich mit der PIN "{{KUNDE_JONAS_PIN}}" an
 * Die Kundin öffnet das Postfach
 * Das Postfach zeigt die Nachrichten
 | Absender    | Betreff                | Datum      | Status  |
@@ -135,7 +135,7 @@ Tags: UC-020, PK-57, NFR-001
 Tags: UC-020, PK-57, BR-0085
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin ruft "PATCH /api/nachrichten/N-unbekannt" mit einer unbekannten Nachrichten-Kennung auf und erhält Status "404"
 
 ## DELETE /api/nachrichten/{nachrichtId} mit unbekannter Kennung antwortet mit 404
@@ -143,7 +143,7 @@ Tags: UC-020, PK-57, BR-0085
 Tags: UC-020, PK-57, BR-0085
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin ruft "DELETE /api/nachrichten/N-unbekannt" mit einer unbekannten Nachrichten-Kennung auf und erhält Status "404"
 
 ## Ohne Anmeldung ist das Postfach nicht erreichbar
@@ -159,7 +159,7 @@ Tags: UC-020, PK-57, NFR-001
 Tags: UC-020, PK-57, BR-0086
 
 * Testdaten sind zurückgesetzt
-* "jonas.weber" meldet sich mit der PIN "13579" an
+* "{{KUNDE_JONAS}}" meldet sich mit der PIN "{{KUNDE_JONAS_PIN}}" an
 * Die Kundin öffnet das Postfach
 * Die Kundin löscht die Nachricht "Willkommen im Postfach" und antwortet auf die Sicherheitsabfrage "Ja"
 * Das Postfach zeigt die Meldung "Keine Nachrichten."
@@ -170,7 +170,7 @@ Tags: UC-020, PK-57, BR-0086
 Tags: UC-020, PK-57, BR-0086
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Navigation zeigt am Eintrag Postfach "2"
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
@@ -181,7 +181,7 @@ Tags: UC-020, PK-57, BR-0086
 Tags: UC-020, PK-57
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin ruft "PATCH /api/nachrichten/N-01234567890123456789012345678901234" mit einer ungültigen Nachrichten-Kennung auf und erhält Status "400"
 
 ## DELETE /api/nachrichten/{nachrichtId} mit ungültiger Kennung antwortet mit 400
@@ -189,5 +189,5 @@ Tags: UC-020, PK-57
 Tags: UC-020, PK-57
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin ruft "DELETE /api/nachrichten/N-01234567890123456789012345678901234" mit einer ungültigen Nachrichten-Kennung auf und erhält Status "400"
