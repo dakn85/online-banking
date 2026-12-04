@@ -35,8 +35,9 @@ abfragen:
   zuruecksetzen:    { verbindung: bank, methode: POST, pfad: /api/test/reset }
 
 regeln:
-  # --- Kundinnen: die Anmeldung mit Kennung und PIN gelingt
+  # --- Kundinnen: die Anmeldung mit Kennung und PIN gelingt; die PIN hat keine eigene Regel, sie gilt mit der Kennung als geprüft
   KUNDE_LENA:
+    prueft_auch: [KUNDE_LENA_PIN]         # die Anmeldung prüft die PIN mit
     pruefen:
       abfrage: anmeldung_lena
       bedingungen:
@@ -52,18 +53,21 @@ regeln:
       liste: "$.name"
 
   KUNDE_JONAS:
+    prueft_auch: [KUNDE_JONAS_PIN]        # die Anmeldung prüft die PIN mit
     pruefen:
       abfrage: vorlagen_jonas             # meldet sich an und braucht volle 50 Empfängervorlagen (BR-0015)
       bedingungen:
         - { feld: "$[*]", ist: anzahl, wert: 50 }
 
   KUNDE_MARIA:
+    prueft_auch: [KUNDE_MARIA_PIN]        # die Anmeldung prüft die PIN mit
     pruefen:
       abfrage: anmeldung_maria
       bedingungen:
         - { feld: "$.name", ist: existiert }
 
   KUNDE_LAST:
+    prueft_auch: [KUNDE_LAST_PIN]         # die Anmeldung prüft die PIN mit
     pruefen:
       abfrage: konten_lastkunde           # meldet sich an; die Szenarien brauchen eine Kundin ohne Tagesgeldkonto
       bedingungen:
