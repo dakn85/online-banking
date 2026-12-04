@@ -16,7 +16,7 @@ import * as nachrichten from './nachrichten';
 import * as kundendaten from './kundendaten';
 import { angemeldeterKunde, anlegen, beenden, nurAngemeldet } from './sitzung';
 import { demoZuruecksetzen, lastdatenZuruecksetzen, lastkundenAnlegen } from './testdaten';
-import { beenden as datenbankBeenden, mitDatenbank, vorbereiten } from './datenbank';
+import { beenden as datenbankBeenden, DatenbankNichtErreichbar, mitDatenbank, UngueltigerWert, vorbereiten } from './datenbank';
 
 const port = Number(process.env.PORT ?? 8080);
 const testbetrieb = process.env.TEST_MODE === '1';
@@ -28,6 +28,17 @@ const asynchron = (route: (req: express.Request, res: express.Response) => Promi
 
 const app = express();
 app.use(express.json());
+
+/** Ein NUL-Zeichen in Text, Schlüssel oder Liste des Rumpfs. */
+const mitNul = (wert: unknown): boolean => typeof wert === 'string' ? wert.includes('\u0000')
+  : Array.isArray(wert) ? wert.some(mitNul)
+  : wert !== null && typeof wert === 'object' ? Object.entries(wert).some(([schluessel, w]) => schluessel.includes('\u0000') || mitNul(w))
+  : false;
+// Postgres speichert kein NUL-Zeichen; der Dienst lehnt es in Pfad, Abfrage und Rumpf ab, mit und ohne Datenbank gleich (400).
+app.use((req, res, next) => {
+  if (/%00/i.test(req.originalUrl) || mitNul(req.body)) return res.status(400).json({ fehler: 'Die Eingabe enthält ein unzulässiges Steuerzeichen.' });
+  next();
+});
 app.use('/assets', express.static(oeffentlich, { index: false }));
 
 // Anmeldung (Dummy: feste Demo-Kunden, siehe kunden.ts; im Testbetrieb auch die Lastkunden, siehe testdaten.ts)
@@ -347,6 +358,17 @@ app.get('/', (_req, res) => res.redirect('/finanzstatus'));
 for (const seite of ['/finanzstatus', '/ueberweisung', '/umsaetze', '/empfaengervorlagen', '/tageslimit', '/dauerauftraege', '/umbuchung', '/vorgemerkte-ueberweisungen', '/debitkarte', '/ausgabenanalyse', '/postfach', '/kontoauszug', '/persoenliche-daten']) {
   app.get(seite, nurAngemeldet('seite'), (_req, res) => res.sendFile(join(oeffentlich, 'app.html')));
 }
+
+// Datenbank nicht erreichbar (etwa während kernbank-db neu startet): 503, die nächste Anfrage versucht es neu.
+// Einen Wert, den Postgres ablehnt, beantwortet der Dienst mit 400 statt 500.
+app.use((fehler: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (fehler instanceof DatenbankNichtErreichbar) {
+    console.error(`Datenbank nicht erreichbar: ${fehler.message}`);
+    return res.status(503).json({ fehler: 'Der Dienst ist vorübergehend nicht erreichbar. Bitte versuchen Sie es gleich noch einmal.' });
+  }
+  if (fehler instanceof UngueltigerWert) return res.status(400).json({ fehler: 'Die Angaben sind ungültig.' });
+  next(fehler);
+});
 
 async function starten(): Promise<void> {
   // Mit DATABASE_URL: Schema und Ausgangsstand anlegen (db/*.sql), bevor der Dienst Anfragen annimmt.

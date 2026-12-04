@@ -8,7 +8,7 @@
     "build": "tsc",
     "start": "node dist/main.js",
     "dev": "npm run build && TEST_MODE=1 npm start",
-    "test": "rm -rf build-test && tsc --outDir build-test --rootDir . src/*.ts test/*.ts --module commonjs --target ES2022 --esModuleInterop --skipLibCheck --strict && node --test build-test/test/*.test.js",
+    "test": "rm -rf build-test && tsc --outDir build-test --rootDir . src/*.ts test/*.ts --module commonjs --target ES2022 --esModuleInterop --skipLibCheck --strict && DATABASE_URL= node --test build-test/test/*.test.js",
     "test:postgres": "rm -rf build-test && tsc --outDir build-test --rootDir . src/*.ts test/*.ts --module commonjs --target ES2022 --esModuleInterop --skipLibCheck --strict && node --import ./test/datenbank-frisch.mjs --test --test-concurrency=1 build-test/test/*.test.js"
   },
   "engines": {

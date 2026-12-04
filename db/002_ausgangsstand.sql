@@ -118,3 +118,20 @@ SELECT v.kennung, v.nachricht_id, v.absender, v.betreff, v.text, v.versendet_am,
 ) AS v (nr, kennung, nachricht_id, absender, betreff, text, versendet_am, gelesen)
 WHERE v.kennung IN (SELECT kennung FROM neue_kundin)
 ORDER BY v.nr;
+
+-- Die beiden SEPA-Lastschriften der Demo-Girokonten bleiben relativ zum heutigen Tag, auch wenn die Daten über Neustarts
+-- bestehen bleiben (im Speicher legt jeder Start sie neu an): Vital am letzten Tag des Vormonats (in der Frist), Zeitungsverlag
+-- 70 Tage zurück (außerhalb). Nur solange sie nicht zurückgegeben sind und danach auf dem Konto nichts gebucht ist, damit
+-- Reihenfolge und Saldo danach stimmen.
+WITH ziel (gegenpartei, verwendungszweck, buchungstag) AS (VALUES
+  ('Fitnessstudio Vital', 'Mitgliedsbeitrag', date_trunc('month', now() AT TIME ZONE 'UTC')::date - 1),
+  ('Zeitungsverlag Nord', 'Zeitungsabo', (now() AT TIME ZONE 'UTC')::date - 70)
+)
+UPDATE umsatz u
+SET buchungstag = z.buchungstag, gebucht_am = (z.buchungstag + time '08:00') AT TIME ZONE 'UTC'
+FROM ziel z
+WHERE u.iban IN ('DE02500105175407324911', 'DE61500105175407325013')
+  AND u.sepa_lastschrift AND NOT u.zurueckgegeben
+  AND u.gegenpartei = z.gegenpartei AND u.verwendungszweck = z.verwendungszweck
+  AND u.buchungstag <> z.buchungstag
+  AND NOT EXISTS (SELECT 1 FROM umsatz spaeter WHERE spaeter.iban = u.iban AND spaeter.id > u.id AND NOT spaeter.sepa_lastschrift);

@@ -144,7 +144,7 @@ CREATE TABLE IF NOT EXISTS dauerauftrag (
   auftraggeber_iban       text NOT NULL,
   empfaenger              text NOT NULL,
   empfaenger_iban         text NOT NULL,
-  betrag                  numeric(14, 2) NOT NULL,
+  betrag                  numeric NOT NULL,        -- ohne Obergrenze, wie im Speicher
   waehrung                text NOT NULL DEFAULT 'EUR',
   verwendungszweck        text NOT NULL,
   turnus                  text NOT NULL CHECK (turnus IN ('monatlich', 'vierteljährlich', 'jährlich')),

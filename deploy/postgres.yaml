@@ -40,6 +40,8 @@ spec:
       containers:
         - name: postgres
           image: postgres:16-alpine
+          # kleines WAL, damit 2 Gi auch unter Lasttests reichen
+          args: ["postgres", "-c", "max_wal_size=256MB", "-c", "min_wal_size=64MB"]
           ports:
             - name: postgres
               containerPort: 5432
@@ -83,4 +85,4 @@ spec:
         accessModes: ["ReadWriteOnce"]
         resources:
           requests:
-            storage: 1Gi
+            storage: 2Gi

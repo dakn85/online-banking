@@ -26,7 +26,9 @@ Im Testbetrieb setzt `POST /api/test/reset` nur die Demo-Kundinnen zurück (Akze
 
 ## Datenbank
 
-Ohne `DATABASE_URL` hält der Dienst alles im Speicher wie bisher (ADR-002). Mit `DATABASE_URL` liegen Kundinnen, Konten, Salden, Umsätze, Aufträge, Umbuchungen, Daueraufträge, Debitkarten, Empfängervorlagen, Tageslimits, Nachrichten und persönliche Daten in Postgres; nur die Sitzungen bleiben im Speicher des Prozesses. Beim Start legt der Dienst Schema und Ausgangsstand an (`db/001_schema.sql`, `db/002_ausgangsstand.sql`, beide idempotent: fehlende Demo-Kundinnen kommen dazu, vorhandene Daten bleiben). Im Testbetrieb löscht `POST /api/test/reset` alle Kundinnen außer den Lastkunden mit ihren Daten und spielt den Ausgangsstand neu ein, auch Kundinnen, die jemand direkt in der Datenbank angelegt hat; `POST /api/test/lasttest/reset` legt die Lastkunden neu an. Ohne Testbetrieb entfernt der Start Lastkunden aus der Datenbank.
+Ohne `DATABASE_URL` hält der Dienst alles im Speicher wie bisher (ADR-002). Mit `DATABASE_URL` liegen Kundinnen, Konten, Salden, Umsätze, Aufträge, Umbuchungen, Daueraufträge, Debitkarten, Empfängervorlagen, Tageslimits, Nachrichten und persönliche Daten in Postgres; nur die Sitzungen bleiben im Speicher des Prozesses. Beim Start legt der Dienst Schema und Ausgangsstand an (`db/001_schema.sql`, `db/002_ausgangsstand.sql`, beide idempotent: fehlende Demo-Kundinnen kommen dazu, vorhandene Daten bleiben). Im Testbetrieb löscht `POST /api/test/reset` alle Kundinnen außer den Lastkunden mit ihren Daten und spielt den Ausgangsstand neu ein, auch Kundinnen, die jemand direkt in der Datenbank angelegt hat; `POST /api/test/lasttest/reset` legt die Lastkunden neu an. Ohne Testbetrieb entfernt der Start Lastkunden aus der Datenbank. Die beiden Demo-Lastschriften behalten bei jedem Start ihr Datum relativ zu heute, solange sie nicht zurückgegeben sind und danach nichts gebucht ist.
+
+Ist die Datenbank nicht erreichbar (etwa während `kernbank-db` neu startet), antwortet der Dienst mit 503 und läuft weiter; danach geht es von selbst wieder. Ein NUL-Zeichen in einer Eingabe lehnt er mit 400 ab, mit und ohne Datenbank. Wie im Speicher behält er für Lastkunden die jüngsten 200 Umsätze je Konto in der Liste, zählt für die Ausgabenanalyse aber alle; auch im Speicher war deren Zahl nicht begrenzt, sie wächst bis zum Last-Reset.
 
 | Variable | Bedeutung |
 |---|---|
@@ -47,7 +49,7 @@ docker stop ob-pg-test
 
 ### Kubernetes
 
-`deploy/postgres.yaml` legt im Namespace `online-banking` das StatefulSet und den Service `kernbank-db` an (postgres:16-alpine, 1 Gi Volume, Datenbank `kernbank`). Benutzer und Passwort stehen im Secret `kernbank-db`, das nicht im Repo steht; das Passwort nur aus Buchstaben und Ziffern, weil es in der URL steht:
+`deploy/postgres.yaml` legt im Namespace `online-banking` das StatefulSet und den Service `kernbank-db` an (postgres:16-alpine, 2 Gi Volume, `max_wal_size` 256 MB, Datenbank `kernbank`). Benutzer und Passwort stehen im Secret `kernbank-db`, das nicht im Repo steht; das Passwort nur aus Buchstaben und Ziffern, weil es in der URL steht:
 
 ```sh
 kubectl -n online-banking create secret generic kernbank-db \
