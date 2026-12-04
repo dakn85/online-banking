@@ -1,4 +1,5 @@
 /* UC-020 Postfach der Bank lesen und verwalten: BR-0085 bis BR-0087, je Kundin im Speicher (ADR-002). Kennt kein HTTP. */
+import { abfrage, mitDatenbank, zuruecksetzen as datenbankZuruecksetzen } from './datenbank';
 import { Auswahl, istDemokunde } from './kunden';
 
 export interface Nachricht {
@@ -24,7 +25,7 @@ export class Nachrichtenfehler extends Error {
   constructor(readonly status: 400 | 404, meldung: string) { super(meldung); }
 }
 
-/** Je Kennung der Kundin ihre Nachrichten (BR-0085). */
+/** Je Kennung der Kundin ihre Nachrichten (BR-0085); mit Datenbank die Tabelle nachricht. */
 const nachrichten = new Map<string, Nachricht[]>();
 
 /** Ausgangsstand (UC-020 Notizen); Lastkunden und alle anderen haben keine Nachrichten. */
@@ -40,58 +41,82 @@ const AUSGANGSSTAND: Record<string, () => Nachricht[]> = {
 };
 
 /** Setzt die Nachrichten der ausgewählten Kennungen auf den Ausgangsstand; ohne Auswahl die der Demo-Kundinnen. */
-export function zuruecksetzen(auswahl: Auswahl = istDemokunde): void {
+function speicherZuruecksetzen(auswahl: Auswahl): void {
   for (const kennung of [...nachrichten.keys()]) if (auswahl(kennung)) nachrichten.delete(kennung);
   for (const [kennung, erzeugen] of Object.entries(AUSGANGSSTAND)) if (auswahl(kennung)) nachrichten.set(kennung, erzeugen());
 }
-zuruecksetzen();
+if (!mitDatenbank) speicherZuruecksetzen(istDemokunde);
 
-const eigene = (kennung: string) => nachrichten.get(kennung) ?? [];
+export async function zuruecksetzen(auswahl: Auswahl = istDemokunde): Promise<void> {
+  if (mitDatenbank) return datenbankZuruecksetzen(auswahl);
+  speicherZuruecksetzen(auswahl);
+}
+
+/** Die Nachrichten der Kundin in der Reihenfolge des Anlegens; im Speicher die gespeicherten Objekte selbst. */
+async function eigene(kennung: string): Promise<Nachricht[]> {
+  if (!mitDatenbank) return nachrichten.get(kennung) ?? [];
+  const zeilen = await abfrage<{ nachricht_id: string; absender: string; betreff: string; text: string; versendet_am: string; gelesen: boolean }>(
+    'SELECT nachricht_id, absender, betreff, text, versendet_am, gelesen FROM nachricht WHERE kennung = $1 ORDER BY id', [kennung]);
+  return zeilen.map(z => ({ nachrichtId: z.nachricht_id, absender: z.absender, betreff: z.betreff, text: z.text, versendetAm: z.versendet_am, gelesen: z.gelesen }));
+}
 
 let laufendeNummer = 1000;
 
+/** Nächste laufende Nummer einer neuen Nachricht; mit Datenbank aus der Sequenz nachricht_nummer. */
+async function naechsteNummer(): Promise<number> {
+  if (!mitDatenbank) return ++laufendeNummer;
+  return (await abfrage<{ nummer: number }>("SELECT nextval('nachricht_nummer') AS nummer"))[0].nummer;
+}
+
 /** UC-023, BR-0097: legt eine ungelesene Nachricht mit dem heutigen Datum (UTC) an; bei gleichem Datum ist sie die neueste. */
-export function nachrichtAnlegen(kennung: string, inhalt: { absender: string; betreff: string; text: string }): Nachricht {
+export async function nachrichtAnlegen(kennung: string, inhalt: { absender: string; betreff: string; text: string }): Promise<Nachricht> {
   const nachricht: Nachricht = {
-    nachrichtId: `N-${new Date().getUTCFullYear()}-${String(++laufendeNummer).padStart(5, '0')}`,
+    nachrichtId: `N-${new Date().getUTCFullYear()}-${String(await naechsteNummer()).padStart(5, '0')}`,
     ...inhalt,
     versendetAm: new Date().toISOString().slice(0, 10),
     gelesen: false,
   };
-  nachrichten.set(kennung, [...eigene(kennung), nachricht]);
+  if (mitDatenbank) {
+    await abfrage('INSERT INTO nachricht (kennung, nachricht_id, absender, betreff, text, versendet_am, gelesen) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+      [kennung, nachricht.nachrichtId, nachricht.absender, nachricht.betreff, nachricht.text, nachricht.versendetAm, nachricht.gelesen]);
+  } else {
+    nachrichten.set(kennung, [...await eigene(kennung), nachricht]);
+  }
   return { ...nachricht };
 }
 
 /** Nachrichten der Kundin, älteste zuerst; bei gleichem Datum gilt die Reihenfolge des Anlegens. Nur Testbetrieb (UC-023). */
-export function aeltesteZuerst(kennung: string): Nachricht[] {
-  return eigene(kennung).map((n, i) => ({ n, i }))
+export async function aeltesteZuerst(kennung: string): Promise<Nachricht[]> {
+  return (await eigene(kennung)).map((n, i) => ({ n, i }))
     .sort((a, b) => a.n.versendetAm.localeCompare(b.n.versendetAm) || a.i - b.i).map(({ n }) => ({ ...n }));
 }
 
 /** BR-0085, BR-0086: Nachrichten der Kundin, neueste zuerst, und Zahl der ungelesenen. */
-export function liste(kennung: string): Nachrichtenliste {
-  const alle = eigene(kennung).map((n, i) => ({ n, i }))
+export async function liste(kennung: string): Promise<Nachrichtenliste> {
+  const alle = (await eigene(kennung)).map((n, i) => ({ n, i }))
     .sort((a, b) => b.n.versendetAm.localeCompare(a.n.versendetAm) || b.i - a.i).map(({ n }) => n);
   return { nachrichten: alle.map(n => ({ ...n })), anzahlUngelesen: alle.filter(n => !n.gelesen).length };
 }
 
 /** Kennung 1 bis 36 Zeichen (400), danach nur eigene Nachrichten (404, BR-0085). */
-function eigeneNachricht(kennung: string, nachrichtId: string): Nachricht {
+async function eigeneNachricht(kennung: string, nachrichtId: string): Promise<Nachricht> {
   if (nachrichtId.length < 1 || nachrichtId.length > 36) throw new Nachrichtenfehler(400, ID_FEHLER);
-  const nachricht = eigene(kennung).find(n => n.nachrichtId === nachrichtId);
+  const nachricht = (await eigene(kennung)).find(n => n.nachrichtId === nachrichtId);
   if (!nachricht) throw new Nachrichtenfehler(404, NICHT_GEFUNDEN);
   return nachricht;
 }
 
 /** BR-0087: Öffnen setzt den Lesestatus auf gelesen; erneutes Öffnen ändert nichts. */
-export function oeffnen(kennung: string, nachrichtId: string): Nachricht {
-  const nachricht = eigeneNachricht(kennung, nachrichtId);
+export async function oeffnen(kennung: string, nachrichtId: string): Promise<Nachricht> {
+  const nachricht = await eigeneNachricht(kennung, nachrichtId);
   nachricht.gelesen = true;
+  if (mitDatenbank) await abfrage('UPDATE nachricht SET gelesen = true WHERE kennung = $1 AND nachricht_id = $2', [kennung, nachrichtId]);
   return { ...nachricht };
 }
 
 /** Löscht endgültig; die Sicherheitsabfrage stellt die Seite (UC-020 A1). */
-export function loeschen(kennung: string, nachrichtId: string): void {
-  const nachricht = eigeneNachricht(kennung, nachrichtId);
-  nachrichten.set(kennung, eigene(kennung).filter(n => n !== nachricht));
+export async function loeschen(kennung: string, nachrichtId: string): Promise<void> {
+  const nachricht = await eigeneNachricht(kennung, nachrichtId);
+  if (mitDatenbank) await abfrage('DELETE FROM nachricht WHERE kennung = $1 AND nachricht_id = $2', [kennung, nachrichtId]);
+  else nachrichten.set(kennung, (await eigene(kennung)).filter(n => n !== nachricht));
 }

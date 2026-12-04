@@ -1,4 +1,6 @@
-/* Konten je Kundin (C-001: noch kein Kernbanksystem). Jedes Konto gehört genau einer Kennung; jede Abfrage nennt die Kennung der Sitzung. */
+/* Konten je Kundin (C-001: noch kein Kernbanksystem). Jedes Konto gehört genau einer Kennung; jede Abfrage nennt die Kennung der Sitzung.
+   Mit Datenbank in der Tabelle konto, sonst im Speicher. */
+import { abfrage, mitDatenbank, transaktion, zuruecksetzen as datenbankZuruecksetzen } from './datenbank';
 import { Auswahl, istDemokunde } from './kunden';
 
 export type Kontoart = 'Girokonto' | 'Kreditkarte' | 'Tagesgeldkonto';
@@ -42,26 +44,70 @@ const ausgangsstand = new Map<string, readonly Konto[]>(Object.entries(DEMO));
 /** Aktueller Bestand je Kennung. */
 const konten = new Map<string, Konto[]>();
 
-/** Setzt die Konten der ausgewählten Kennungen auf ihren Ausgangsstand; ohne Auswahl die Demo-Kundinnen. */
-export function zuruecksetzen(auswahl: Auswahl = istDemokunde): void {
+function speicherZuruecksetzen(auswahl: Auswahl): void {
   for (const [kennung, bestand] of ausgangsstand) {
     if (auswahl(kennung)) konten.set(kennung, bestand.map(k => ({ ...k })));
   }
 }
-zuruecksetzen();
+if (!mitDatenbank) speicherZuruecksetzen(istDemokunde);
 
-/** Legt den Ausgangsstand einer Kennung fest und setzt ihre Konten darauf. */
+/** Setzt die Konten der ausgewählten Kennungen auf ihren Ausgangsstand; ohne Auswahl die Demo-Kundinnen. Mit Datenbank den ganzen Bestand dieser Kundinnen. */
+export async function zuruecksetzen(auswahl: Auswahl = istDemokunde): Promise<void> {
+  if (mitDatenbank) return datenbankZuruecksetzen(auswahl);
+  speicherZuruecksetzen(auswahl);
+}
+
+/** Legt den Ausgangsstand einer Kennung im Speicher fest und setzt ihre Konten darauf (mit Datenbank legt testdaten.ts die Zeilen an). */
 export function ausgangsstandSetzen(kennung: string, bestand: readonly Konto[]): void {
   ausgangsstand.set(kennung, bestand.map(k => ({ ...k })));
   konten.set(kennung, bestand.map(k => ({ ...k })));
 }
 
-/** Kennungen mit Konten und ihre IBANs, für das Zurücksetzen der Umsätze. */
-export function ibansJeKennung(): [string, string[]][] {
-  return [...ausgangsstand.keys()].map(kennung => [kennung, (konten.get(kennung) ?? []).map(k => k.iban)]);
+/** Im Speicher: Kennungen mit Ausgangsstand und ihre aktuellen Konten, für das Zurücksetzen der Umsätze. */
+export function kontenImSpeicher(): [string, readonly Konto[]][] {
+  return [...ausgangsstand.keys()].map(kennung => [kennung, konten.get(kennung) ?? []]);
 }
 
-const eigene = (kennung: string) => konten.get(kennung) ?? [];
+/** Kennungen mit Konten und ihre IBANs. */
+export async function ibansJeKennung(): Promise<[string, string[]][]> {
+  if (!mitDatenbank) return [...ausgangsstand.keys()].map(kennung => [kennung, (konten.get(kennung) ?? []).map(k => k.iban)]);
+  const je = new Map<string, string[]>();
+  for (const { kennung, iban } of await abfrage<{ kennung: string; iban: string }>('SELECT kennung, iban FROM konto ORDER BY id')) {
+    je.set(kennung, [...(je.get(kennung) ?? []), iban]);
+  }
+  return [...je];
+}
+
+interface Kontozeile {
+  kontoname: string; art: Kontoart; iban: string; saldo: number; waehrung: 'EUR';
+  dispositionsrahmen: number | null; eigener_name: string | null;
+}
+
+const kontoAus = (z: Kontozeile): Konto => ({
+  kontoname: z.kontoname, art: z.art, iban: z.iban, saldo: z.saldo, waehrung: z.waehrung,
+  ...(z.dispositionsrahmen !== null ? { dispositionsrahmen: z.dispositionsrahmen } : {}),
+  ...(z.eigener_name !== null ? { eigenerName: z.eigener_name } : {}),
+});
+
+/** Die Konten der Kundin in der Reihenfolge des Finanzstatus; im Speicher die gespeicherten Objekte selbst. */
+async function eigene(kennung: string): Promise<Konto[]> {
+  if (!mitDatenbank) return konten.get(kennung) ?? [];
+  const zeilen = await abfrage<Kontozeile>(
+    'SELECT kontoname, art, iban, saldo, waehrung, dispositionsrahmen, eigener_name FROM konto WHERE kennung = $1 ORDER BY id', [kennung]);
+  return zeilen.map(kontoAus);
+}
+
+/** Neuer Saldo eines Kontos der Kundin, um `betrag` verändert und auf Cent gerundet; undefined, wenn es das Konto bei ihr nicht gibt. */
+async function saldoAendern(kennung: string, iban: string, betrag: number): Promise<number | undefined> {
+  if (mitDatenbank) {
+    const [zeile] = await abfrage<{ saldo: number }>('UPDATE konto SET saldo = saldo + $3 WHERE kennung = $1 AND iban = $2 RETURNING saldo', [kennung, iban, betrag]);
+    return zeile?.saldo;
+  }
+  const konto = (await eigene(kennung)).find(k => k.iban === iban);
+  if (!konto) return undefined;
+  konto.saldo = runden(konto.saldo + betrag);
+  return konto.saldo;
+}
 
 /** Ein Girokonto ohne Dispositionsrahmen ist ein Datenfehler (Vertrag: 500). Die Meldung landet im Log und nennt nur Ort und Art, keinen Kontobezug (PK-9). */
 export class Datenfehler extends Error {}
@@ -77,8 +123,8 @@ function ansicht(k: Konto): Kontoansicht {
 }
 
 /** UC-001: Konten der Kundin mit verfügbarem Betrag (BR-0002) und Gesamtvermögen (BR-0001). */
-export function finanzstatus(kennung: string): { gesamtvermoegen: number; konten: Kontoansicht[] } {
-  const bestand = eigene(kennung);
+export async function finanzstatus(kennung: string): Promise<{ gesamtvermoegen: number; konten: Kontoansicht[] }> {
+  const bestand = await eigene(kennung);
   return {
     gesamtvermoegen: runden(bestand.reduce((summe, k) => summe + k.saldo, 0)),
     konten: bestand.map(ansicht),
@@ -102,57 +148,67 @@ export class Namensfehler extends Error {
  * Prüfreihenfolge IBAN-Länge (400), Konto unter der Kennung (404), Name leer oder länger als 60 Zeichen (400).
  * Kontoname, Art, IBAN und Saldo bleiben unverändert; zwei Konten dürfen denselben eigenen Namen tragen.
  */
-export function eigenenNamenSetzen(kennung: string, iban: string, eigenerName: unknown): Kontoansicht {
+export async function eigenenNamenSetzen(kennung: string, iban: string, eigenerName: unknown): Promise<Kontoansicht> {
   const gesucht = iban.replace(/\s+/g, '').toUpperCase();
   if (gesucht.length !== 22) throw new Namensfehler(400, IBAN_LAENGE);
-  const konto = eigene(kennung).find(k => k.iban === gesucht);
+  const konto = (await eigene(kennung)).find(k => k.iban === gesucht);
   if (!konto) throw new Namensfehler(404, KONTO_FEHLT);
   const name = typeof eigenerName === 'string' ? eigenerName.trim() : '';
   if (!name) throw new Namensfehler(400, NAME_LEER);
   if ([...name].length > NAME_MAX) throw new Namensfehler(400, NAME_LAENGE);
   konto.eigenerName = name;
+  if (mitDatenbank) await abfrage('UPDATE konto SET eigener_name = $3 WHERE kennung = $1 AND iban = $2', [kennung, gesucht, name]);
   return ansicht(konto);
 }
 
 /** BR-0007: das Girokonto der Kundin mit dieser IBAN, sonst nichts. */
-export function girokonto(kennung: string, iban: string): (Konto & { dispositionsrahmen: number }) | undefined {
-  const konto = eigene(kennung).find(k => k.art === 'Girokonto' && k.iban === iban);
+export async function girokonto(kennung: string, iban: string): Promise<(Konto & { dispositionsrahmen: number }) | undefined> {
+  const konto = (await eigene(kennung)).find(k => k.art === 'Girokonto' && k.iban === iban);
   return konto && konto.dispositionsrahmen !== undefined ? konto as Konto & { dispositionsrahmen: number } : undefined;
 }
 
 /** BR-0011: ein Konto der Kundin mit dieser IBAN (Leerzeichen zählen nicht), sonst nichts; fremde Konten gibt es für sie nicht. */
-export function kontoMitIban(kennung: string, iban: string): Konto | undefined {
+export async function kontoMitIban(kennung: string, iban: string): Promise<Konto | undefined> {
   const gesucht = iban.replace(/\s+/g, '').toUpperCase();
-  const konto = eigene(kennung).find(k => k.iban === gesucht);
+  const konto = (await eigene(kennung)).find(k => k.iban === gesucht);
   return konto && { ...konto };
 }
 
 /** BR-0006: den Saldo eines Kontos der Kundin um den Betrag mindern. */
-export function belasten(kennung: string, iban: string, betrag: number): void {
-  const konto = eigene(kennung).find(k => k.iban === iban);
-  if (!konto) throw new Error('Belastung: Konto gehört nicht zur Kundin');
-  konto.saldo = runden(konto.saldo - betrag);
+export async function belasten(kennung: string, iban: string, betrag: number): Promise<void> {
+  if (await saldoAendern(kennung, iban, -betrag) === undefined) throw new Error('Belastung: Konto gehört nicht zur Kundin');
 }
 
 /** BR-0095: den Saldo eines Kontos der Kundin um den Betrag erhöhen; gibt den neuen Saldo zurück. */
-export function gutschreiben(kennung: string, iban: string, betrag: number): number {
-  const konto = eigene(kennung).find(k => k.iban === iban);
-  if (!konto) throw new Error('Gutschrift: Konto gehört nicht zur Kundin');
-  konto.saldo = runden(konto.saldo + betrag);
-  return konto.saldo;
+export async function gutschreiben(kennung: string, iban: string, betrag: number): Promise<number> {
+  const saldo = await saldoAendern(kennung, iban, betrag);
+  if (saldo === undefined) throw new Error('Gutschrift: Konto gehört nicht zur Kundin');
+  return saldo;
 }
 
-/** Nur für Tests: Konten einer Kennung setzen, ohne den Ausgangsstand zu ändern. */
-export function kontenSetzen(kennung: string, neu: Konto[]): void {
-  konten.set(kennung, neu.map(k => ({ ...k })));
+/** Nur für Tests: Konten einer Kennung setzen, ohne den Ausgangsstand zu ändern. Mit Datenbank fallen dabei ihre Umsätze und Karten weg. */
+export async function kontenSetzen(kennung: string, neu: Konto[]): Promise<void> {
+  if (!mitDatenbank) {
+    konten.set(kennung, neu.map(k => ({ ...k })));
+    return;
+  }
+  await transaktion(kennung, async () => {
+    await abfrage('DELETE FROM konto WHERE kennung = $1', [kennung]);
+    for (const k of neu) {
+      await abfrage('INSERT INTO konto (iban, kennung, kontoname, art, saldo, waehrung, dispositionsrahmen, eigener_name) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+        [k.iban, kennung, k.kontoname, k.art, k.saldo, k.waehrung, k.dispositionsrahmen ?? null, k.eigenerName ?? null]);
+    }
+  });
 }
 
 /** BR-0091: Saldo des Quellkontos mindern und Saldo des Zielkontos erhöhen, beides zusammen. Beide Konten gehören der Kundin (BR-0088). */
-export function umbuchen(kennung: string, quellIban: string, zielIban: string, betrag: number): { quellSaldo: number; zielSaldo: number } {
-  const quelle = eigene(kennung).find(k => k.iban === quellIban);
-  const ziel = eigene(kennung).find(k => k.iban === zielIban);
-  if (!quelle || !ziel || quelle === ziel) throw new Error('Umbuchung: Konten gehören nicht zur Kundin');
-  quelle.saldo = runden(quelle.saldo - betrag);
-  ziel.saldo = runden(ziel.saldo + betrag);
-  return { quellSaldo: quelle.saldo, zielSaldo: ziel.saldo };
+export async function umbuchen(kennung: string, quellIban: string, zielIban: string, betrag: number): Promise<{ quellSaldo: number; zielSaldo: number }> {
+  const bestand = await eigene(kennung);
+  if (quellIban === zielIban || !bestand.some(k => k.iban === quellIban) || !bestand.some(k => k.iban === zielIban)) {
+    throw new Error('Umbuchung: Konten gehören nicht zur Kundin');
+  }
+  return transaktion(kennung, async () => ({
+    quellSaldo: (await saldoAendern(kennung, quellIban, -betrag))!,
+    zielSaldo: (await saldoAendern(kennung, zielIban, betrag))!,
+  }));
 }

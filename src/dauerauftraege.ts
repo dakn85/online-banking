@@ -1,7 +1,8 @@
 /* UC-016 Daueraufträge vom Girokonto verwalten: Regeln BR-0077 und BR-0078, je Kundin im Speicher (ADR-002).
    Die Daueraufträge werden nur verwaltet, nicht ausgeführt. */
 import { randomUUID } from 'node:crypto';
-import { finanzstatus } from './konten';
+import { abfrage, mitDatenbank, transaktion, zuruecksetzen as datenbankZuruecksetzen } from './datenbank';
+import { finanzstatus, kontenImSpeicher } from './konten';
 import { Auswahl, istDemokunde } from './kunden';
 import { IBAN_FEHLER, MINDESTBETRAG_FEHLER, ibanGueltig, ibanNormal } from './ueberweisung';
 
@@ -32,7 +33,7 @@ export class Dauerauftragsfehler extends Error {
   constructor(readonly status: 400 | 404 | 422, meldung: string) { super(meldung); }
 }
 
-/** Je Kennung der Kundin ihre Daueraufträge (BR-0078). */
+/** Je Kennung der Kundin ihre Daueraufträge (BR-0078); mit Datenbank die Tabelle dauerauftrag. */
 const bestand = new Map<string, Dauerauftrag[]>();
 
 /** Heute als JJJJ-MM-TT in UTC (BR-0077), um ganze Tage verschoben. */
@@ -40,8 +41,15 @@ export const heute = (tage = 0, jetzt = new Date()): string =>
   new Date(Date.UTC(jetzt.getUTCFullYear(), jetzt.getUTCMonth(), jetzt.getUTCDate() + tage)).toISOString().slice(0, 10);
 
 /** BR-0007: das Girokonto der Kundin ist das Auftraggeberkonto. */
-function girokontoIban(kennung: string): string {
-  const konto = finanzstatus(kennung).konten.find(k => k.art === 'Girokonto');
+async function girokontoIban(kennung: string): Promise<string> {
+  const konto = (await finanzstatus(kennung)).konten.find(k => k.art === 'Girokonto');
+  if (!konto) throw new Error('Dauerauftrag: Kundin ohne Girokonto');
+  return konto.iban;
+}
+
+/** Im Speicher: das Girokonto der Kundin für den Ausgangsstand. */
+function girokontoImSpeicher(kennung: string): string {
+  const konto = kontenImSpeicher().find(([k]) => k === kennung)?.[1].find(k => k.art === 'Girokonto');
   if (!konto) throw new Error('Dauerauftrag: Kundin ohne Girokonto');
   return konto.iban;
 }
@@ -49,23 +57,59 @@ function girokontoIban(kennung: string): string {
 /** Ausgangsstand: jonas.weber hat „Hausverwaltung Weber“ mit erstem Ausführungstag vor 30 Tagen; alle anderen keinen. */
 const AUSGANGSSTAND: Record<string, () => Dauerauftrag[]> = {
   'jonas.weber': () => [{
-    dauerauftragId: 'jw-d1', auftraggeberIban: girokontoIban('jonas.weber'), empfaenger: 'Hausverwaltung Weber',
+    dauerauftragId: 'jw-d1', auftraggeberIban: girokontoImSpeicher('jonas.weber'), empfaenger: 'Hausverwaltung Weber',
     empfaengerIban: 'DE89370400440532013000', betrag: 650, waehrung: 'EUR', verwendungszweck: 'Miete',
     turnus: 'monatlich', ersterAusfuehrungstag: heute(-30),
   }],
 };
 
 /** Setzt die Daueraufträge der ausgewählten Kennungen auf den Ausgangsstand; ohne Auswahl die der Demo-Kundinnen. */
-export function zuruecksetzen(auswahl: Auswahl = istDemokunde): void {
+function speicherZuruecksetzen(auswahl: Auswahl): void {
   for (const kennung of [...bestand.keys()]) if (auswahl(kennung)) bestand.delete(kennung);
   for (const [kennung, erzeugen] of Object.entries(AUSGANGSSTAND)) if (auswahl(kennung)) bestand.set(kennung, erzeugen());
 }
 
-const eigene = (kennung: string) => bestand.get(kennung) ?? [];
+export async function zuruecksetzen(auswahl: Auswahl = istDemokunde): Promise<void> {
+  if (mitDatenbank) return datenbankZuruecksetzen(auswahl);
+  speicherZuruecksetzen(auswahl);
+}
+
+interface Dauerauftragszeile {
+  dauerauftrag_id: string; auftraggeber_iban: string; empfaenger: string; empfaenger_iban: string; betrag: number; waehrung: 'EUR';
+  verwendungszweck: string; turnus: Turnus; erster_ausfuehrungstag: string; enddatum: string | null;
+}
+
+/** Die Daueraufträge der Kundin in der Reihenfolge des Anlegens. */
+async function eigene(kennung: string): Promise<Dauerauftrag[]> {
+  if (!mitDatenbank) return bestand.get(kennung) ?? [];
+  const zeilen = await abfrage<Dauerauftragszeile>(`SELECT dauerauftrag_id, auftraggeber_iban, empfaenger, empfaenger_iban, betrag, waehrung,
+    verwendungszweck, turnus, erster_ausfuehrungstag, enddatum FROM dauerauftrag WHERE kennung = $1 ORDER BY id`, [kennung]);
+  return zeilen.map(z => ({
+    dauerauftragId: z.dauerauftrag_id, auftraggeberIban: z.auftraggeber_iban, empfaenger: z.empfaenger, empfaengerIban: z.empfaenger_iban,
+    betrag: z.betrag, waehrung: z.waehrung, verwendungszweck: z.verwendungszweck, turnus: z.turnus, ersterAusfuehrungstag: z.erster_ausfuehrungstag,
+    ...(z.enddatum !== null ? { enddatum: z.enddatum } : {}),
+  }));
+}
+
+/** Speichert einen neuen oder geänderten Dauerauftrag der Kundin (gleiche dauerauftragId ersetzt den alten an seiner Stelle). */
+async function speichern(kennung: string, d: Dauerauftrag): Promise<void> {
+  if (!mitDatenbank) {
+    const alle = bestand.get(kennung) ?? [];
+    bestand.set(kennung, alle.some(x => x.dauerauftragId === d.dauerauftragId) ? alle.map(x => x.dauerauftragId === d.dauerauftragId ? d : x) : [...alle, d]);
+    return;
+  }
+  await abfrage(`INSERT INTO dauerauftrag (kennung, dauerauftrag_id, auftraggeber_iban, empfaenger, empfaenger_iban, betrag, waehrung, verwendungszweck,
+      turnus, erster_ausfuehrungstag, enddatum) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+    ON CONFLICT (kennung, dauerauftrag_id) DO UPDATE SET auftraggeber_iban = EXCLUDED.auftraggeber_iban, empfaenger = EXCLUDED.empfaenger,
+      empfaenger_iban = EXCLUDED.empfaenger_iban, betrag = EXCLUDED.betrag, waehrung = EXCLUDED.waehrung, verwendungszweck = EXCLUDED.verwendungszweck,
+      turnus = EXCLUDED.turnus, erster_ausfuehrungstag = EXCLUDED.erster_ausfuehrungstag, enddatum = EXCLUDED.enddatum`,
+  [kennung, d.dauerauftragId, d.auftraggeberIban, d.empfaenger, d.empfaengerIban, d.betrag, d.waehrung, d.verwendungszweck,
+    d.turnus, d.ersterAusfuehrungstag, d.enddatum ?? null]);
+}
 
 /** Nach erstem Ausführungstag aufsteigend, bei gleichem Tag nach Empfänger aufsteigend. */
-export function liste(kennung: string): Dauerauftrag[] {
-  return [...eigene(kennung)]
+export async function liste(kennung: string): Promise<Dauerauftrag[]> {
+  return [...await eigene(kennung)]
     .sort((a, b) => a.ersterAusfuehrungstag.localeCompare(b.ersterAusfuehrungstag)
       || a.empfaenger.localeCompare(b.empfaenger, 'de-DE', { sensitivity: 'base' }))
     .map(d => ({ ...d }));
@@ -118,34 +162,37 @@ function tageAbPruefen(neu: Felder, gespeicherterTag?: string): void {
   if (neu.enddatum !== undefined && neu.enddatum < neu.ersterAusfuehrungstag) throw new Dauerauftragsfehler(422, ENDE_VOR_BEGINN);
 }
 
-export function anlegen(kennung: string, eingabe: Eingabe): Dauerauftrag {
+export async function anlegen(kennung: string, eingabe: Eingabe): Promise<Dauerauftrag> {
   const felder = felderPruefen(eingabe);
   tageAbPruefen(felder);
-  const neu: Dauerauftrag = { dauerauftragId: randomUUID(), auftraggeberIban: girokontoIban(kennung), waehrung: 'EUR', ...felder };
-  bestand.set(kennung, [...eigene(kennung), neu]);
+  const neu: Dauerauftrag = { dauerauftragId: randomUUID(), auftraggeberIban: await girokontoIban(kennung), waehrung: 'EUR', ...felder };
+  await speichern(kennung, neu);
   return { ...neu };
 }
 
-function eigener(kennung: string, id: unknown): Dauerauftrag {
-  const d = eigene(kennung).find(x => x.dauerauftragId === id);
+async function eigener(kennung: string, id: unknown): Promise<Dauerauftrag> {
+  const d = (await eigene(kennung)).find(x => x.dauerauftragId === id);
   if (!d) throw new Dauerauftragsfehler(404, NICHT_GEFUNDEN);
   return d;
 }
 
 /** Ersetzt die Angaben; Reihenfolge: Kennung (404), Pflicht und Format (400), BR-0077 (422). */
-export function aendern(kennung: string, id: string, eingabe: Eingabe): Dauerauftrag {
-  const alt = eigener(kennung, id);
-  const felder = felderPruefen(eingabe);
-  tageAbPruefen(felder, alt.ersterAusfuehrungstag);
-  const neu: Dauerauftrag = { dauerauftragId: alt.dauerauftragId, auftraggeberIban: alt.auftraggeberIban, waehrung: 'EUR', ...felder };
-  bestand.set(kennung, eigene(kennung).map(d => d === alt ? neu : d));
-  return { ...neu };
+export function aendern(kennung: string, id: string, eingabe: Eingabe): Promise<Dauerauftrag> {
+  return transaktion(kennung, async () => {
+    const alt = await eigener(kennung, id);
+    const felder = felderPruefen(eingabe);
+    tageAbPruefen(felder, alt.ersterAusfuehrungstag);
+    const neu: Dauerauftrag = { dauerauftragId: alt.dauerauftragId, auftraggeberIban: alt.auftraggeberIban, waehrung: 'EUR', ...felder };
+    await speichern(kennung, neu);
+    return { ...neu };
+  });
 }
 
 /** Löscht endgültig; die Sicherheitsabfrage stellt die Seite (UC-016 A7). */
-export function loeschen(kennung: string, id: string): void {
-  const d = eigener(kennung, id);
-  bestand.set(kennung, eigene(kennung).filter(x => x !== d));
+export async function loeschen(kennung: string, id: string): Promise<void> {
+  const d = await eigener(kennung, id);
+  if (mitDatenbank) await abfrage('DELETE FROM dauerauftrag WHERE kennung = $1 AND dauerauftrag_id = $2', [kennung, d.dauerauftragId]);
+  else bestand.set(kennung, (await eigene(kennung)).filter(x => x !== d));
 }
 
-zuruecksetzen();
+if (!mitDatenbank) speicherZuruecksetzen(istDemokunde);

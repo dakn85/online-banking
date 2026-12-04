@@ -1,0 +1,86 @@
+# Postgres für die Bankdaten des Online-Bankings (Kunden, Konten, Umsätze …), Namespace online-banking.
+# Erreichbar als kernbank-db.online-banking:5432, Datenbank kernbank.
+# Benutzer und Passwort stehen im Secret kernbank-db (Schlüssel username, password); es steht NICHT in diesem Repo.
+# Anlegen und Dienst-Variablen: README, Abschnitt „Datenbank“.
+apiVersion: v1
+kind: Service
+metadata:
+  name: kernbank-db
+  namespace: online-banking
+  labels:
+    app: kernbank-db
+spec:
+  selector:
+    app: kernbank-db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: kernbank-db
+  namespace: online-banking
+  labels:
+    app: kernbank-db
+spec:
+  serviceName: kernbank-db
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kernbank-db
+  template:
+    metadata:
+      labels:
+        app: kernbank-db
+    spec:
+      securityContext:
+        fsGroup: 70          # Benutzer postgres im Alpine-Image
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: kernbank
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: kernbank-db
+                  key: username
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kernbank-db
+                  key: password
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d kernbank"]
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d kernbank"]
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: daten
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: daten
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

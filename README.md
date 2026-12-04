@@ -24,11 +24,56 @@ Die Vorgabe-PIN der Lastkunden ist öffentlich und nur für die Testumgebung ged
 
 Im Testbetrieb setzt `POST /api/test/reset` nur die Demo-Kundinnen zurück (Akzeptanztests) und `POST /api/test/lasttest/reset` nur die Lastkunden (vor und nach einem Lastlauf); beide antworten mit 204 und lassen die andere Gruppe stehen. Für Lastkunden hält der Dienst je Konto die jüngsten 200 Umsätze und je Kundin die jüngsten 200 Auftrags-Kennungen. Sitzungen laufen nicht ab: Ein Lastskript meldet sich je virtuellem Nutzer einmal an (`POST /api/anmeldung`, Cookie `aventa_sitzung`), nicht je Iteration. Einzelheiten in `docs/architecture.md` unter „Testbetrieb und Daten je Kundin“.
 
+## Datenbank
+
+Ohne `DATABASE_URL` hält der Dienst alles im Speicher wie bisher (ADR-002). Mit `DATABASE_URL` liegen Kundinnen, Konten, Salden, Umsätze, Aufträge, Umbuchungen, Daueraufträge, Debitkarten, Empfängervorlagen, Tageslimits, Nachrichten und persönliche Daten in Postgres; nur die Sitzungen bleiben im Speicher des Prozesses. Beim Start legt der Dienst Schema und Ausgangsstand an (`db/001_schema.sql`, `db/002_ausgangsstand.sql`, beide idempotent: fehlende Demo-Kundinnen kommen dazu, vorhandene Daten bleiben). Im Testbetrieb löscht `POST /api/test/reset` alle Kundinnen außer den Lastkunden mit ihren Daten und spielt den Ausgangsstand neu ein, auch Kundinnen, die jemand direkt in der Datenbank angelegt hat; `POST /api/test/lasttest/reset` legt die Lastkunden neu an. Ohne Testbetrieb entfernt der Start Lastkunden aus der Datenbank.
+
+| Variable | Bedeutung |
+|---|---|
+| `DATABASE_URL` | `postgres://<benutzer>:<passwort>@<host>:5432/<datenbank>`; fehlt sie, bleibt alles im Speicher |
+| `TEST_MODE` | `1` schaltet Testbetrieb, Lastkunden und die Reset-Routen ein |
+| `LASTTEST_PIN` | PIN der Lastkunden im Testbetrieb, Vorgabe `97531` |
+| `PORT`, `VERSION` | Port (Vorgabe 8080) und gemeldeter Stand |
+
+Die Tabellen heißen wie das Datenmodell (`kunde`, `konto`, `umsatz`, `debitkarte`, `ueberweisung`, `terminueberweisung`, `umbuchung`, `tagesausgang`, `tageslimit`, `empfaengervorlage`, `dauerauftrag`, `nachricht`); Beträge in Euro als `numeric(14,2)`, Zeitpunkte in UTC. Lesen und Anlegen von Testdaten direkt per SQL, etwa `SELECT iban, saldo FROM konto WHERE kennung = 'lena.hoffmann'`.
+
+Unit-Tests gegen ein Postgres (die Tabellen der Zieldatenbank werden vor jeder Testdatei gelöscht):
+
+```sh
+docker run --rm -d --name ob-pg-test -p 55433:5432 -e POSTGRES_PASSWORD=<passwort> postgres:16-alpine
+TEST_DATABASE_URL=postgres://postgres:<passwort>@localhost:55433/postgres npm run test:postgres
+docker stop ob-pg-test
+```
+
+### Kubernetes
+
+`deploy/postgres.yaml` legt im Namespace `online-banking` das StatefulSet und den Service `kernbank-db` an (postgres:16-alpine, 1 Gi Volume, Datenbank `kernbank`). Benutzer und Passwort stehen im Secret `kernbank-db`, das nicht im Repo steht; das Passwort nur aus Buchstaben und Ziffern, weil es in der URL steht:
+
+```sh
+kubectl -n online-banking create secret generic kernbank-db \
+  --from-literal=username=kernbank --from-literal=password="$(openssl rand -hex 24)"
+kubectl apply -f deploy/postgres.yaml
+```
+
+Das Deployment des Online-Bankings bekommt die Zugangsdaten aus demselben Secret und setzt daraus `DATABASE_URL`:
+
+```yaml
+env:
+  - name: KERNBANK_DB_USER
+    valueFrom: { secretKeyRef: { name: kernbank-db, key: username } }
+  - name: KERNBANK_DB_PASSWORT
+    valueFrom: { secretKeyRef: { name: kernbank-db, key: password } }
+  - name: DATABASE_URL
+    value: postgres://$(KERNBANK_DB_USER):$(KERNBANK_DB_PASSWORT)@kernbank-db.online-banking:5432/kernbank
+```
+
 ## Aufbau
 
 | Ordner | Inhalt |
 |---|---|
-| `src/` | Dienst (Node, Express): Anmeldung, Sitzung, Seiten und API |
+| `src/` | Dienst (Node, Express): Anmeldung, Sitzung, Seiten und API; `datenbank.ts` die Ablage in Postgres |
+| `db/` | Schema und Ausgangsstand für Postgres (SQL, läuft bei jedem Start) |
+| `deploy/` | Kubernetes-Manifest der Datenbank `kernbank-db` |
 | `public/` | Oberfläche: `anmelden.html`, der Rahmen `app.html` mit `app.js`; jede Seite meldet sich mit `Aventa.seite(pfad, …)` an |
 | `acceptance/` | Gauge-Akzeptanztests (TypeScript, Playwright) |
 | `docs/` | Spezifikation, entsteht mit den Stories in KnippQAi |
