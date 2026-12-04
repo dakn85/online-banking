@@ -1,5 +1,6 @@
 /* UC-002 Überweisung vom Girokonto: Regeln BR-0003 bis BR-0007 und Mindestbetrag (A8), ausgeführt im Dienst.
    UC-002 A9 bis A11 und UC-017: Terminüberweisung vormerken, liefern und löschen (BR-0005, BR-0079, BR-0080). */
+import { abfrage, mitDatenbank, transaktion, zuruecksetzen as datenbankZuruecksetzen } from './datenbank';
 import { belasten, girokonto } from './konten';
 import { Auswahl, istDemokunde, Kunde } from './kunden';
 import * as tageslimit from './tageslimit';
@@ -74,16 +75,78 @@ const terminKennungen = new Map<string, Set<string>>();
 /** BR-0070: Ausgänge des Tages je Kennung und UTC-Tag in Cent; zählt nur ausgeführte Überweisungen und hängt nicht am Fenster der jüngsten 200 Auftrags-Kennungen der Lastkunden. */
 const tagesausgaenge = new Map<string, Map<string, number>>();
 
-/** Vergisst ausgeführte und vorgemerkte Aufträge der ausgewählten Kennungen; ohne Auswahl die der Demo-Kundinnen. */
-export function zuruecksetzen(auswahl: Auswahl = istDemokunde): void {
+/** Vergisst ausgeführte und vorgemerkte Aufträge der ausgewählten Kennungen; ohne Auswahl die der Demo-Kundinnen. Mit Datenbank den ganzen Bestand dieser Kundinnen. */
+export async function zuruecksetzen(auswahl: Auswahl = istDemokunde): Promise<void> {
+  if (mitDatenbank) return datenbankZuruecksetzen(auswahl);
   for (const ablage of [ausgefuehrt, vorgemerkt, terminKennungen, tagesausgaenge]) {
     for (const kennung of [...ablage.keys()]) if (auswahl(kennung)) ablage.delete(kennung);
   }
 }
 
+/* Ablage: im Speicher die Maps oben, mit Datenbank die Tabellen ueberweisung, terminueberweisung und tagesausgang. */
+
+const AUFTRAGSSPALTEN = 'auftrags_id, auftraggeber_iban, empfaenger, empfaenger_iban, betrag, verwendungszweck, waehrung, status, erfasst_am';
+interface Auftragszeile {
+  auftrags_id: string; auftraggeber_iban: string; empfaenger: string; empfaenger_iban: string; betrag: number;
+  verwendungszweck: string; waehrung: 'EUR'; erfasst_am: Date;
+}
+const auftragAus = (z: Auftragszeile) => ({
+  auftragsId: z.auftrags_id, auftraggeberIban: z.auftraggeber_iban, empfaenger: z.empfaenger, empfaengerIban: z.empfaenger_iban,
+  betrag: z.betrag, verwendungszweck: z.verwendungszweck, waehrung: z.waehrung, erfasstAm: z.erfasst_am.toISOString(),
+});
+
+/** BR-0005: die schon ausgeführte Überweisung der Kundin mit dieser Auftrags-Kennung. */
+async function ausgefuehrteUeberweisung(kennung: string, auftragsId: string): Promise<Ueberweisung | undefined> {
+  if (!mitDatenbank) return ausgefuehrt.get(kennung)?.get(auftragsId);
+  const [zeile] = await abfrage<Auftragszeile>(`SELECT ${AUFTRAGSSPALTEN} FROM ueberweisung WHERE kennung = $1 AND auftrags_id = $2`, [kennung, auftragsId]);
+  return zeile && { ...auftragAus(zeile), status: 'ausgefuehrt' };
+}
+
+/** BR-0005: die Terminüberweisung der Kundin mit dieser Auftrags-Kennung und ob sie gelöscht ist (die Kennung bleibt verbraucht). */
+async function terminueberweisungMit(kennung: string, auftragsId: string): Promise<{ auftrag?: Terminueberweisung; verbraucht: boolean }> {
+  if (!mitDatenbank) return { auftrag: vorgemerkt.get(kennung)?.get(auftragsId), verbraucht: terminKennungen.get(kennung)?.has(auftragsId) ?? false };
+  const [zeile] = await abfrage<Auftragszeile & { ausfuehrungstag: string; geloescht_am: Date | null }>(
+    `SELECT ${AUFTRAGSSPALTEN}, ausfuehrungstag, geloescht_am FROM terminueberweisung WHERE kennung = $1 AND auftrags_id = $2`, [kennung, auftragsId]);
+  if (!zeile) return { verbraucht: false };
+  return { auftrag: zeile.geloescht_am ? undefined : terminAus(zeile), verbraucht: true };
+}
+
+const terminAus = (z: Auftragszeile & { ausfuehrungstag: string }): Terminueberweisung => ({ ...auftragAus(z), ausfuehrungstag: z.ausfuehrungstag, status: 'vorgemerkt' });
+
+/** BR-0070: Ausgänge der Kundin an diesem UTC-Tag in Cent. */
+async function tagesausgang(kennung: string, tag: string): Promise<number> {
+  if (!mitDatenbank) return tagesausgaenge.get(kennung)?.get(tag) ?? 0;
+  const [zeile] = await abfrage<{ summe: number }>('SELECT summe FROM tagesausgang WHERE kennung = $1 AND tag = $2', [kennung, tag]);
+  return zeile ? Math.round(zeile.summe * 100) : 0;
+}
+
+/** Merkt die ausgeführte Überweisung und die Ausgänge des Tages; mit Speichergrenze nur die jüngsten so vielen Auftrags-Kennungen. */
+async function ausgefuehrtMerken(kunde: Pick<Kunde, 'kennung' | 'speichergrenze'>, ueberweisung: Ueberweisung, tag: string, tagesCent: number): Promise<void> {
+  if (mitDatenbank) {
+    const u = ueberweisung;
+    await abfrage(`INSERT INTO ueberweisung (kennung, auftrags_id, auftraggeber_iban, empfaenger, empfaenger_iban, betrag, waehrung, verwendungszweck, status, erfasst_am)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+    [kunde.kennung, u.auftragsId, u.auftraggeberIban, u.empfaenger, u.empfaengerIban, u.betrag, u.waehrung, u.verwendungszweck, u.status, u.erfasstAm]);
+    await abfrage(`INSERT INTO tagesausgang (kennung, tag, summe) VALUES ($1, $2, $3)
+      ON CONFLICT (kennung, tag) DO UPDATE SET summe = EXCLUDED.summe`, [kunde.kennung, tag, tagesCent / 100]);
+    if (kunde.speichergrenze !== undefined) {
+      await abfrage(`DELETE FROM ueberweisung WHERE kennung = $1 AND id NOT IN (SELECT id FROM ueberweisung WHERE kennung = $1 ORDER BY id DESC LIMIT $2)`,
+        [kunde.kennung, kunde.speichergrenze]);
+    }
+    return;
+  }
+  let tage = tagesausgaenge.get(kunde.kennung);
+  if (!tage) tagesausgaenge.set(kunde.kennung, tage = new Map());
+  tage.set(tag, tagesCent);
+  let eigene = ausgefuehrt.get(kunde.kennung);
+  if (!eigene) ausgefuehrt.set(kunde.kennung, eigene = new Map());
+  eigene.set(ueberweisung.auftragsId, ueberweisung);
+  if (kunde.speichergrenze !== undefined && eigene.size > kunde.speichergrenze) eigene.delete(eigene.keys().next().value!);
+}
+
 /** Prüft Auftraggeberkonto (BR-0007), IBAN (BR-0003) und Mindestbetrag (A8); liefert das Girokonto und den Betrag in Cent. */
-function pruefen(kennung: string, auftrag: Ueberweisungsauftrag) {
-  const konto = girokonto(kennung, ibanNormal(auftrag.auftraggeberIban));
+async function pruefen(kennung: string, auftrag: Ueberweisungsauftrag) {
+  const konto = await girokonto(kennung, ibanNormal(auftrag.auftraggeberIban));
   if (!konto) throw new Ablehnung(403, 'Das Auftraggeberkonto ist kein Girokonto der Kundin.');
   if (!ibanGueltig(auftrag.empfaengerIban)) throw new Ablehnung(400, IBAN_FEHLER);
   const cent = Math.round(auftrag.betrag * 100);
@@ -102,36 +165,32 @@ function deckungPruefen(konto: { saldo: number; dispositionsrahmen: number }, ce
  * Mit Speichergrenze (nur Lastkunden) merkt sich der Dienst nur die jüngsten so vielen Auftrags-Kennungen.
  * BR-0005: Eine von einer Terminüberweisung verbrauchte Kennung lehnt er mit 422 ab.
  */
-export function ausfuehren(kunde: Pick<Kunde, 'kennung' | 'speichergrenze'>, auftrag: Ueberweisungsauftrag): { neu: boolean; ueberweisung: Ueberweisung } {
-  let eigene = ausgefuehrt.get(kunde.kennung);
-  const frueher = eigene?.get(auftrag.auftragsId);
-  if (frueher) return { neu: false, ueberweisung: frueher };
-  if (terminKennungen.get(kunde.kennung)?.has(auftrag.auftragsId)) throw new Ablehnung(422, KENNUNG_FEHLER);
-  const { konto, cent } = pruefen(kunde.kennung, auftrag);
-  deckungPruefen(konto, cent);
-  const erfasstAm = new Date().toISOString();
-  const tag = erfasstAm.slice(0, 10);
-  // BR-0070 (nach BR-0003 und BR-0004): Betrag plus Ausgänge des UTC-Tages höchstens das Tageslimit; Vergleich in Cent
-  const bisher = tagesausgaenge.get(kunde.kennung)?.get(tag) ?? 0;
-  if (bisher + cent > Math.round(tageslimit.lesen(kunde.kennung).tageslimit * 100)) throw new Ablehnung(422, TAGESLIMIT_UEBERSCHRITTEN);
-  belasten(kunde.kennung, konto.iban, cent / 100);
-  const ueberweisung: Ueberweisung = {
-    ...auftrag, empfaengerIban: ibanNormal(auftrag.empfaengerIban), betrag: cent / 100,
-    waehrung: 'EUR', status: 'ausgefuehrt', erfasstAm,
-  };
-  let tage = tagesausgaenge.get(kunde.kennung);
-  if (!tage) tagesausgaenge.set(kunde.kennung, tage = new Map());
-  tage.set(tag, bisher + cent);
-  // BR-0012: genau ein Umsatz je Auftrag; Buchungstag ist der Tag der Ausführung (UTC), Saldo danach der geminderte Saldo.
-  buchen(konto.iban, {
-    buchungstag: ueberweisung.erfasstAm.slice(0, 10), gebuchtAm: ueberweisung.erfasstAm,
-    gegenpartei: ueberweisung.empfaenger, verwendungszweck: ueberweisung.verwendungszweck,
-    betrag: -ueberweisung.betrag, kategorie: 'Sonstiges', saldoDanach: girokonto(kunde.kennung, konto.iban)!.saldo,
-  }, kunde.speichergrenze);
-  if (!eigene) ausgefuehrt.set(kunde.kennung, eigene = new Map());
-  eigene.set(auftrag.auftragsId, ueberweisung);
-  if (kunde.speichergrenze !== undefined && eigene.size > kunde.speichergrenze) eigene.delete(eigene.keys().next().value!);
-  return { neu: true, ueberweisung };
+export function ausfuehren(kunde: Pick<Kunde, 'kennung' | 'speichergrenze'>, auftrag: Ueberweisungsauftrag): Promise<{ neu: boolean; ueberweisung: Ueberweisung }> {
+  return transaktion(kunde.kennung, async () => {
+    const frueher = await ausgefuehrteUeberweisung(kunde.kennung, auftrag.auftragsId);
+    if (frueher) return { neu: false, ueberweisung: frueher };
+    if ((await terminueberweisungMit(kunde.kennung, auftrag.auftragsId)).verbraucht) throw new Ablehnung(422, KENNUNG_FEHLER);
+    const { konto, cent } = await pruefen(kunde.kennung, auftrag);
+    deckungPruefen(konto, cent);
+    const erfasstAm = new Date().toISOString();
+    const tag = erfasstAm.slice(0, 10);
+    // BR-0070 (nach BR-0003 und BR-0004): Betrag plus Ausgänge des UTC-Tages höchstens das Tageslimit; Vergleich in Cent
+    const bisher = await tagesausgang(kunde.kennung, tag);
+    if (bisher + cent > Math.round((await tageslimit.lesen(kunde.kennung)).tageslimit * 100)) throw new Ablehnung(422, TAGESLIMIT_UEBERSCHRITTEN);
+    await belasten(kunde.kennung, konto.iban, cent / 100);
+    const ueberweisung: Ueberweisung = {
+      ...auftrag, empfaengerIban: ibanNormal(auftrag.empfaengerIban), betrag: cent / 100,
+      waehrung: 'EUR', status: 'ausgefuehrt', erfasstAm,
+    };
+    // BR-0012: genau ein Umsatz je Auftrag; Buchungstag ist der Tag der Ausführung (UTC), Saldo danach der geminderte Saldo.
+    await buchen(konto.iban, {
+      buchungstag: ueberweisung.erfasstAm.slice(0, 10), gebuchtAm: ueberweisung.erfasstAm,
+      gegenpartei: ueberweisung.empfaenger, verwendungszweck: ueberweisung.verwendungszweck,
+      betrag: -ueberweisung.betrag, kategorie: 'Sonstiges', saldoDanach: (await girokonto(kunde.kennung, konto.iban))!.saldo,
+    }, kunde.speichergrenze);
+    await ausgefuehrtMerken(kunde, ueberweisung, tag, bisher + cent);
+    return { neu: true, ueberweisung };
+  });
 }
 
 /** BR-0079: der heutige Kalendertag in Europe/Berlin als JJJJ-MM-TT. */
@@ -155,13 +214,15 @@ export function gueltigerTag(tag: string): boolean {
  * UC-002 A9: merkt den Auftrag für den Ausführungstag vor. Bucht nichts, kein Umsatz, kein Tageslimit (A9 Schritt 2 und 3).
  * BR-0005: `neu` ist false bei der Wiederholung eines noch vorgemerkten Auftrags; jede andere verbrauchte Kennung lehnt er mit 422 ab.
  */
-export function vormerken(kunde: Pick<Kunde, 'kennung'>, auftrag: Terminueberweisungsauftrag, jetzt: Date = new Date()): { neu: boolean; terminueberweisung: Terminueberweisung } {
-  let eigene = vorgemerkt.get(kunde.kennung);
-  const frueher = eigene?.get(auftrag.auftragsId);
-  if (frueher) return { neu: false, terminueberweisung: frueher };
-  let verbraucht = terminKennungen.get(kunde.kennung);
-  if (verbraucht?.has(auftrag.auftragsId) || ausgefuehrt.get(kunde.kennung)?.has(auftrag.auftragsId)) throw new Ablehnung(422, KENNUNG_FEHLER);
-  const { konto, cent } = pruefen(kunde.kennung, auftrag);
+export function vormerken(kunde: Pick<Kunde, 'kennung'>, auftrag: Terminueberweisungsauftrag, jetzt: Date = new Date()): Promise<{ neu: boolean; terminueberweisung: Terminueberweisung }> {
+  return transaktion(kunde.kennung, () => vormerkenAlsTransaktion(kunde, auftrag, jetzt));
+}
+
+async function vormerkenAlsTransaktion(kunde: Pick<Kunde, 'kennung'>, auftrag: Terminueberweisungsauftrag, jetzt: Date): Promise<{ neu: boolean; terminueberweisung: Terminueberweisung }> {
+  const termin = await terminueberweisungMit(kunde.kennung, auftrag.auftragsId);
+  if (termin.auftrag) return { neu: false, terminueberweisung: termin.auftrag };
+  if (termin.verbraucht || await ausgefuehrteUeberweisung(kunde.kennung, auftrag.auftragsId)) throw new Ablehnung(422, KENNUNG_FEHLER);
+  const { konto, cent } = await pruefen(kunde.kennung, auftrag);
   if (!gueltigerTag(auftrag.ausfuehrungstag)) throw new Ablehnung(400, DATUM_FEHLER);
   deckungPruefen(konto, cent);
   // BR-0079: frühestens morgen, höchstens 365 Tage nach heute, gemessen am heutigen Tag in Europe/Berlin
@@ -173,6 +234,15 @@ export function vormerken(kunde: Pick<Kunde, 'kennung'>, auftrag: Terminueberwei
     ...auftrag, auftraggeberIban: konto.iban, empfaengerIban: ibanNormal(auftrag.empfaengerIban), betrag: cent / 100,
     waehrung: 'EUR', status: 'vorgemerkt', erfasstAm: jetzt.toISOString(),
   };
+  if (mitDatenbank) {
+    const t = terminueberweisung;
+    await abfrage(`INSERT INTO terminueberweisung (kennung, auftrags_id, auftraggeber_iban, empfaenger, empfaenger_iban, betrag, waehrung, verwendungszweck, ausfuehrungstag, status, erfasst_am)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+    [kunde.kennung, t.auftragsId, t.auftraggeberIban, t.empfaenger, t.empfaengerIban, t.betrag, t.waehrung, t.verwendungszweck, t.ausfuehrungstag, t.status, t.erfasstAm]);
+    return { neu: true, terminueberweisung };
+  }
+  let eigene = vorgemerkt.get(kunde.kennung);
+  let verbraucht = terminKennungen.get(kunde.kennung);
   if (!eigene) vorgemerkt.set(kunde.kennung, eigene = new Map());
   if (!verbraucht) terminKennungen.set(kunde.kennung, verbraucht = new Set());
   eigene.set(auftrag.auftragsId, terminueberweisung);
@@ -181,11 +251,18 @@ export function vormerken(kunde: Pick<Kunde, 'kennung'>, auftrag: Terminueberwei
 }
 
 /** UC-017, BR-0080: vorgemerkte Aufträge der Kundin nach Ausführungstag, bei gleichem Tag der früher vorgemerkte zuerst. */
-export function vorgemerkteAuftraege(kennung: string): Terminueberweisung[] {
-  return [...(vorgemerkt.get(kennung)?.values() ?? [])].sort((a, b) => a.ausfuehrungstag.localeCompare(b.ausfuehrungstag));
+export async function vorgemerkteAuftraege(kennung: string): Promise<Terminueberweisung[]> {
+  const alle = mitDatenbank
+    ? (await abfrage<Auftragszeile & { ausfuehrungstag: string }>(
+      `SELECT ${AUFTRAGSSPALTEN}, ausfuehrungstag FROM terminueberweisung WHERE kennung = $1 AND geloescht_am IS NULL ORDER BY id`, [kennung])).map(terminAus)
+    : [...(vorgemerkt.get(kennung)?.values() ?? [])];
+  return alle.sort((a, b) => a.ausfuehrungstag.localeCompare(b.ausfuehrungstag));
 }
 
 /** UC-017, BR-0080: löscht den vorgemerkten Auftrag der Kundin endgültig; false, wenn sie keinen mit dieser Kennung hat. Die Kennung bleibt verbraucht. */
-export function vorgemerktenLoeschen(kennung: string, auftragsId: string): boolean {
-  return vorgemerkt.get(kennung)?.delete(auftragsId) ?? false;
+export async function vorgemerktenLoeschen(kennung: string, auftragsId: string): Promise<boolean> {
+  if (!mitDatenbank) return vorgemerkt.get(kennung)?.delete(auftragsId) ?? false;
+  const geloescht = await abfrage('UPDATE terminueberweisung SET geloescht_am = now() WHERE kennung = $1 AND auftrags_id = $2 AND geloescht_am IS NULL RETURNING id',
+    [kennung, auftragsId]);
+  return geloescht.length > 0;
 }

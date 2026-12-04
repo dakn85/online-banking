@@ -17,5 +17,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 COPY --from=build /app/dist ./dist
 COPY public ./public
+# Schema und Ausgangsstand für Postgres (nur mit DATABASE_URL genutzt)
+COPY db ./db
 EXPOSE 8080
 CMD ["node", "dist/main.js"]
