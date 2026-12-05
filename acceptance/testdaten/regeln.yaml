@@ -22,6 +22,14 @@ verbindungen:
       art: login
       aufruf: { methode: POST, pfad: /api/anmeldung, json: { kennung: "{{KUNDE_LAST}}", pin: "{{KUNDE_LAST_PIN}}" } }
       sitzung: cookie
+  kernbank_db:
+    art: datenbank
+    treiber: postgres
+    url: postgres://kernbank-db.online-banking:5432/kernbank
+    anmeldung:
+      art: basic
+      benutzer: "{{KERNBANK_DB_NUTZER}}"
+      passwort: "{{KERNBANK_DB_PASSWORT}}"
 
 abfragen:
   # Anmeldung: 200 mit { name } oder 401 mit { fehler }
