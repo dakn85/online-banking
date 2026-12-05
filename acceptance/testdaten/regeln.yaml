@@ -41,6 +41,9 @@ abfragen:
   konten_lastkunde: { verbindung: als_lastkunde, methode: GET, pfad: /api/konten }
   # nur mit TEST_MODE=1: setzt die Demo-Kundinnen auf den Ausgangsstand (204)
   zuruecksetzen:    { verbindung: bank, methode: POST, pfad: /api/test/reset }
+  konto_sql:
+    verbindung: kernbank_db
+    sql: SELECT iban, art, saldo, kennung FROM konto WHERE iban = {{wert}}
 
 regeln:
   # --- Kundinnen: die Anmeldung mit Kennung und PIN gelingt; die PIN hat keine eigene Regel, sie gilt mit der Kennung als geprüft
