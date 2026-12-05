@@ -87,16 +87,22 @@ regeln:
   # --- Konten von Lena: das Konto gibt es, es gehört ihr und hat die richtige Art
   IBAN_GIRO_LENA:
     pruefen:
-      abfrage: konten_lena
+      abfrage: konto_sql
       bedingungen:
-        - { feld: "$.konten[?(@.iban=='{{wert}}')].art", ist: "=", wert: Girokonto }
-        - { feld: "$.konten[?(@.iban=='{{wert}}')].saldo", ist: "≥", wert: 500 }   # Umbuchung über 500,00 €
+        - feld: $[*].art
+          ist: =
+          wert: Girokonto
+        - feld: $[*].saldo
+          ist: ≥
+          wert: 500
     finden:
       abfrage: konten_lena
-      liste: "$.konten[?(@.art=='Girokonto' && @.saldo >= 500)].iban"
-    erzeugen:                             # die Bank eröffnet per API keine Konten; der Testbetrieb stellt den Ausgangsstand her
-      - { abfrage: zuruecksetzen }
-      - { abfrage: konten_lena, merken: { neu: "$.konten[?(@.art=='Girokonto')].iban" } }
+      liste: $.konten[?(@.art=='Girokonto' && @.saldo >= 500)].iban
+    erzeugen:
+      - abfrage: zuruecksetzen
+      - abfrage: konten_lena
+        merken:
+          neu: $.konten[?(@.art=='Girokonto')].iban
     ergebnis: "{{neu}}"
 
   IBAN_TAGESGELD_LENA:
