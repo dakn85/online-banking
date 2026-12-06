@@ -1,4 +1,4 @@
-# PK-112: Eigene Notiz beim Anlegen eines Dauerauftrags
+# PK-112: NACHT-Kette: Eigene Notiz beim Anlegen eines Dauerauftrags
 
 **Art:** Erweiterung · **Priorität:** Mittel · **Systeme:** Online-Banking
 
@@ -58,12 +58,6 @@ Notiz nachträglich ändern oder löschen (das Ändern über PUT /api/dauerauftr
 - [ ] Fehlende Steps der Akzeptanztests mit Tag PK-112 implementieren
 - [ ] Alle Akzeptanztests mit Tag PK-112 grün
 
-## Offene Fragen
-
-- [ ] Wie wird eine Notiz behandelt, die nur aus Leerzeichen besteht und länger als 140 Zeichen ist (zum Beispiel 141 Leerzeichen)?
-- [ ] Wie verhält sich PUT /api/dauerauftraege/{dauerauftragId}, wenn der Aufruf trotzdem ein Feld notiz im Body mitschickt?
-- [ ] Wird eine Notiz mit Leerzeichen am Rand (z. B. „ Ratenkauf Sofa “) so gespeichert und angezeigt, wie eingegeben, oder werden die Randleerzeichen entfernt? Die Länge von höchstens 140 Zeichen zählt laut Datenmodell auf dem eingegebenen Text. (POST /api/dauerauftraege, notiz)
-
 ## Entscheidungen
 
 - Welche Meldung sieht die Kundin, wenn die Notiz eines neuen Dauerauftrags länger als 140 Zeichen ist?
@@ -72,6 +66,15 @@ Notiz nachträglich ändern oder löschen (das Ändern über PUT /api/dauerauftr
 - Wie wird eine Notiz behandelt, die nur aus Leerzeichen besteht?
   **Antwort:** Sie gilt als nicht angegeben: nichts wird gespeichert, kein Fehler, das Feld bleibt in der Übersicht leer (wie BR-0018).
   _→ eingearbeitet in UC-016, BR-0110, Dauerauftrag, GET /api/dauerauftraege, POST /api/dauerauftraege, PUT /api/dauerauftraege/{dauerauftragId}, Schema Dauerauftrag, Schema NeuerDauerauftragMitNotiz, dauerauftraege · 41a05d1_
+- Wie wird eine Notiz behandelt, die nur aus Leerzeichen besteht und länger als 140 Zeichen ist (zum Beispiel 141 Leerzeichen)?
+  **Antwort:** Die Länge zählt zuerst: 400 mit „Die Notiz darf höchstens 140 Zeichen lang sein.“
+  _→ noch nicht in der Spezifikation_
+- Wie verhält sich PUT /api/dauerauftraege/{dauerauftragId}, wenn der Aufruf trotzdem ein Feld notiz im Body mitschickt?
+  **Antwort:** Der Dienst ignoriert das Feld, antwortet normal (200 oder die üblichen Fehler) und lässt die gespeicherte Notiz unverändert
+  _→ noch nicht in der Spezifikation_
+- Wird eine Notiz mit Leerzeichen am Rand (z. B. „ Ratenkauf Sofa “) so gespeichert und angezeigt, wie eingegeben, oder werden die Randleerzeichen entfernt? Die Länge von höchstens 140 Zeichen zählt laut Datenmodell auf dem eingegebenen Text. (POST /api/dauerauftraege, notiz)
+  **Antwort:** Nach der Längenprüfung auf dem eingegebenen Text werden die Randleerzeichen entfernt, gespeichert und angezeigt wird „Ratenkauf Sofa“; nur Leerzeichen ergibt keine Notiz.
+  _→ noch nicht in der Spezifikation_
 - Wie soll der Befund „Szenario „Notiz nur aus Leerzeichen“ prüft den Fall nicht“ gelöst werden?
   **Antwort:** Prüfe zusätzlich über die Schnittstelle, dass keine Notiz gespeichert wurde.
-  _→ eingearbeitet in UC-016_
+  _→ eingearbeitet in UC-016 · 1b85a49_
