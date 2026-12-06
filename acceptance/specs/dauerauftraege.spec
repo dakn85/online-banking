@@ -236,6 +236,7 @@ Tags: UC-016, PK-112
 * Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen", Enddatum "" und Notiz " " an
 * Die Daueraufträge zeigen die Meldung "Dauerauftrag gespeichert."
 * Die Daueraufträge zeigen beim Dauerauftrag "Möbel Nord GmbH" die Notiz ""
+* Die Antwort auf den Aufruf "GET /api/dauerauftraege" liefert für den Dauerauftrag "Möbel Nord GmbH" kein Feld notiz
 
 ## Ein Dauerauftrag mit einer Notiz über 140 Zeichen wird mit 400 abgelehnt
 

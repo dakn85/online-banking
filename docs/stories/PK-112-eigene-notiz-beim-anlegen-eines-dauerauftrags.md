@@ -58,11 +58,20 @@ Notiz nachträglich ändern oder löschen (das Ändern über PUT /api/dauerauftr
 - [ ] Fehlende Steps der Akzeptanztests mit Tag PK-112 implementieren
 - [ ] Alle Akzeptanztests mit Tag PK-112 grün
 
+## Offene Fragen
+
+- [ ] Wie wird eine Notiz behandelt, die nur aus Leerzeichen besteht und länger als 140 Zeichen ist (zum Beispiel 141 Leerzeichen)?
+- [ ] Wie verhält sich PUT /api/dauerauftraege/{dauerauftragId}, wenn der Aufruf trotzdem ein Feld notiz im Body mitschickt?
+- [ ] Wird eine Notiz mit Leerzeichen am Rand (z. B. „ Ratenkauf Sofa “) so gespeichert und angezeigt, wie eingegeben, oder werden die Randleerzeichen entfernt? Die Länge von höchstens 140 Zeichen zählt laut Datenmodell auf dem eingegebenen Text. (POST /api/dauerauftraege, notiz)
+
 ## Entscheidungen
 
 - Welche Meldung sieht die Kundin, wenn die Notiz eines neuen Dauerauftrags länger als 140 Zeichen ist?
   **Antwort:** Eine eigene neue Meldung „Die Notiz darf höchstens 140 Zeichen lang sein.“ mit Status 400 und eigener Alternative im Use Case.
-  _→ eingearbeitet in UC-016, BR-0110, Dauerauftrag, GET /api/dauerauftraege, POST /api/dauerauftraege, PUT /api/dauerauftraege/{dauerauftragId}, Schema Dauerauftrag, Schema NeuerDauerauftragMitNotiz, dauerauftraege_
+  _→ eingearbeitet in UC-016, BR-0110, Dauerauftrag, GET /api/dauerauftraege, POST /api/dauerauftraege, PUT /api/dauerauftraege/{dauerauftragId}, Schema Dauerauftrag, Schema NeuerDauerauftragMitNotiz, dauerauftraege · 41a05d1_
 - Wie wird eine Notiz behandelt, die nur aus Leerzeichen besteht?
   **Antwort:** Sie gilt als nicht angegeben: nichts wird gespeichert, kein Fehler, das Feld bleibt in der Übersicht leer (wie BR-0018).
-  _→ eingearbeitet in UC-016, BR-0110, Dauerauftrag, GET /api/dauerauftraege, POST /api/dauerauftraege, PUT /api/dauerauftraege/{dauerauftragId}, Schema Dauerauftrag, Schema NeuerDauerauftragMitNotiz, dauerauftraege_
+  _→ eingearbeitet in UC-016, BR-0110, Dauerauftrag, GET /api/dauerauftraege, POST /api/dauerauftraege, PUT /api/dauerauftraege/{dauerauftragId}, Schema Dauerauftrag, Schema NeuerDauerauftragMitNotiz, dauerauftraege · 41a05d1_
+- Wie soll der Befund „Szenario „Notiz nur aus Leerzeichen“ prüft den Fall nicht“ gelöst werden?
+  **Antwort:** Prüfe zusätzlich über die Schnittstelle, dass keine Notiz gespeichert wurde.
+  _→ eingearbeitet in UC-016_
