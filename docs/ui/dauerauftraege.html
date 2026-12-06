@@ -9,6 +9,7 @@
     {"name":"anzeigeTurnus","label":"Turnus","kind":"anzeige","attribute":"Dauerauftrag.turnus"},
     {"name":"anzeigeErsterAusfuehrungstag","label":"Erster Ausführungstag","kind":"anzeige","attribute":"Dauerauftrag.ersterAusfuehrungstag"},
     {"name":"anzeigeEnddatum","label":"Enddatum","kind":"anzeige","attribute":"Dauerauftrag.enddatum"},
+    {"name":"anzeigeNotiz","label":"Notiz","kind":"anzeige","attribute":"Dauerauftrag.notiz"},
     {"name":"empfaenger","label":"Name des Empfängers","kind":"text","attribute":"Dauerauftrag.empfaenger","rules":{"required":true,"maxLength":70}},
     {"name":"empfaengerIban","label":"IBAN des Empfängers","kind":"text","attribute":"Dauerauftrag.empfaengerIban","rules":{"required":true,"minLength":15,"maxLength":34}},
     {"name":"betrag","label":"Betrag in Euro","kind":"betrag","attribute":"Dauerauftrag.betrag","rules":{"required":true,"min":"0.10"}},
@@ -16,6 +17,7 @@
     {"name":"turnus","label":"Turnus des Dauerauftrags","kind":"auswahl","attribute":"Dauerauftrag.turnus","rules":{"required":true}},
     {"name":"ersterAusfuehrungstag","label":"Erster Ausführungstag am","kind":"datum","attribute":"Dauerauftrag.ersterAusfuehrungstag","rules":{"required":true}},
     {"name":"enddatum","label":"Enddatum (optional)","kind":"datum","attribute":"Dauerauftrag.enddatum"},
+    {"name":"notiz","label":"Notiz (optional)","kind":"mehrzeilig","attribute":"Dauerauftrag.notiz","rules":{"minLength":0,"maxLength":140}},
     {"name":"dauerauftragAendern","label":"Dauerauftrag zum Ändern","kind":"auswahl","attribute":"Dauerauftrag.dauerauftragId"},
     {"name":"neuerEmpfaenger","label":"Neuer Empfängername","kind":"text","attribute":"Dauerauftrag.empfaenger","rules":{"required":true,"maxLength":70}},
     {"name":"neueEmpfaengerIban","label":"Neue IBAN des Empfängers","kind":"text","attribute":"Dauerauftrag.empfaengerIban","rules":{"required":true,"minLength":15,"maxLength":34}},
@@ -42,8 +44,8 @@
 <section data-wf="gruppe" data-erscheinen="aufsteigen">
   <h2>Ihre Daueraufträge</h2>
   <ul data-wf="liste" data-hover="anheben" data-zeichen="wiederholen">
-    <li><strong title="Empfänger">Hausverwaltung Weber</strong><span title="Zweck">Miete</span><small title="IBAN">DE89 3704 0044 0532 0130 00</small><small title="Erster Ausführungstag">01.12.2026</small><small title="Enddatum"></small><b title="Betrag">650,00 €</b><em title="Turnus">monatlich</em><button data-symbol="stift">Ändern</button><button data-symbol="muell">Löschen</button></li>
-    <li><strong title="Empfänger">Möbel Nord GmbH</strong><span title="Zweck">Rechnung 4711</span><small title="IBAN">DE44 5001 0517 5407 3249 31</small><small title="Erster Ausführungstag">15.12.2026</small><small title="Enddatum">15.12.2027</small><b title="Betrag">50,00 €</b><em title="Turnus">vierteljährlich</em><button data-symbol="stift">Ändern</button><button data-symbol="muell">Löschen</button></li>
+    <li><strong title="Empfänger">Hausverwaltung Weber</strong><span title="Zweck">Miete</span><small title="IBAN">DE89 3704 0044 0532 0130 00</small><small title="Erster Ausführungstag">01.12.2026</small><small title="Enddatum"></small><small title="Notiz"></small><b title="Betrag">650,00 €</b><em title="Turnus">monatlich</em><button data-symbol="stift">Ändern</button><button data-symbol="muell">Löschen</button></li>
+    <li><strong title="Empfänger">Möbel Nord GmbH</strong><span title="Zweck">Rechnung 4711</span><small title="IBAN">DE44 5001 0517 5407 3249 31</small><small title="Erster Ausführungstag">15.12.2026</small><small title="Enddatum">15.12.2027</small><small title="Notiz">Ratenkauf Sofa</small><b title="Betrag">50,00 €</b><em title="Turnus">vierteljährlich</em><button data-symbol="stift">Ändern</button><button data-symbol="muell">Löschen</button></li>
   </ul>
   <div data-wf="leer"><p>Sie haben keine Daueraufträge. Miete, Sparrate oder Beiträge: einmal anlegen, die Bank führt sie aus.</p><button data-wf="primaer">Neuer Dauerauftrag</button></div>
 </section>
@@ -55,6 +57,7 @@
   <p data-wf="meldung" role="alert">Die Angaben zum Dauerauftrag sind unvollständig oder ungültig.</p>
   <p data-wf="meldung" role="alert">Die IBAN ist ungültig oder gehört zu keinem SEPA-Land.</p>
   <p data-wf="meldung" role="alert">Der Betrag muss mindestens 0,10 € betragen.</p>
+  <p data-wf="meldung" role="alert">Die Notiz darf höchstens 140 Zeichen lang sein.</p>
   <p data-wf="meldung" role="alert">Der erste Ausführungstag darf nicht in der Vergangenheit liegen.</p>
   <p data-wf="meldung" role="alert">Das Enddatum darf nicht vor dem ersten Ausführungstag liegen.</p>
   <p data-wf="meldung" role="alert">Der Dauerauftrag existiert nicht mehr.</p>
@@ -68,6 +71,7 @@
   <label data-wf="feld"><span>Turnus des Dauerauftrags</span><select name="turnus"><option>monatlich</option><option>vierteljährlich</option><option>jährlich</option></select></label>
   <label data-wf="feld"><span>Erster Ausführungstag am</span><input type="date" name="ersterAusfuehrungstag" required></label>
   <label data-wf="feld"><span>Enddatum (optional)</span><input type="date" name="enddatum"></label>
+  <label data-wf="feld"><span>Notiz (optional)</span><textarea name="notiz" placeholder="Ratenkauf Sofa"></textarea></label>
   <div data-wf="aktionen"><button data-wf="primaer">Speichern</button></div>
 </aside>
 <aside data-wf="blatt">

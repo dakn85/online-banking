@@ -1,0 +1,68 @@
+# PK-112: Eigene Notiz beim Anlegen eines Dauerauftrags
+
+**Art:** Erweiterung · **Priorität:** Mittel · **Systeme:** Online-Banking
+
+## Story
+
+Als Privatkundin möchte ich beim Anlegen eines Dauerauftrags eine eigene Notiz mit höchstens 140 Zeichen hinterlegen, die nur ich sehe und die in der Übersicht meiner Daueraufträge erscheint, damit ich mir merke, wofür der Dauerauftrag gedacht ist.
+
+## Nicht im Scope
+
+Notiz nachträglich ändern oder löschen (das Ändern über PUT /api/dauerauftraege/{dauerauftragId} nimmt keine Notiz an); Suche oder Filter der Daueraufträge nach Notiz; Notiz in Umsätzen, Kontoauszug oder Export (die Umsatznotiz ist ein eigenes Thema); Notiz bei Überweisung, Terminüberweisung oder Empfängervorlage; Benachrichtigung im Postfach.
+
+## Änderungen
+
+| Element | Änderung | Zusammenfassung |
+|---|---|---|
+| Daueraufträge der angemeldeten Kundin | Geändert | Beschreibung geändert |
+| Dauerauftrag anlegen | Geändert | Beschreibung geändert, Anfrage geändert, Antwort 400 geändert |
+| Dauerauftrag ändern | Geändert | Beschreibung geändert |
+| Dauerauftrag | Geändert | Eigenschaft notiz neu, Beschreibung geändert, Attribut notiz neu, Einschränkungen geändert |
+| NeuerDauerauftragMitNotiz | Neu | Schema neu |
+| Daueraufträge | Geändert | Feld Notiz neu, Feld Notiz (optional) neu, Skizze geändert |
+| UC-016 Daueraufträge vom Girokonto verwalten | Geändert | Schritt 2 geändert, Schritt 3 geändert, Schritt 4 geändert, und 6 weitere |
+| BR-0110 Sichtbarkeit und Erhalt der Notiz eines Dauerauftrags | Neu | Neu in UC-016 |
+
+## Akzeptanztests
+
+- `acceptance/specs/dauerauftraege.spec`: Beim Ändern eines Dauerauftrags bleibt die Notiz erhalten
+- `acceptance/specs/dauerauftraege.spec`: Ein Dauerauftrag mit einer Notiz über 140 Zeichen wird mit 400 abgelehnt
+- `acceptance/specs/dauerauftraege.spec`: Ein Dauerauftrag mit Notiz wird angelegt und die Notiz in der Übersicht gezeigt
+- `acceptance/specs/dauerauftraege.spec`: Eine Notiz nur aus Leerzeichen gilt als nicht angegeben
+
+## Aufgaben für die Umsetzung
+
+- [ ] Daueraufträge der angemeldeten Kundin: Beschreibung geändert
+- [ ] Dauerauftrag anlegen: Beschreibung geändert
+- [ ] Dauerauftrag anlegen: Anfrage geändert
+- [ ] Dauerauftrag anlegen: Antwort 400 geändert
+- [ ] Dauerauftrag ändern: Beschreibung geändert
+- [ ] Dauerauftrag: Eigenschaft notiz neu
+- [ ] NeuerDauerauftragMitNotiz: Schema neu
+- [ ] Dauerauftrag: Beschreibung geändert
+- [ ] Dauerauftrag: Attribut notiz neu
+- [ ] Dauerauftrag: Einschränkungen geändert
+- [ ] Daueraufträge: Feld Notiz neu
+- [ ] Daueraufträge: Feld Notiz (optional) neu
+- [ ] Daueraufträge: Skizze geändert
+- [ ] UC-016: Schritt 2 geändert
+- [ ] UC-016: Schritt 3 geändert
+- [ ] UC-016: Schritt 4 geändert
+- [ ] UC-016: Schritt 5 geändert
+- [ ] UC-016: A1 geändert
+- [ ] UC-016: A6 geändert
+- [ ] UC-016: A12 neu: Notiz zu lang
+- [ ] UC-016: BR-0110 neu: Sichtbarkeit und Erhalt der Notiz eines Dauerauftrags
+- [ ] UC-016: WP-3 neu
+- [ ] BR-0110: Neu in UC-016
+- [ ] Fehlende Steps der Akzeptanztests mit Tag PK-112 implementieren
+- [ ] Alle Akzeptanztests mit Tag PK-112 grün
+
+## Entscheidungen
+
+- Welche Meldung sieht die Kundin, wenn die Notiz eines neuen Dauerauftrags länger als 140 Zeichen ist?
+  **Antwort:** Eine eigene neue Meldung „Die Notiz darf höchstens 140 Zeichen lang sein.“ mit Status 400 und eigener Alternative im Use Case.
+  _→ eingearbeitet in UC-016, BR-0110, Dauerauftrag, GET /api/dauerauftraege, POST /api/dauerauftraege, PUT /api/dauerauftraege/{dauerauftragId}, Schema Dauerauftrag, Schema NeuerDauerauftragMitNotiz, dauerauftraege_
+- Wie wird eine Notiz behandelt, die nur aus Leerzeichen besteht?
+  **Antwort:** Sie gilt als nicht angegeben: nichts wird gespeichert, kein Fehler, das Feld bleibt in der Übersicht leer (wie BR-0018).
+  _→ eingearbeitet in UC-016, BR-0110, Dauerauftrag, GET /api/dauerauftraege, POST /api/dauerauftraege, PUT /api/dauerauftraege/{dauerauftragId}, Schema Dauerauftrag, Schema NeuerDauerauftragMitNotiz, dauerauftraege_

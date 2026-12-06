@@ -18,20 +18,22 @@
 ## Standardablauf
 
 1. Die Kundin wählt im Finanzstatus „Daueraufträge“.
-2. Das System zeigt die Daueraufträge der Kundin vom Girokonto (BR-0078) mit Empfänger, IBAN, Betrag, Verwendungszweck, Turnus, erstem Ausführungstag und Enddatum, nach erstem Ausführungstag aufsteigend, bei gleichem Tag nach Empfänger aufsteigend.
-3. Die Kundin gibt Empfänger, IBAN des Empfängers, Betrag in Euro, Verwendungszweck, Turnus, ersten Ausführungstag und bei Bedarf ein Enddatum ein und wählt „Speichern“.
-4. System prüft in dieser Reihenfolge: zuerst die Feldregeln nach dem Datenmodell von Dauerauftrag und die IBAN (BR-0003; 400), dann den ersten Ausführungstag und das Enddatum (BR-0077; 422); bei einer Abweichung speichert es den Dauerauftrag nicht, lässt die bestehenden unverändert und zeigt die Meldung im Formular. Die Oberfläche wählt die Meldung nach der Ursache der Abweichung (A1 bis A5), nicht allein nach dem Status: ein 400 zeigt je nach Ursache die Meldung aus A1, A2 oder A3, ein 422 die Meldung aus A4 oder A5; die Zuordnung nach ADR-004 (400 zur IBAN, 422 zum Betrag) gilt für Daueraufträge nicht. Der Dienst liefert bei 400, 422 und 404 im Feld fehler genau den Text aus A1 bis A5 beziehungsweise A10, die Oberfläche zeigt ihn unverändert.
-5. Das System speichert den Dauerauftrag mit dem Girokonto der Kundin als Auftraggeberkonto (BR-0007) und zeigt die Daueraufträge mit dem neuen Dauerauftrag und der Meldung „Dauerauftrag gespeichert.“.
+2. Das System zeigt die Daueraufträge der Kundin vom Girokonto (BR-0078) mit Empfänger, IBAN, Betrag, Verwendungszweck, Turnus, erstem Ausführungstag, Enddatum und Notiz (BR-0110), nach erstem Ausführungstag aufsteigend, bei gleichem Tag nach Empfänger aufsteigend.
+3. Die Kundin gibt Empfänger, IBAN des Empfängers, Betrag in Euro, Verwendungszweck, Turnus, ersten Ausführungstag und bei Bedarf ein Enddatum und eine eigene Notiz ein und wählt „Speichern“.
+4. System prüft in dieser Reihenfolge: zuerst die Feldregeln nach dem Datenmodell von Dauerauftrag, einschließlich der Länge der Notiz, und die IBAN (BR-0003; 400), dann den ersten Ausführungstag und das Enddatum (BR-0077; 422); bei einer Abweichung speichert es den Dauerauftrag nicht, lässt die bestehenden unverändert und zeigt die Meldung im Formular. Die Oberfläche wählt die Meldung nach der Ursache der Abweichung (A1 bis A5 und A12), nicht allein nach dem Status: ein 400 zeigt je nach Ursache die Meldung aus A1, A2, A3 oder A12, ein 422 die Meldung aus A4 oder A5; die Zuordnung nach ADR-004 (400 zur IBAN, 422 zum Betrag) gilt für Daueraufträge nicht. Der Dienst liefert bei 400, 422 und 404 im Feld fehler genau den Text aus A1 bis A5 und A12 beziehungsweise A10, die Oberfläche zeigt ihn unverändert.
+5. Das System speichert den Dauerauftrag mit dem Girokonto der Kundin als Auftraggeberkonto (BR-0007) und, falls angegeben, mit der Notiz und zeigt die Daueraufträge mit dem neuen Dauerauftrag und der Meldung „Dauerauftrag gespeichert.“.
 
 ## Alternativabläufe
 
 ### A1: Feldregel verletzt
 
-**Auslöser:** Eine Eingabe verletzt eine Feldregel von Dauerauftrag im Datenmodell, zum Beispiel ein Empfängername (Feld Name des Empfängers oder Neuer Empfängername) oder ein Verwendungszweck (Feld Verwendungszweck oder Neuer Verwendungszweck), der fehlt oder die Länge nach dem Datenmodell überschreitet; der Dienst antwortet dann mit 400; ausgenommen IBAN (A2) und ein Betrag, der fehlt, keine Zahl ist oder unter dem Mindestbetrag liegt (A3). Ein Betrag mit mehr als zwei Nachkommastellen gehört zu A1: der Dienst lehnt ihn mit 400 ab und rundet ihn nicht. (Schritt 4).  
+**Auslöser:** Eine Eingabe verletzt eine Feldregel von Dauerauftrag im Datenmodell, zum Beispiel ein Empfängername (Feld Name des Empfängers oder Neuer Empfängername) oder ein Verwendungszweck (Feld Verwendungszweck oder Neuer Verwendungszweck), der fehlt oder die Länge nach dem Datenmodell überschreitet; der Dienst antwortet dann mit 400; ausgenommen IBAN (A2), ein Betrag, der fehlt, keine Zahl ist oder unter dem Mindestbetrag liegt (A3), und eine Notiz über 140 Zeichen (A12). Ein Betrag mit mehr als zwei Nachkommastellen gehört zu A1: der Dienst lehnt ihn mit 400 ab und rundet ihn nicht. (Schritt 4).  
 **Ablauf:**
 
 1. Das System speichert den Dauerauftrag nicht, lässt die bestehenden unverändert und zeigt „Die Angaben zum Dauerauftrag sind unvollständig oder ungültig.“; die bisherigen Eingaben bleiben stehen.
 2. Die Kundin korrigiert die Eingabe; der Ablauf geht bei Schritt 3 weiter, oder sie bricht ab.
+
+**Danach:** weiter mit Schritt 3
 
 ### A2: IBAN ungültig oder außerhalb des SEPA-Raums
 
@@ -72,7 +74,9 @@
 
 1. Mit der Wahl des Dauerauftrags übernimmt das System dessen gespeicherte Angaben in die Felder der Änderung; die Auswahl führt die Kennung des gewählten Dauerauftrags mit.
 2. Das System prüft wie in Schritt 4: Pflicht und Format und die IBAN (400), dann BR-0077 (422); den ersten Ausführungstag prüft es nur dann gegen heute, wenn er vom gespeicherten Wert abweicht, das Enddatum immer gegen den dann geltenden ersten Ausführungstag. Bei einer Abweichung bleibt der Dauerauftrag unverändert und das System zeigt die Meldung aus A1 bis A5. Eine fremde oder unbekannte Kennung beantwortet der Dienst mit 404 (BR-0078).
-3. Sonst ersetzt das System die Angaben des Dauerauftrags durch die Eingabe der Kundin und zeigt die Daueraufträge mit der Meldung „Dauerauftrag geändert.“.
+3. Sonst ersetzt das System die Angaben des Dauerauftrags durch die Eingabe der Kundin, lässt die gespeicherte Notiz dabei unverändert (BR-0110) und zeigt die Daueraufträge mit der Meldung „Dauerauftrag geändert.“.
+
+**Danach:** Ende
 
 ### A7: Dauerauftrag löschen
 
@@ -112,6 +116,16 @@
 
 1. Das System zeigt statt der Tabelle den Hinweis „Sie haben keine Daueraufträge.“; die Auswahlen zum Ändern und Löschen sind leer, „Änderung speichern“ und „Löschen“ sind nicht bedienbar.
 2. Die Kundin legt einen neuen Dauerauftrag an (Schritt 3), oder sie bricht ab.
+
+### A12: Notiz zu lang
+
+**Auslöser:** Der eingegebene Text der Notiz (Feld Notiz) ist länger als 140 Zeichen nach Dauerauftrag.notiz im Datenmodell, Leerzeichen am Rand eingerechnet; der Dienst antwortet dann mit 400. (Schritt 4).  
+**Ablauf:**
+
+1. Das System speichert den Dauerauftrag nicht, lässt die bestehenden unverändert und zeigt „Die Notiz darf höchstens 140 Zeichen lang sein.“ im Formular; die bisherigen Eingaben bleiben stehen.
+2. Die Kundin kürzt die Notiz; der Ablauf geht bei Schritt 3 weiter, oder sie bricht ab.
+
+**Danach:** weiter mit Schritt 3
 
 ## Sequenzdiagramm
 
@@ -158,10 +172,15 @@ Der erste Ausführungstag liegt nicht vor heute; heute ist der aktuelle Kalender
 
 Der Dienst liefert, ändert und löscht nur Daueraufträge der angemeldeten Kundin. Eine fremde oder unbekannte Dauerauftrags-Kennung beantwortet er mit 404 und im Feld fehler mit „Der Dauerauftrag existiert nicht mehr.“, ohne gültige Sitzung mit 401. Prüfart für 404 und 401 der Operationen ist die Unit-Prüfung WP-1; die Maske ohne Sitzung prüft ein Szenario.
 
+### BR-0110: Sichtbarkeit und Erhalt der Notiz eines Dauerauftrags
+
+Die Notiz eines Dauerauftrags gehört zum Dauerauftrag der angemeldeten Kundin und ist nur für sie sichtbar: der Dienst liefert sie nur in deren Daueraufträgen (BR-0078), sie geht nicht an den Empfänger und nicht in den Verwendungszweck. Beim Ändern (A6) nimmt der Dienst keine Notiz an und lässt die gespeicherte Notiz unverändert.
+
 ## Weitere Prüfungen
 
 - **WP-1** (Unit-Test): Der Dienst liefert, ändert und löscht nur Daueraufträge der angemeldeten Kundin; eine fremde oder unbekannte Kennung beantwortet er mit 404, ohne gültige Sitzung mit 401 (BR-0078).
 - **WP-2** (Unit-Test): Prüfreihenfolge beim Anlegen und Ändern: Pflicht und Format (400) vor erstem Ausführungstag und Enddatum (422); beim Ändern wird der erste Ausführungstag nur bei Abweichung vom gespeicherten Wert gegen heute geprüft (BR-0077).
+- **WP-3** (Unit-Test): Die Notiz eines Dauerauftrags steht nur in den Antworten an die angemeldete Kundin, die den Dauerauftrag angelegt hat; die Liste einer anderen Kundin enthält sie nicht (BR-0110).
 
 ## Notizen
 
