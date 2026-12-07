@@ -21,7 +21,7 @@
 2. Das System zeigt die Daueraufträge der Kundin vom Girokonto (BR-0078) mit Empfänger, IBAN, Betrag, Verwendungszweck, Turnus, erstem Ausführungstag, Enddatum und Notiz (BR-0110), nach erstem Ausführungstag aufsteigend, bei gleichem Tag nach Empfänger aufsteigend.
 3. Die Kundin gibt Empfänger, IBAN des Empfängers, Betrag in Euro, Verwendungszweck, Turnus, ersten Ausführungstag und bei Bedarf ein Enddatum und eine eigene Notiz ein und wählt „Speichern“.
 4. System prüft in dieser Reihenfolge: zuerst die Feldregeln nach dem Datenmodell von Dauerauftrag, einschließlich der Länge der Notiz, und die IBAN (BR-0003; 400), dann den ersten Ausführungstag und das Enddatum (BR-0077; 422); bei einer Abweichung speichert es den Dauerauftrag nicht, lässt die bestehenden unverändert und zeigt die Meldung im Formular. Die Oberfläche wählt die Meldung nach der Ursache der Abweichung (A1 bis A5 und A12), nicht allein nach dem Status: ein 400 zeigt je nach Ursache die Meldung aus A1, A2, A3 oder A12, ein 422 die Meldung aus A4 oder A5; die Zuordnung nach ADR-004 (400 zur IBAN, 422 zum Betrag) gilt für Daueraufträge nicht. Der Dienst liefert bei 400, 422 und 404 im Feld fehler genau den Text aus A1 bis A5 und A12 beziehungsweise A10, die Oberfläche zeigt ihn unverändert.
-5. Das System speichert den Dauerauftrag mit dem Girokonto der Kundin als Auftraggeberkonto (BR-0007) und, falls angegeben, mit der Notiz (eine Notiz nur aus Leerzeichen gilt als nicht angegeben: der Dienst speichert nichts, die Antwort der Daueraufträge enthält für diesen Dauerauftrag kein Feld notiz) und zeigt die Daueraufträge mit dem neuen Dauerauftrag und der Meldung „Dauerauftrag gespeichert.“.
+5. Das System speichert den Dauerauftrag mit dem Girokonto der Kundin als Auftraggeberkonto (BR-0007) und, falls angegeben, mit der Notiz (nach der Längenprüfung entfernt der Dienst führende und folgende Leerzeichen der Notiz und speichert und zeigt sie ohne diese, aus „ Ratenkauf Sofa “ wird „Ratenkauf Sofa“; eine Notiz nur aus Leerzeichen gilt als nicht angegeben: der Dienst speichert nichts, die Antwort der Daueraufträge enthält für diesen Dauerauftrag kein Feld notiz) und zeigt die Daueraufträge mit dem neuen Dauerauftrag und der Meldung „Dauerauftrag gespeichert.“.
 
 ## Alternativabläufe
 
@@ -74,7 +74,7 @@
 
 1. Mit der Wahl des Dauerauftrags übernimmt das System dessen gespeicherte Angaben in die Felder der Änderung; die Auswahl führt die Kennung des gewählten Dauerauftrags mit.
 2. Das System prüft wie in Schritt 4: Pflicht und Format und die IBAN (400), dann BR-0077 (422); den ersten Ausführungstag prüft es nur dann gegen heute, wenn er vom gespeicherten Wert abweicht, das Enddatum immer gegen den dann geltenden ersten Ausführungstag. Bei einer Abweichung bleibt der Dauerauftrag unverändert und das System zeigt die Meldung aus A1 bis A5. Eine fremde oder unbekannte Kennung beantwortet der Dienst mit 404 (BR-0078).
-3. Sonst ersetzt das System die Angaben des Dauerauftrags durch die Eingabe der Kundin, lässt die gespeicherte Notiz dabei unverändert (BR-0110) und zeigt die Daueraufträge mit der Meldung „Dauerauftrag geändert.“.
+3. Sonst ersetzt das System die Angaben des Dauerauftrags durch die Eingabe der Kundin, lässt die gespeicherte Notiz dabei unverändert und ignoriert eine im Aufruf mitgeschickte Notiz ohne Fehler (BR-0110) und zeigt die Daueraufträge mit der Meldung „Dauerauftrag geändert.“.
 
 **Danach:** Ende
 
@@ -119,7 +119,7 @@
 
 ### A12: Notiz zu lang
 
-**Auslöser:** Der eingegebene Text der Notiz (Feld Notiz) ist länger als 140 Zeichen nach Dauerauftrag.notiz im Datenmodell, Leerzeichen am Rand eingerechnet; der Dienst antwortet dann mit 400. (Schritt 4).  
+**Auslöser:** Der eingegebene Text der Notiz (Feld Notiz) ist länger als 140 Zeichen nach Dauerauftrag.notiz im Datenmodell, Leerzeichen am Rand eingerechnet, auch bei einer Notiz nur aus Leerzeichen (die Länge zählt vor der Prüfung auf „nur Leerzeichen“, 141 Leerzeichen sind zu lang); der Dienst antwortet dann mit 400. (Schritt 4).  
 **Ablauf:**
 
 1. Das System speichert den Dauerauftrag nicht, lässt die bestehenden unverändert und zeigt „Die Notiz darf höchstens 140 Zeichen lang sein.“ im Formular; die bisherigen Eingaben bleiben stehen.
@@ -174,7 +174,7 @@ Der Dienst liefert, ändert und löscht nur Daueraufträge der angemeldeten Kund
 
 ### BR-0110: Sichtbarkeit und Erhalt der Notiz eines Dauerauftrags
 
-Die Notiz eines Dauerauftrags gehört zum Dauerauftrag der angemeldeten Kundin und ist nur für sie sichtbar: der Dienst liefert sie nur in deren Daueraufträgen (BR-0078), sie geht nicht an den Empfänger und nicht in den Verwendungszweck. Beim Ändern (A6) nimmt der Dienst keine Notiz an und lässt die gespeicherte Notiz unverändert.
+Die Notiz eines Dauerauftrags gehört zum Dauerauftrag der angemeldeten Kundin und ist nur für sie sichtbar: der Dienst liefert sie nur in deren Daueraufträgen (BR-0078), sie geht nicht an den Empfänger und nicht in den Verwendungszweck. Beim Ändern (A6) ignoriert der Dienst ein im Aufruf mitgeschicktes Feld notiz, antwortet wie üblich (200 oder die Fehler nach A1 bis A5 und A10) und lässt die gespeicherte Notiz unverändert.
 
 ## Weitere Prüfungen
 

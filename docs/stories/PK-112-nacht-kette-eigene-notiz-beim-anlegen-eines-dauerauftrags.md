@@ -16,7 +16,7 @@ Notiz nachträglich ändern oder löschen (das Ändern über PUT /api/dauerauftr
 |---|---|---|
 | Daueraufträge der angemeldeten Kundin | Geändert | Beschreibung geändert |
 | Dauerauftrag anlegen | Geändert | Beschreibung geändert, Anfrage geändert, Antwort 400 geändert |
-| Dauerauftrag ändern | Geändert | Beschreibung geändert |
+| Dauerauftrag ändern | Geändert | Beschreibung geändert, Antwort 200 geändert |
 | Dauerauftrag | Geändert | Eigenschaft notiz neu, Beschreibung geändert, Attribut notiz neu, Einschränkungen geändert |
 | NeuerDauerauftragMitNotiz | Neu | Schema neu |
 | Daueraufträge | Geändert | Feld Notiz neu, Feld Notiz (optional) neu, Skizze geändert |
@@ -28,7 +28,10 @@ Notiz nachträglich ändern oder löschen (das Ändern über PUT /api/dauerauftr
 - `acceptance/specs/dauerauftraege.spec`: Beim Ändern eines Dauerauftrags bleibt die Notiz erhalten
 - `acceptance/specs/dauerauftraege.spec`: Ein Dauerauftrag mit einer Notiz über 140 Zeichen wird mit 400 abgelehnt
 - `acceptance/specs/dauerauftraege.spec`: Ein Dauerauftrag mit Notiz wird angelegt und die Notiz in der Übersicht gezeigt
+- `acceptance/specs/dauerauftraege.spec`: Eine beim Ändern mitgeschickte Notiz wird ignoriert
 - `acceptance/specs/dauerauftraege.spec`: Eine Notiz nur aus Leerzeichen gilt als nicht angegeben
+- `acceptance/specs/dauerauftraege.spec`: Eine Notiz nur aus Leerzeichen über 140 Zeichen wird mit 400 abgelehnt
+- `acceptance/specs/dauerauftraege.spec`: Randleerzeichen der Notiz werden entfernt
 
 ## Aufgaben für die Umsetzung
 
@@ -37,6 +40,7 @@ Notiz nachträglich ändern oder löschen (das Ändern über PUT /api/dauerauftr
 - [ ] Dauerauftrag anlegen: Anfrage geändert
 - [ ] Dauerauftrag anlegen: Antwort 400 geändert
 - [ ] Dauerauftrag ändern: Beschreibung geändert
+- [ ] Dauerauftrag ändern: Antwort 200 geändert
 - [ ] Dauerauftrag: Eigenschaft notiz neu
 - [ ] NeuerDauerauftragMitNotiz: Schema neu
 - [ ] Dauerauftrag: Beschreibung geändert
@@ -68,13 +72,13 @@ Notiz nachträglich ändern oder löschen (das Ändern über PUT /api/dauerauftr
   _→ eingearbeitet in UC-016, BR-0110, Dauerauftrag, GET /api/dauerauftraege, POST /api/dauerauftraege, PUT /api/dauerauftraege/{dauerauftragId}, Schema Dauerauftrag, Schema NeuerDauerauftragMitNotiz, dauerauftraege · 41a05d1_
 - Wie wird eine Notiz behandelt, die nur aus Leerzeichen besteht und länger als 140 Zeichen ist (zum Beispiel 141 Leerzeichen)?
   **Antwort:** Die Länge zählt zuerst: 400 mit „Die Notiz darf höchstens 140 Zeichen lang sein.“
-  _→ noch nicht in der Spezifikation_
+  _→ eingearbeitet in UC-016, BR-0110, Dauerauftrag, POST /api/dauerauftraege, PUT /api/dauerauftraege/{dauerauftragId}, Schema Dauerauftrag_
 - Wie verhält sich PUT /api/dauerauftraege/{dauerauftragId}, wenn der Aufruf trotzdem ein Feld notiz im Body mitschickt?
   **Antwort:** Der Dienst ignoriert das Feld, antwortet normal (200 oder die üblichen Fehler) und lässt die gespeicherte Notiz unverändert
-  _→ noch nicht in der Spezifikation_
+  _→ eingearbeitet in UC-016, BR-0110, Dauerauftrag, POST /api/dauerauftraege, PUT /api/dauerauftraege/{dauerauftragId}, Schema Dauerauftrag_
 - Wird eine Notiz mit Leerzeichen am Rand (z. B. „ Ratenkauf Sofa “) so gespeichert und angezeigt, wie eingegeben, oder werden die Randleerzeichen entfernt? Die Länge von höchstens 140 Zeichen zählt laut Datenmodell auf dem eingegebenen Text. (POST /api/dauerauftraege, notiz)
   **Antwort:** Nach der Längenprüfung auf dem eingegebenen Text werden die Randleerzeichen entfernt, gespeichert und angezeigt wird „Ratenkauf Sofa“; nur Leerzeichen ergibt keine Notiz.
-  _→ noch nicht in der Spezifikation_
+  _→ eingearbeitet in UC-016, BR-0110, Dauerauftrag, POST /api/dauerauftraege, PUT /api/dauerauftraege/{dauerauftragId}, Schema Dauerauftrag_
 - Wie soll der Befund „Szenario „Notiz nur aus Leerzeichen“ prüft den Fall nicht“ gelöst werden?
   **Antwort:** Prüfe zusätzlich über die Schnittstelle, dass keine Notiz gespeichert wurde.
   _→ eingearbeitet in UC-016 · 1b85a49_

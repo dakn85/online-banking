@@ -259,3 +259,36 @@ Tags: UC-016, PK-112, BR-0110
 * Die Kundin ändert beim Dauerauftrag "Möbel Nord GmbH" das Feld "Betrag" auf "60,00 €"
 * Die Daueraufträge zeigen die Meldung "Dauerauftrag geändert."
 * Die Daueraufträge zeigen beim Dauerauftrag "Möbel Nord GmbH" die Notiz "Ratenkauf Sofa"
+
+## Randleerzeichen der Notiz werden entfernt
+
+Tags: UC-016, PK-112, BR-0110
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Daueraufträge
+* Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen", Enddatum "" und Notiz " Ratenkauf Sofa " an
+* Die Daueraufträge zeigen die Meldung "Dauerauftrag gespeichert."
+* Die Daueraufträge zeigen beim Dauerauftrag "Möbel Nord GmbH" die Notiz "Ratenkauf Sofa"
+
+## Eine Notiz nur aus Leerzeichen über 140 Zeichen wird mit 400 abgelehnt
+
+Tags: UC-016, PK-112
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Daueraufträge
+* Die Kundin legt einen Dauerauftrag mit einer Notiz aus "141" Leerzeichen an
+* Die Daueraufträge zeigen die Meldung "Die Notiz darf höchstens 140 Zeichen lang sein."
+
+## Eine beim Ändern mitgeschickte Notiz wird ignoriert
+
+Tags: UC-016, PK-112, BR-0110
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Daueraufträge
+* Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen", Enddatum "" und Notiz "Ratenkauf Sofa" an
+* Die Kundin ändert den Dauerauftrag "Möbel Nord GmbH" per Aufruf mit der Notiz "Andere Notiz" und der Dienst antwortet mit dem Status "200"
+* Die Kundin öffnet die Daueraufträge
+* Die Daueraufträge zeigen beim Dauerauftrag "Möbel Nord GmbH" die Notiz "Ratenkauf Sofa"

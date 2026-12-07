@@ -155,7 +155,7 @@ Eine wiederkehrende Zahlung vom Girokonto der Kundin an einen Empfänger mit Bet
 | turnus | Wie oft der Dauerauftrag ausgeführt werden soll | String |  | Pflicht; Werte monatlich, vierteljährlich, jährlich; Beispiel monatlich |
 | ersterAusfuehrungstag | Tag der ersten Ausführung, ab dem der Turnus läuft; die Oberfläche zeigt ihn als TT.MM.JJJJ | Date |  | Pflicht; Beispiel 2026-12-01; Anzeige TT.MM.JJJJ, Austausch als JJJJ-MM-TT |
 | enddatum | Letzter Tag, bis zu dem der Dauerauftrag laufen soll; optional, ohne Enddatum läuft er unbefristet; die Oberfläche zeigt es als TT.MM.JJJJ | Date |  | Beispiel 2027-12-01; Anzeige TT.MM.JJJJ, Austausch als JJJJ-MM-TT |
-| notiz | Eigene Notiz der Kundin zum Dauerauftrag; optional, nicht Teil der Zahlung; das Attribut fehlt, wenn keine Notiz angegeben ist | String | 0..140 | Länge 0..140; Beispiel Ratenkauf Sofa; die Länge gilt für den eingegebenen Text; nur Leerzeichen gilt als nicht angegeben |
+| notiz | Eigene Notiz der Kundin zum Dauerauftrag; optional, nicht Teil der Zahlung; das Attribut fehlt, wenn keine Notiz angegeben ist; gespeichert und angezeigt wird sie ohne führende und folgende Leerzeichen | String | 0..140 | Länge 0..140; Beispiel Ratenkauf Sofa; die Länge gilt für den eingegebenen Text einschließlich Leerzeichen am Rand, danach werden führende und folgende Leerzeichen entfernt; nur Leerzeichen gilt als nicht angegeben |
 
 **Einschränkungen:** Ein Dauerauftrag gehört zum Girokonto der angemeldeten Kundin und ist nur für sie sichtbar. Eine Höchstzahl je Kundin gibt es nicht. Die Notiz sieht nur diese Kundin (BR-0110); im Ausgangsstand von POST /api/test/reset (ADR-002) trägt kein Dauerauftrag eine Notiz.
 
