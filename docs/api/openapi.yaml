@@ -494,7 +494,7 @@ paths:
   /api/dauerauftraege:
     get:
       summary: Daueraufträge der angemeldeten Kundin
-      description: Liefert die Daueraufträge der angemeldeten Kundin vom Girokonto, nach erstem Ausführungstag aufsteigend, bei gleichem Tag nach Empfänger aufsteigend. Das Enddatum fehlt, wenn der Dauerauftrag keines hat. Ohne gültige Sitzung antwortet der Dienst mit 401; die Seite selbst leitet auf die Anmeldeseite um.
+      description: Liefert die Daueraufträge der angemeldeten Kundin vom Girokonto, nach erstem Ausführungstag aufsteigend, bei gleichem Tag nach Empfänger aufsteigend. Das Enddatum fehlt, wenn der Dauerauftrag keines hat; pauseVon und pauseBis fehlen, solange die Kundin keine Pause gesetzt hat. pausenstatus ist „pausiert“, solange heute im Pausenzeitraum liegt, sonst „aktiv“ (BR-0111). Ohne gültige Sitzung antwortet der Dienst mit 401; die Seite selbst leitet auf die Anmeldeseite um.
       operationId: dauerauftraegeAuflisten
       tags:
         - Dauerauftrag
@@ -570,8 +570,8 @@ paths:
         - UC-016
   /api/dauerauftraege/{dauerauftragId}:
     put:
-      summary: Dauerauftrag ändern
-      description: "Ersetzt die Angaben eines Dauerauftrags der angemeldeten Kundin durch die Eingabe; das Auftraggeberkonto bleibt das Girokonto der Kundin. Der Dienst prüft in dieser Reihenfolge: Pflicht und Format (400), dann erster Ausführungstag und Enddatum (422, BR-0077). Ein Betrag mit mehr als zwei Nachkommastellen wird mit 400 abgelehnt, nicht gerundet. Der erste Ausführungstag wird nur dann gegen heute geprüft, wenn er vom gespeicherten Wert abweicht; bleibt er unverändert, lässt sich der Dauerauftrag trotz vergangenem ersten Ausführungstag ändern. Das Enddatum wird immer gegen den geltenden ersten Ausführungstag geprüft. Eine unbekannte Kennung oder ein Dauerauftrag einer anderen Kundin wird mit 404 beantwortet, ohne gültige Sitzung mit 401. Bei 400, 422 und 404 steht im Feld fehler genau der Meldungstext aus UC-016 (A1 bis A5, bei 404 A10), den die Oberfläche unverändert zeigt."
+      summary: Dauerauftrag ändern und pausieren
+      description: "Ersetzt die Angaben eines Dauerauftrags der angemeldeten Kundin durch die Eingabe; das Auftraggeberkonto bleibt das Girokonto der Kundin. Für die Pause schickt die Oberfläche die gespeicherten Angaben des Dauerauftrags unverändert mit, neu ist nur der Pausenzeitraum. Sind pauseVon und pauseBis beide angegeben, setzt der Dienst damit den Pausenzeitraum und ersetzt einen vorhandenen (BR-0111); fehlen beide, bleibt ein vorhandener Pausenzeitraum unverändert und die Änderung betrifft nur die übrigen Angaben. Der Dienst prüft in dieser Reihenfolge: Pflicht und Format (400), dann erster Ausführungstag und Enddatum (422, BR-0077), dann den Pausenzeitraum (422, BR-0111). Ein Betrag mit mehr als zwei Nachkommastellen wird mit 400 abgelehnt, nicht gerundet. Der erste Ausführungstag wird nur dann gegen heute geprüft, wenn er vom gespeicherten Wert abweicht; bleibt er unverändert, lässt sich der Dauerauftrag trotz vergangenem ersten Ausführungstag ändern. Das Enddatum wird immer gegen den geltenden ersten Ausführungstag geprüft. Eine unbekannte Kennung oder ein Dauerauftrag einer anderen Kundin wird mit 404 beantwortet, ohne gültige Sitzung mit 401. Bei 400, 422 und 404 steht im Feld fehler genau der Meldungstext aus UC-016 (A1 bis A5, A13 bis A15, bei 404 A10), den die Oberfläche unverändert zeigt."
       operationId: dauerauftragAendern
       tags:
         - Dauerauftrag
@@ -589,16 +589,16 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NeuerDauerauftrag'
+              $ref: '#/components/schemas/DauerauftragAenderung'
       responses:
         "200":
-          description: Dauerauftrag geändert
+          description: Dauerauftrag geändert oder pausiert
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Dauerauftrag'
         "400":
-          description: "Pflichtfeld fehlt, Länge oder Datumsformat verletzt, Turnus nicht monatlich, vierteljährlich oder jährlich, Betrag unter 0,10 oder mit mehr als zwei Nachkommastellen, IBAN ungültig oder gehört zu keinem SEPA-Land; das Feld fehler enthält den Text aus UC-016 A1, A2 oder A3 (mehr als zwei Nachkommastellen: A1)"
+          description: "Pflichtfeld fehlt, Länge oder Datumsformat verletzt, Turnus nicht monatlich, vierteljährlich oder jährlich, Betrag unter 0,10 oder mit mehr als zwei Nachkommastellen, IBAN ungültig oder gehört zu keinem SEPA-Land, oder von Pausenbeginn und Pausenende ist nur eines angegeben; das Feld fehler enthält den Text aus UC-016 A1, A2, A3 oder A13 (mehr als zwei Nachkommastellen: A1)"
           content:
             application/json:
               schema:
@@ -611,6 +611,8 @@ paths:
             - Dauerauftrag.turnus
             - Dauerauftrag.ersterAusfuehrungstag
             - Dauerauftrag.enddatum
+            - Dauerauftrag.pauseVon
+            - Dauerauftrag.pauseBis
         "401":
           description: Keine gültige Sitzung
           content:
@@ -628,13 +630,14 @@ paths:
           x-rules:
             - BR-0078
         "422":
-          description: Erster Ausführungstag liegt vor heute und weicht vom gespeicherten Wert ab, oder das Enddatum liegt vor dem geltenden ersten Ausführungstag (BR-0077); der Dauerauftrag bleibt unverändert; das Feld fehler enthält den Text aus UC-016 A4 oder A5
+          description: Erster Ausführungstag liegt vor heute und weicht vom gespeicherten Wert ab, das Enddatum liegt vor dem geltenden ersten Ausführungstag (BR-0077), oder der Pausenbeginn liegt vor heute beziehungsweise das Pausenende vor dem Pausenbeginn (BR-0111); der Dauerauftrag bleibt unverändert; das Feld fehler enthält den Text aus UC-016 A4, A5, A14 oder A15
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Fehler'
           x-rules:
             - BR-0077
+            - BR-0111
       x-use-cases:
         - UC-016
     delete:
@@ -1909,6 +1912,20 @@ components:
           type: string
           format: date
           description: Fehlt, wenn der Dauerauftrag kein Enddatum hat
+        pausenstatus:
+          description: Vom Dienst aus dem Pausenzeitraum und dem heutigen Tag abgeleitet (BR-0111)
+          enum:
+            - aktiv
+            - pausiert
+          type: string
+        pauseBis:
+          description: Letzter Tag der Pause; fehlt, solange die Kundin keine Pause gesetzt hat
+          format: date
+          type: string
+        pauseVon:
+          description: Erster Tag der Pause; fehlt, solange die Kundin keine Pause gesetzt hat
+          format: date
+          type: string
       required:
         - dauerauftragId
         - auftraggeberIban
@@ -1919,6 +1936,7 @@ components:
         - verwendungszweck
         - turnus
         - ersterAusfuehrungstag
+        - pausenstatus
     NeuerDauerauftrag:
       type: object
       properties:
@@ -2376,3 +2394,16 @@ components:
       required:
         - eigenerName
       type: object
+    DauerauftragAenderung:
+      allOf:
+        - $ref: '#/components/schemas/NeuerDauerauftrag'
+        - properties:
+            pauseBis:
+              description: Letzter Tag der Pause; nur gemeinsam mit pauseVon
+              format: date
+              type: string
+            pauseVon:
+              description: Erster Tag der Pause; nur gemeinsam mit pauseBis; fehlt beides, bleibt ein vorhandener Pausenzeitraum unverändert (BR-0111)
+              format: date
+              type: string
+          type: object

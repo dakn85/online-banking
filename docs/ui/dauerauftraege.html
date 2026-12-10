@@ -9,41 +9,49 @@
     {"name":"anzeigeTurnus","label":"Turnus","kind":"anzeige","attribute":"Dauerauftrag.turnus"},
     {"name":"anzeigeErsterAusfuehrungstag","label":"Erster Ausführungstag","kind":"anzeige","attribute":"Dauerauftrag.ersterAusfuehrungstag"},
     {"name":"anzeigeEnddatum","label":"Enddatum","kind":"anzeige","attribute":"Dauerauftrag.enddatum"},
-    {"name":"empfaenger","label":"Name des Empfängers","kind":"text","attribute":"Dauerauftrag.empfaenger","rules":{"required":true,"maxLength":70}},
+    {"name":"anzeigePause","label":"Pause","kind":"anzeige","attribute":"Dauerauftrag.pausenstatus"},
+    {"name":"anzeigePauseVon","label":"Pause von","kind":"anzeige","attribute":"Dauerauftrag.pauseVon"},
+    {"name":"anzeigePauseBis","label":"Pause bis","kind":"anzeige","attribute":"Dauerauftrag.pauseBis"},
+    {"name":"empfaenger","label":"Name des Empfängers","kind":"text","attribute":"Dauerauftrag.empfaenger","rules":{"required":true,"minLength":1,"maxLength":70}},
     {"name":"empfaengerIban","label":"IBAN des Empfängers","kind":"text","attribute":"Dauerauftrag.empfaengerIban","rules":{"required":true,"minLength":15,"maxLength":34}},
     {"name":"betrag","label":"Betrag in Euro","kind":"betrag","attribute":"Dauerauftrag.betrag","rules":{"required":true,"min":"0.10"}},
-    {"name":"verwendungszweck","label":"Verwendungszweck","kind":"mehrzeilig","attribute":"Dauerauftrag.verwendungszweck","rules":{"required":true,"maxLength":140}},
+    {"name":"verwendungszweck","label":"Verwendungszweck","kind":"mehrzeilig","attribute":"Dauerauftrag.verwendungszweck","rules":{"required":true,"minLength":1,"maxLength":140}},
     {"name":"turnus","label":"Turnus des Dauerauftrags","kind":"auswahl","attribute":"Dauerauftrag.turnus","rules":{"required":true}},
     {"name":"ersterAusfuehrungstag","label":"Erster Ausführungstag am","kind":"datum","attribute":"Dauerauftrag.ersterAusfuehrungstag","rules":{"required":true}},
     {"name":"enddatum","label":"Enddatum (optional)","kind":"datum","attribute":"Dauerauftrag.enddatum"},
     {"name":"dauerauftragAendern","label":"Dauerauftrag zum Ändern","kind":"auswahl","attribute":"Dauerauftrag.dauerauftragId"},
-    {"name":"neuerEmpfaenger","label":"Neuer Empfängername","kind":"text","attribute":"Dauerauftrag.empfaenger","rules":{"required":true,"maxLength":70}},
+    {"name":"neuerEmpfaenger","label":"Neuer Empfängername","kind":"text","attribute":"Dauerauftrag.empfaenger","rules":{"required":true,"minLength":1,"maxLength":70}},
     {"name":"neueEmpfaengerIban","label":"Neue IBAN des Empfängers","kind":"text","attribute":"Dauerauftrag.empfaengerIban","rules":{"required":true,"minLength":15,"maxLength":34}},
     {"name":"neuerBetrag","label":"Neuer Betrag in Euro","kind":"betrag","attribute":"Dauerauftrag.betrag","rules":{"required":true,"min":"0.10"}},
-    {"name":"neuerVerwendungszweck","label":"Neuer Verwendungszweck","kind":"mehrzeilig","attribute":"Dauerauftrag.verwendungszweck","rules":{"required":true,"maxLength":140}},
+    {"name":"neuerVerwendungszweck","label":"Neuer Verwendungszweck","kind":"mehrzeilig","attribute":"Dauerauftrag.verwendungszweck","rules":{"required":true,"minLength":1,"maxLength":140}},
     {"name":"neuerTurnus","label":"Neuer Turnus","kind":"auswahl","attribute":"Dauerauftrag.turnus","rules":{"required":true}},
     {"name":"neuerErsterAusfuehrungstag","label":"Neuer erster Ausführungstag","kind":"datum","attribute":"Dauerauftrag.ersterAusfuehrungstag","rules":{"required":true}},
     {"name":"neuesEnddatum","label":"Neues Enddatum (optional)","kind":"datum","attribute":"Dauerauftrag.enddatum"},
-    {"name":"dauerauftragLoeschen","label":"Dauerauftrag zum Löschen","kind":"auswahl","attribute":"Dauerauftrag.dauerauftragId"}
+    {"name":"dauerauftragLoeschen","label":"Dauerauftrag zum Löschen","kind":"auswahl","attribute":"Dauerauftrag.dauerauftragId"},
+    {"name":"dauerauftragPausieren","label":"Dauerauftrag zum Pausieren","kind":"auswahl","attribute":"Dauerauftrag.dauerauftragId"},
+    {"name":"pauseVon","label":"Pause von","kind":"datum","attribute":"Dauerauftrag.pauseVon"},
+    {"name":"pauseBis","label":"Pause bis","kind":"datum","attribute":"Dauerauftrag.pauseBis"}
   ],
   "actions": [
     {"label":"Speichern","useCase":"UC-016","operation":"POST /api/dauerauftraege","screen":"dauerauftraege"},
     {"label":"Änderung speichern","useCase":"UC-016","operation":"PUT /api/dauerauftraege/{dauerauftragId}","screen":"dauerauftraege"},
     {"label":"Löschen","useCase":"UC-016","screen":"dauerauftraege"},
     {"label":"Ja","useCase":"UC-016","operation":"DELETE /api/dauerauftraege/{dauerauftragId}","screen":"dauerauftraege"},
-    {"label":"Nein","useCase":"UC-016","screen":"dauerauftraege"}
+    {"label":"Nein","useCase":"UC-016","screen":"dauerauftraege"},
+    {"label":"Pausieren","useCase":"UC-016","screen":"dauerauftraege"},
+    {"label":"Pause speichern","useCase":"UC-016","operation":"PUT /api/dauerauftraege/{dauerauftragId}","screen":"dauerauftraege"}
   ]
 } -->
 <header data-wf="kopf" data-erscheinen="einblenden">
   <h1>Daueraufträge</h1>
-  <p>Wiederkehrende Zahlungen von Ihrem Girokonto anlegen, ändern und löschen.</p>
+  <p>Wiederkehrende Zahlungen von Ihrem Girokonto anlegen, ändern, pausieren und löschen.</p>
   <div data-wf="aktionen"><button data-wf="primaer" data-symbol="plus">Neuer Dauerauftrag</button></div>
 </header>
 <section data-wf="gruppe" data-erscheinen="aufsteigen">
   <h2>Ihre Daueraufträge</h2>
   <ul data-wf="liste" data-hover="anheben" data-zeichen="wiederholen">
-    <li><strong title="Empfänger">Hausverwaltung Weber</strong><span title="Zweck">Miete</span><small title="IBAN">DE89 3704 0044 0532 0130 00</small><small title="Erster Ausführungstag">01.12.2026</small><small title="Enddatum"></small><b title="Betrag">650,00 €</b><em title="Turnus">monatlich</em><button data-symbol="stift">Ändern</button><button data-symbol="muell">Löschen</button></li>
-    <li><strong title="Empfänger">Möbel Nord GmbH</strong><span title="Zweck">Rechnung 4711</span><small title="IBAN">DE44 5001 0517 5407 3249 31</small><small title="Erster Ausführungstag">15.12.2026</small><small title="Enddatum">15.12.2027</small><b title="Betrag">50,00 €</b><em title="Turnus">vierteljährlich</em><button data-symbol="stift">Ändern</button><button data-symbol="muell">Löschen</button></li>
+    <li><strong title="Empfänger">Hausverwaltung Weber</strong><span title="Zweck">Miete</span><small title="IBAN">DE89 3704 0044 0532 0130 00</small><small title="Erster Ausführungstag">01.12.2026</small><small title="Enddatum"></small><small title="Pause von">11.12.2026</small><small title="Pause bis">31.12.2026</small><small title="Pause">pausiert</small><b title="Betrag">650,00 €</b><em title="Turnus">monatlich</em><button data-symbol="stift">Ändern</button><button>Pausieren</button><button data-symbol="muell">Löschen</button></li>
+    <li><strong title="Empfänger">Möbel Nord GmbH</strong><span title="Zweck">Rechnung 4711</span><small title="IBAN">DE44 5001 0517 5407 3249 31</small><small title="Erster Ausführungstag">15.12.2026</small><small title="Enddatum">15.12.2027</small><small title="Pause von"></small><small title="Pause bis"></small><small title="Pause">aktiv</small><b title="Betrag">50,00 €</b><em title="Turnus">vierteljährlich</em><button data-symbol="stift">Ändern</button><button>Pausieren</button><button data-symbol="muell">Löschen</button></li>
   </ul>
   <div data-wf="leer"><p>Sie haben keine Daueraufträge. Miete, Sparrate oder Beiträge: einmal anlegen, die Bank führt sie aus.</p><button data-wf="primaer">Neuer Dauerauftrag</button></div>
 </section>
@@ -52,11 +60,15 @@
   <p data-wf="meldung" role="status">Dauerauftrag gespeichert.</p>
   <p data-wf="meldung" role="status">Dauerauftrag geändert.</p>
   <p data-wf="meldung" role="status">Dauerauftrag gelöscht.</p>
+  <p data-wf="meldung" role="status">Dauerauftrag pausiert.</p>
   <p data-wf="meldung" role="alert">Die Angaben zum Dauerauftrag sind unvollständig oder ungültig.</p>
   <p data-wf="meldung" role="alert">Die IBAN ist ungültig oder gehört zu keinem SEPA-Land.</p>
   <p data-wf="meldung" role="alert">Der Betrag muss mindestens 0,10 € betragen.</p>
   <p data-wf="meldung" role="alert">Der erste Ausführungstag darf nicht in der Vergangenheit liegen.</p>
   <p data-wf="meldung" role="alert">Das Enddatum darf nicht vor dem ersten Ausführungstag liegen.</p>
+  <p data-wf="meldung" role="alert">Bitte geben Sie Beginn und Ende der Pause an.</p>
+  <p data-wf="meldung" role="alert">Der Beginn der Pause darf nicht in der Vergangenheit liegen.</p>
+  <p data-wf="meldung" role="alert">Das Ende der Pause darf nicht vor dem Beginn liegen.</p>
   <p data-wf="meldung" role="alert">Der Dauerauftrag existiert nicht mehr.</p>
 </details>
 <aside data-wf="blatt">
@@ -81,6 +93,13 @@
   <label data-wf="feld"><span>Neuer erster Ausführungstag</span><input type="date" name="neuerErsterAusfuehrungstag" required></label>
   <label data-wf="feld"><span>Neues Enddatum (optional)</span><input type="date" name="neuesEnddatum"></label>
   <div data-wf="aktionen"><button data-wf="primaer">Änderung speichern</button></div>
+</aside>
+<aside data-wf="blatt">
+  <h2>Dauerauftrag pausieren</h2>
+  <label data-wf="feld"><span>Dauerauftrag zum Pausieren</span><select name="dauerauftragPausieren"><option>Hausverwaltung Weber, 650,00 €, monatlich, ab 01.12.2026</option><option>Möbel Nord GmbH, 50,00 €, vierteljährlich, ab 15.12.2026</option></select></label>
+  <label data-wf="feld"><span>Pause von</span><input type="date" name="pauseVon" required></label>
+  <label data-wf="feld"><span>Pause bis</span><input type="date" name="pauseBis" required></label>
+  <div data-wf="aktionen"><button data-wf="primaer">Pause speichern</button></div>
 </aside>
 <aside data-wf="rueckfrage">
   <h2>Dauerauftrag löschen?</h2>

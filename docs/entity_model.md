@@ -141,7 +141,7 @@ Eine sofortige Umbuchung zwischen dem Girokonto und dem Tagesgeldkonto der Kundi
 
 **Bereich:** Dauerauftrag  
 
-Eine wiederkehrende Zahlung vom Girokonto der Kundin an einen Empfänger mit Betrag, Verwendungszweck, Turnus, erstem Ausführungstag und optionalem Enddatum; der Dienst verwaltet sie, führt sie aber nicht aus.
+Eine wiederkehrende Zahlung vom Girokonto der Kundin an einen Empfänger mit Betrag, Verwendungszweck, Turnus, erstem Ausführungstag und optionalem Enddatum, die die Kundin für einen Zeitraum pausieren kann; der Dienst verwaltet sie, führt sie aber nicht aus.
 
 | Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
 |---|---|---|---|---|
@@ -155,6 +155,9 @@ Eine wiederkehrende Zahlung vom Girokonto der Kundin an einen Empfänger mit Bet
 | turnus | Wie oft der Dauerauftrag ausgeführt werden soll | String |  | Pflicht; Werte monatlich, vierteljährlich, jährlich; Beispiel monatlich |
 | ersterAusfuehrungstag | Tag der ersten Ausführung, ab dem der Turnus läuft; die Oberfläche zeigt ihn als TT.MM.JJJJ | Date |  | Pflicht; Beispiel 2026-12-01; Anzeige TT.MM.JJJJ, Austausch als JJJJ-MM-TT |
 | enddatum | Letzter Tag, bis zu dem der Dauerauftrag laufen soll; optional, ohne Enddatum läuft er unbefristet; die Oberfläche zeigt es als TT.MM.JJJJ | Date |  | Beispiel 2027-12-01; Anzeige TT.MM.JJJJ, Austausch als JJJJ-MM-TT |
+| pauseVon | Erster Tag, an dem der Dauerauftrag pausiert ist; fehlt, solange die Kundin keine Pause gesetzt hat | Date |  | Pflicht gemeinsam mit pauseBis; Beispiel 2027-01-11; Anzeige TT.MM.JJJJ, Austausch als JJJJ-MM-TT |
+| pauseBis | Letzter Tag, an dem der Dauerauftrag pausiert ist; fehlt, solange die Kundin keine Pause gesetzt hat | Date |  | Pflicht gemeinsam mit pauseVon; Beispiel 2027-01-31; Anzeige TT.MM.JJJJ, Austausch als JJJJ-MM-TT |
+| pausenstatus | Status des Dauerauftrags; der Dienst leitet ihn aus dem Pausenzeitraum und dem heutigen Tag ab, die Kundin gibt ihn nicht ein | String | 5..8 | Pflicht; Werte aktiv, pausiert; Beispiel pausiert |
 
 **Einschränkungen:** Ein Dauerauftrag gehört zum Girokonto der angemeldeten Kundin und ist nur für sie sichtbar. Eine Höchstzahl je Kundin gibt es nicht.
 

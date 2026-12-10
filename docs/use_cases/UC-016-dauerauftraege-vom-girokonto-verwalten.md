@@ -6,7 +6,7 @@
 **Name:** Daueraufträge vom Girokonto verwalten  
 **Bereich:** Dauerauftrag  
 **Primärakteur:** Privatkundin  
-**Ziel:** Die Kundin legt wiederkehrende Zahlungen von ihrem Girokonto als Dauerauftrag mit Empfänger, IBAN, Betrag, Verwendungszweck, Turnus (monatlich, vierteljährlich, jährlich), erstem Ausführungstag und optionalem Enddatum an, sieht sie in einer Liste, ändert und löscht sie, damit sie wiederkehrende Zahlungen einmal einrichtet und selbst pflegt.  
+**Ziel:** Die Kundin legt wiederkehrende Zahlungen von ihrem Girokonto als Dauerauftrag mit Empfänger, IBAN, Betrag, Verwendungszweck, Turnus (monatlich, vierteljährlich, jährlich), erstem Ausführungstag und optionalem Enddatum an, sieht sie in einer Liste, ändert, pausiert und löscht sie, damit sie wiederkehrende Zahlungen einmal einrichtet und selbst pflegt.  
 **Ziele:** Z-12  
 **Anforderungen:** NFR-001
 
@@ -18,7 +18,7 @@
 ## Standardablauf
 
 1. Die Kundin wählt im Finanzstatus „Daueraufträge“.
-2. Das System zeigt die Daueraufträge der Kundin vom Girokonto (BR-0078) mit Empfänger, IBAN, Betrag, Verwendungszweck, Turnus, erstem Ausführungstag und Enddatum, nach erstem Ausführungstag aufsteigend, bei gleichem Tag nach Empfänger aufsteigend.
+2. Das System zeigt die Daueraufträge der Kundin vom Girokonto (BR-0078) mit Empfänger, IBAN, Betrag, Verwendungszweck, Turnus, erstem Ausführungstag und Enddatum, nach erstem Ausführungstag aufsteigend, bei gleichem Tag nach Empfänger aufsteigend. Das Feld „Pause“ der Zeile nennt den Status mit dem Pausenzeitraum: „pausiert“ samt Zeitraum, solange heute im Pausenzeitraum liegt, sonst „aktiv“ samt Zeitraum; ohne Pausenzeitraum bleibt das Feld leer (BR-0111).
 3. Die Kundin gibt Empfänger, IBAN des Empfängers, Betrag in Euro, Verwendungszweck, Turnus, ersten Ausführungstag und bei Bedarf ein Enddatum ein und wählt „Speichern“.
 4. System prüft in dieser Reihenfolge: zuerst die Feldregeln nach dem Datenmodell von Dauerauftrag und die IBAN (BR-0003; 400), dann den ersten Ausführungstag und das Enddatum (BR-0077; 422); bei einer Abweichung speichert es den Dauerauftrag nicht, lässt die bestehenden unverändert und zeigt die Meldung im Formular. Die Oberfläche wählt die Meldung nach der Ursache der Abweichung (A1 bis A5), nicht allein nach dem Status: ein 400 zeigt je nach Ursache die Meldung aus A1, A2 oder A3, ein 422 die Meldung aus A4 oder A5; die Zuordnung nach ADR-004 (400 zur IBAN, 422 zum Betrag) gilt für Daueraufträge nicht. Der Dienst liefert bei 400, 422 und 404 im Feld fehler genau den Text aus A1 bis A5 beziehungsweise A10, die Oberfläche zeigt ihn unverändert.
 5. Das System speichert den Dauerauftrag mit dem Girokonto der Kundin als Auftraggeberkonto (BR-0007) und zeigt die Daueraufträge mit dem neuen Dauerauftrag und der Meldung „Dauerauftrag gespeichert.“.
@@ -84,11 +84,13 @@
 
 ### A8: Keine gültige Sitzung
 
-**Auslöser:** Es gibt keine gültige Sitzung, beim Einstieg oder während Speichern, Ändern oder Löschen. (Schritt 1).  
+**Auslöser:** Es gibt keine gültige Sitzung, beim Einstieg oder während Speichern, Ändern, Pausieren oder Löschen. (Schritt 1).  
 **Ablauf:**
 
-1. Das System leitet auf die Anmeldeseite um; ein API-Aufruf ohne Sitzung wird mit 401 beantwortet (BR-0078). Nicht gespeicherte Eingaben und ein nicht ausgeführtes Speichern, Ändern oder Löschen gehen verloren.
+1. Das System leitet auf die Anmeldeseite um; ein API-Aufruf ohne Sitzung wird mit 401 beantwortet (BR-0078). Nicht gespeicherte Eingaben und ein nicht ausgeführtes Speichern, Ändern, Pausieren oder Löschen gehen verloren.
 2. Die Kundin meldet sich an; danach beginnt der Standardablauf erneut, oder sie bricht ab.
+
+**Danach:** weiter mit Schritt 1
 
 ### A9: Sicherheitsabfrage abgebrochen
 
@@ -99,11 +101,13 @@
 
 ### A10: Dauerauftrag nicht mehr vorhanden
 
-**Auslöser:** Beim Ändern (A6) oder Löschen (A7) beantwortet der Dienst die Kennung mit 404, zum Beispiel weil der Dauerauftrag in einem anderen Fenster schon gelöscht wurde. (Schritt 5).  
+**Auslöser:** Beim Ändern (A6), Löschen (A7) oder Pausieren (A12) beantwortet der Dienst die Kennung mit 404, zum Beispiel weil der Dauerauftrag in einem anderen Fenster schon gelöscht wurde. (Schritt 5).  
 **Ablauf:**
 
-1. Das System ändert oder löscht nichts und zeigt „Der Dauerauftrag existiert nicht mehr.“ (Text im Feld fehler der 404-Antwort) zusammen mit der neu geladenen Liste der Daueraufträge; die Eingaben der Änderung entfallen.
+1. Das System ändert, löscht oder pausiert nichts und zeigt „Der Dauerauftrag existiert nicht mehr.“ (Text im Feld fehler der 404-Antwort) zusammen mit der neu geladenen Liste der Daueraufträge; die Eingaben der Änderung und der Pause entfallen.
 2. Die Kundin wählt einen vorhandenen Dauerauftrag oder bricht ab.
+
+**Danach:** weiter mit Schritt 5
 
 ### A11: Keine Daueraufträge vorhanden
 
@@ -112,6 +116,47 @@
 
 1. Das System zeigt statt der Tabelle den Hinweis „Sie haben keine Daueraufträge.“; die Auswahlen zum Ändern und Löschen sind leer, „Änderung speichern“ und „Löschen“ sind nicht bedienbar.
 2. Die Kundin legt einen neuen Dauerauftrag an (Schritt 3), oder sie bricht ab.
+
+### A12: Dauerauftrag pausieren
+
+**Auslöser:** Die Kundin wählt unter „Dauerauftrag pausieren“ einen Dauerauftrag aus der Auswahl, die je Dauerauftrag Empfänger, Betrag, Turnus und ersten Ausführungstag nennt, gibt Beginn und Ende der Pause ein und wählt „Pause speichern“. (Schritt 5).  
+**Ablauf:**
+
+1. Mit der Wahl des Dauerauftrags führt das System dessen gespeicherte Angaben (Empfänger, IBAN, Betrag, Verwendungszweck, Turnus, erster Ausführungstag, Enddatum) im Auftrag mit; die Auswahl führt die Kennung des gewählten Dauerauftrags mit. Das Blatt zeigt der Kundin nur Beginn und Ende der Pause.
+2. Der Dienst ersetzt mit dem Auftrag den Dauerauftrag vollständig, die gespeicherten Angaben kommen unverändert zurück, sodass sich außer dem Pausenzeitraum nichts ändert. Er prüft zuerst die Feldregeln von Pause von und Pause bis nach dem Datenmodell von Dauerauftrag (400, A13), dann den Pausenzeitraum (BR-0111; 422, A14 und A15); bei einer Abweichung bleibt der Pausenzeitraum unverändert und das System zeigt die Meldung im Blatt. Eine fremde oder unbekannte Kennung beantwortet der Dienst mit 404 (BR-0078).
+3. Sonst speichert das System den Pausenzeitraum am Dauerauftrag, ersetzt damit einen vorhandenen und zeigt die Daueraufträge mit der Meldung „Dauerauftrag pausiert.“; das Feld „Pause“ der Zeile zeigt „pausiert“ mit dem Pausenzeitraum.
+
+**Danach:** Ende
+
+### A13: Beginn oder Ende der Pause fehlt
+
+**Auslöser:** Der Beginn der Pause (Feld Pause von) oder das Ende (Feld Pause bis) fehlt, auch wenn die Kundin nur eines der beiden angibt; der Dienst antwortet mit 400. (Schritt 5).  
+**Ablauf:**
+
+1. Das System ändert nichts am Dauerauftrag und zeigt „Bitte geben Sie Beginn und Ende der Pause an.“; die bisherigen Eingaben bleiben stehen.
+2. Die Kundin ergänzt die fehlende Angabe und pausiert erneut, oder sie bricht ab.
+
+**Danach:** weiter mit Schritt 5
+
+### A14: Pausenbeginn liegt in der Vergangenheit
+
+**Auslöser:** Der Beginn der Pause liegt vor heute (BR-0111). (Schritt 5).  
+**Ablauf:**
+
+1. Das System ändert nichts am Dauerauftrag und zeigt „Der Beginn der Pause darf nicht in der Vergangenheit liegen.“; der Dienst antwortet mit 422.
+2. Die Kundin ändert den Beginn und pausiert erneut, oder sie bricht ab.
+
+**Danach:** weiter mit Schritt 5
+
+### A15: Pausenende liegt vor dem Pausenbeginn
+
+**Auslöser:** Der Beginn der Pause ist in Ordnung, das Ende liegt aber vor dem Beginn (BR-0111). (Schritt 5).  
+**Ablauf:**
+
+1. Das System ändert nichts am Dauerauftrag und zeigt „Das Ende der Pause darf nicht vor dem Beginn liegen.“; der Dienst antwortet mit 422.
+2. Die Kundin ändert das Ende und pausiert erneut, oder sie bricht ab.
+
+**Danach:** weiter mit Schritt 5
 
 ## Sequenzdiagramm
 
@@ -158,6 +203,10 @@ Der erste Ausführungstag liegt nicht vor heute; heute ist der aktuelle Kalender
 
 Der Dienst liefert, ändert und löscht nur Daueraufträge der angemeldeten Kundin. Eine fremde oder unbekannte Dauerauftrags-Kennung beantwortet er mit 404 und im Feld fehler mit „Der Dauerauftrag existiert nicht mehr.“, ohne gültige Sitzung mit 401. Prüfart für 404 und 401 der Operationen ist die Unit-Prüfung WP-1; die Maske ohne Sitzung prüft ein Szenario.
 
+### BR-0111: Pausenzeitraum eines Dauerauftrags
+
+Ein Dauerauftrag lässt sich für einen Zeitraum pausieren; der Pausenzeitraum besteht aus dem Beginn und dem Ende der Pause. Der Beginn liegt nicht vor heute; heute ist der aktuelle Kalendertag in UTC. Das Ende liegt nicht vor dem Beginn; es darf ihm gleich sein. Der Dienst prüft zuerst den Beginn, dann das Ende und antwortet bei einer Abweichung mit 422: „Der Beginn der Pause darf nicht in der Vergangenheit liegen.“ beziehungsweise „Das Ende der Pause darf nicht vor dem Beginn liegen.“; der Pausenzeitraum bleibt dann unverändert. Der Pausenzeitraum muss nicht zum Enddatum des Dauerauftrags passen. Solange heute im Pausenzeitraum liegt, ist der Status des Dauerauftrags „pausiert“ und es wird nichts ausgeführt; nach dem Ende ist er wieder „aktiv“ und läuft im gespeicherten Turnus weiter, ohne Zutun der Kundin. Ein Dauerauftrag hat höchstens einen Pausenzeitraum; eine neue Eingabe ersetzt den bestehenden. Eine Änderung der übrigen Angaben lässt den Pausenzeitraum unverändert.
+
 ## Weitere Prüfungen
 
 - **WP-1** (Unit-Test): Der Dienst liefert, ändert und löscht nur Daueraufträge der angemeldeten Kundin; eine fremde oder unbekannte Kennung beantwortet er mit 404, ohne gültige Sitzung mit 401 (BR-0078).
@@ -165,4 +214,4 @@ Der Dienst liefert, ändert und löscht nur Daueraufträge der angemeldeten Kund
 
 ## Notizen
 
-Der Use Case verwaltet nur die Daueraufträge; sie werden nicht ausgeführt, Saldo und Umsätze des Girokontos bleiben unverändert, und es gibt keine Deckungsprüfung. Aufbau und Meldungen folgen UC-004. Zwei Daueraufträge mit allen gleichen Angaben sind gleichwertig; die Auswahl zum Ändern und Löschen führt die Kennung des gewählten Eintrags mit. Die Daueraufträge liegen wie die Konten nur im Speicher und gehören zum Ausgangsstand von POST /api/test/reset (ADR-002): lena.hoffmann hat keinen, jonas.weber einen Dauerauftrag „Hausverwaltung Weber“ an DE89 3704 0044 0532 0130 00 über 650,00 € mit Verwendungszweck „Miete“, monatlich, mit erstem Ausführungstag 30 Tage vor dem Zurücksetzen und ohne Enddatum, damit die Änderung bei vergangenem ersten Ausführungstag prüfbar ist. Herkunft: Story PK-52.
+Der Use Case verwaltet nur die Daueraufträge; sie werden nicht ausgeführt, Saldo und Umsätze des Girokontos bleiben unverändert, und es gibt keine Deckungsprüfung. Aufbau und Meldungen folgen UC-004. Zwei Daueraufträge mit allen gleichen Angaben sind gleichwertig; die Auswahl zum Ändern, Löschen und Pausieren führt die Kennung des gewählten Eintrags mit. Die Daueraufträge liegen wie die Konten nur im Speicher und gehören zum Ausgangsstand von POST /api/test/reset (ADR-002): lena.hoffmann hat keinen, jonas.weber einen Dauerauftrag „Hausverwaltung Weber“ an DE89 3704 0044 0532 0130 00 über 650,00 € mit Verwendungszweck „Miete“, monatlich, mit erstem Ausführungstag 30 Tage vor dem Zurücksetzen und ohne Enddatum, damit die Änderung bei vergangenem ersten Ausführungstag prüfbar ist. Der Pausenzeitraum ist eine Angabe des Dauerauftrags; ausgeführt wird weiterhin nichts, deshalb hält die Pause nichts an, und nach ihrem Ende ist nichts nachzuholen. Herkunft: Story PK-52, Pause: Story PK-113.

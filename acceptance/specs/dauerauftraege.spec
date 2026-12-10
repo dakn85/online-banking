@@ -210,3 +210,99 @@ Tags: UC-016, PK-52
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "10,555 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
 * Die Daueraufträge zeigen die Meldung "Die Angaben zum Dauerauftrag sind unvollständig oder ungültig."
+
+## Ein Pausenbeginn in der Vergangenheit wird abgelehnt
+
+Tags: UC-016, PK-113, BR-0111
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Daueraufträge
+* Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
+* Die Kundin pausiert den Dauerauftrag "Möbel Nord GmbH" von "gestern" bis "in 20 Tagen"
+* Die Daueraufträge zeigen die Meldung "Der Beginn der Pause darf nicht in der Vergangenheit liegen."
+
+## Ein Pausenende vor dem Beginn wird abgelehnt
+
+Tags: UC-016, PK-113, BR-0111
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Daueraufträge
+* Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
+* Die Kundin pausiert den Dauerauftrag "Möbel Nord GmbH" von "in 10 Tagen" bis "in 5 Tagen"
+* Die Daueraufträge zeigen die Meldung "Das Ende der Pause darf nicht vor dem Beginn liegen."
+
+## Eine Pause ohne Pausenende wird abgelehnt
+
+Tags: UC-016, PK-113
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Daueraufträge
+* Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
+* Die Kundin pausiert den Dauerauftrag "Möbel Nord GmbH" von "heute" bis ""
+* Die Daueraufträge zeigen die Meldung "Bitte geben Sie Beginn und Ende der Pause an."
+
+## Die Pause lässt die übrigen Angaben des Dauerauftrags unverändert
+
+Tags: UC-016, PK-113, BR-0111
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Daueraufträge
+* Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "in 60 Tagen" an
+* Die Kundin pausiert den Dauerauftrag "Möbel Nord GmbH" von "heute" bis "in 20 Tagen"
+* Die Daueraufträge zeigen die Einträge
+| Empfänger       | IBAN                        | Betrag  | Zweck         | Turnus    | Erster Ausführungstag | Enddatum    |
+|-----------------|-----------------------------|---------|---------------|-----------|-----------------------|-------------|
+| Möbel Nord GmbH | DE89 3704 0044 0532 0130 00 | 50,00 € | Rechnung 4711 | monatlich | in 5 Tagen            | in 60 Tagen |
+
+## Ein Dauerauftrag wird für einen Zeitraum pausiert
+
+Tags: UC-016, PK-113, BR-0111
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Daueraufträge
+* Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
+* Die Kundin pausiert den Dauerauftrag "Möbel Nord GmbH" von "heute" bis "in 20 Tagen"
+* Die Daueraufträge zeigen die Meldung "Dauerauftrag pausiert."
+* Die Daueraufträge zeigen beim Dauerauftrag "Möbel Nord GmbH" den Status "pausiert" und die Pause von "heute" bis "in 20 Tagen"
+
+## Eine neue Pause ersetzt den bestehenden Pausenzeitraum
+
+Tags: UC-016, PK-113, BR-0111
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Daueraufträge
+* Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
+* Die Kundin pausiert den Dauerauftrag "Möbel Nord GmbH" von "heute" bis "in 10 Tagen"
+* Die Kundin pausiert den Dauerauftrag "Möbel Nord GmbH" von "heute" bis "in 30 Tagen"
+* Die Daueraufträge zeigen beim Dauerauftrag "Möbel Nord GmbH" den Status "pausiert" und die Pause von "heute" bis "in 30 Tagen"
+
+## Ein Dauerauftrag ist vor dem Pausenbeginn aktiv
+
+Tags: UC-016, PK-113, BR-0111
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Daueraufträge
+* Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
+* Die Kundin pausiert den Dauerauftrag "Möbel Nord GmbH" von "in 10 Tagen" bis "in 20 Tagen"
+* Die Daueraufträge zeigen die Meldung "Dauerauftrag pausiert."
+* Die Daueraufträge zeigen beim Dauerauftrag "Möbel Nord GmbH" den Status "aktiv" und die Pause von "in 10 Tagen" bis "in 20 Tagen"
+
+## Eine Änderung des Dauerauftrags lässt die Pause bestehen
+
+Tags: UC-016, PK-113, BR-0111
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Daueraufträge
+* Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
+* Die Kundin pausiert den Dauerauftrag "Möbel Nord GmbH" von "heute" bis "in 20 Tagen"
+* Die Kundin ändert beim Dauerauftrag "Möbel Nord GmbH" das Feld "Betrag" auf "75,00 €"
+* Die Daueraufträge zeigen die Meldung "Dauerauftrag geändert."
+* Die Daueraufträge zeigen beim Dauerauftrag "Möbel Nord GmbH" den Status "pausiert" und die Pause von "heute" bis "in 20 Tagen"
