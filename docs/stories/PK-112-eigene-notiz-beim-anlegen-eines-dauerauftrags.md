@@ -1,4 +1,4 @@
-# PK-112: NACHT-Kette: Eigene Notiz beim Anlegen eines Dauerauftrags
+# PK-112: Eigene Notiz beim Anlegen eines Dauerauftrags
 
 **Art:** Erweiterung · **Priorität:** Mittel · **Systeme:** Online-Banking
 
@@ -62,6 +62,10 @@ Notiz nachträglich ändern oder löschen (das Ändern über PUT /api/dauerauftr
 - [ ] Fehlende Steps der Akzeptanztests mit Tag PK-112 implementieren
 - [ ] Alle Akzeptanztests mit Tag PK-112 grün
 
+## Offene Fragen
+
+- [ ] Wird eine Notiz mit genau 140 Zeichen angenommen?
+
 ## Entscheidungen
 
 - Welche Meldung sieht die Kundin, wenn die Notiz eines neuen Dauerauftrags länger als 140 Zeichen ist?
@@ -84,4 +88,4 @@ Notiz nachträglich ändern oder löschen (das Ändern über PUT /api/dauerauftr
   _→ eingearbeitet in UC-016 · 1b85a49_
 - Soll die Prüfung der Notiz über GET /api/dauerauftraege auf genaue Textgleichheit gehen?
   **Antwort:** Ja, genaue Gleichheit mit „Ratenkauf Sofa“ (ohne Randleerzeichen)
-  _→ eingearbeitet_
+  _→ eingearbeitet · fdc7939_
