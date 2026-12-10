@@ -6,6 +6,8 @@ measures:
   - nfr: NFR-003
     request: GET /api/konten
   - nfr: NFR-004
+    metric: serverErrorRate
+    limit: 0.5 %
     request: GET /api/konten
 names:
   GET /api/konten: [Finanzstatus]
