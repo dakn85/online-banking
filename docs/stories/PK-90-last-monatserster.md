@@ -6,7 +6,16 @@
 
 Am Monatsersten melden sich 200 Kundinnen gleichzeitig an und sehen Finanzstatus und Umsätze; die Antwortzeiten bleiben im Rahmen von NFR-003 und NFR-004.
 
+## Änderungen
+
+| Element | Änderung | Zusammenfassung |
+|---|---|---|
+| Antwortzeit von Finanzstatus und Überweisung | Geändert | Prüfung geändert |
+| Verfügbarkeit von Finanzstatus und Überweisung | Geändert | Prüfung geändert |
+
 ## Aufgaben für die Umsetzung
 
+- [ ] Antwortzeit von Finanzstatus und Überweisung: Prüfung geändert
+- [ ] Verfügbarkeit von Finanzstatus und Überweisung: Prüfung geändert
 - [ ] Fehlende Steps der Akzeptanztests mit Tag PK-90 implementieren
 - [ ] Alle Akzeptanztests mit Tag PK-90 grün
