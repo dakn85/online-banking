@@ -1,5 +1,7 @@
 /* Demo-Kunden für die Anmeldung. Es gibt noch kein Kernbanksystem: Kennung und PIN sind feste Testwerte.
-   Im Testbetrieb kommen die Lastkunden lasttest-001 bis lasttest-300 dazu (testdaten.ts). */
+   Im Testbetrieb kommen die Lastkunden lasttest-001 bis lasttest-300 dazu (testdaten.ts).
+   Mit Datenbank stehen alle in der Tabelle kunde (db/002_ausgangsstand.sql). */
+import { abfrage, mitDatenbank } from './datenbank';
 
 export interface Kunde {
   kennung: string;
@@ -32,7 +34,12 @@ export function kundenHinzufuegen(liste: readonly Kunde[]): void {
   for (const kunde of liste) weitere.set(kunde.kennung, kunde);
 }
 
-export function kundeMitKennung(kennung: string): Kunde | undefined {
+export async function kundeMitKennung(kennung: string): Promise<Kunde | undefined> {
   const gesucht = kennung.trim().toLowerCase();
-  return KUNDEN.find(k => k.kennung === gesucht) ?? weitere.get(gesucht);
+  if (!mitDatenbank) return KUNDEN.find(k => k.kennung === gesucht) ?? weitere.get(gesucht);
+  const [zeile] = await abfrage<Kunde & { speichergrenze: number | null }>(
+    'SELECT kennung, pin, vorname, nachname, kundennummer, speichergrenze FROM kunde WHERE kennung = $1', [gesucht]);
+  if (!zeile) return undefined;
+  const { speichergrenze, ...kunde } = zeile;
+  return speichergrenze === null ? kunde : { ...kunde, speichergrenze };
 }

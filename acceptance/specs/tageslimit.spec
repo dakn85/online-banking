@@ -5,7 +5,7 @@
 Tags: UC-015, PK-46, BR-0070
 
 * Testdaten sind zurückgesetzt
-* "{{KUNDE_LENA}}" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Tageslimit
 * Das Tageslimit zeigt das aktuelle Limit "5.000,00 €" und das Standardlimit "5.000,00 €"
 
@@ -14,7 +14,7 @@ Tags: UC-015, PK-46, BR-0070
 Tags: UC-015, PK-46, BR-0070
 
 * Testdaten sind zurückgesetzt
-* "{{KUNDE_LENA}}" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Tageslimit
 * Die Kundin setzt das Tageslimit auf "2.000,00 €"
 * Das Tageslimit zeigt die Meldung "Tageslimit gespeichert."
@@ -25,7 +25,7 @@ Tags: UC-015, PK-46, BR-0070
 Tags: UC-015, PK-46, BR-0070
 
 * Testdaten sind zurückgesetzt
-* "{{KUNDE_LENA}}" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Tageslimit
 * Die Kundin setzt das Tageslimit auf "1.000,00 €"
 * Die Kundin setzt das Tageslimit auf "5.000,00 €"
@@ -37,7 +37,7 @@ Tags: UC-015, PK-46, BR-0070
 Tags: UC-015, PK-46
 
 * Testdaten sind zurückgesetzt
-* "{{KUNDE_LENA}}" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Tageslimit
 * Die Kundin setzt das Tageslimit auf "5.000,01 €"
 * Das Tageslimit zeigt die Meldung "Das Tageslimit muss zwischen 0,00 EUR und 5.000,00 EUR liegen."

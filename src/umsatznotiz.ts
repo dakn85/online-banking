@@ -2,7 +2,7 @@
    Die Notiz hängt am gespeicherten Umsatz: Ein Reset legt die Umsätze neu an, danach trägt keiner eine Notiz,
    und bei Lastkunden fällt sie mit dem verdrängten Umsatz weg. */
 import { kontoMitIban } from './konten';
-import { Umsatz, umsatzMitId } from './umsaetze';
+import { Umsatz, umsatzAendern, umsatzMitId } from './umsaetze';
 
 export const KONTO_FEHLER = 'Das Konto wurde nicht gefunden.';
 export const UMSATZ_FEHLER = 'Der Umsatz wurde nicht gefunden.';
@@ -20,30 +20,30 @@ export class Notizfehler extends Error {
 }
 
 /** BR-0106: der Umsatz nur unter einem Konto der Kundin und nur unter diesem Konto; sonst 404 mit dem Text des Falls. */
-function umsatzDerKundin(kennung: string, iban: string, umsatzId: string): Umsatz {
-  const konto = kontoMitIban(kennung, iban);
+async function umsatzDerKundin(kennung: string, iban: string, umsatzId: string): Promise<{ konto: string; umsatz: Umsatz }> {
+  const konto = await kontoMitIban(kennung, iban);
   if (!konto) throw new Notizfehler(404, KONTO_FEHLER);
-  const umsatz = umsatzMitId(konto.iban, umsatzId);
+  const umsatz = await umsatzMitId(konto.iban, umsatzId);
   if (!umsatz) throw new Notizfehler(404, UMSATZ_FEHLER);
-  return umsatz;
+  return { konto: konto.iban, umsatz };
 }
 
 /**
  * UC-003 Schritt 15: speichert den Text als Notiz des Umsatzes und überschreibt eine vorhandene (BR-0106).
  * Prüfreihenfolge Konto (404), Umsatz (404), Text (400, A15); der Text zählt ohne Randleerzeichen.
  */
-export function speichern(kennung: string, iban: string, umsatzId: string, text: unknown): Notiz {
-  const umsatz = umsatzDerKundin(kennung, iban, umsatzId);
+export async function speichern(kennung: string, iban: string, umsatzId: string, text: unknown): Promise<Notiz> {
+  const { konto, umsatz } = await umsatzDerKundin(kennung, iban, umsatzId);
   const notiz = typeof text === 'string' ? text.trim() : '';
   if (!notiz) throw new Notizfehler(400, LEER_FEHLER);
   if ([...notiz].length > NOTIZ_MAX) throw new Notizfehler(400, LAENGE_FEHLER);
-  umsatz.notiz = notiz;
+  await umsatzAendern(konto, umsatz.umsatzId, { notiz });
   return { text: notiz };
 }
 
 /** UC-003 Schritt 16: löscht die Notiz des Umsatzes; ohne Notiz 404 und nichts gelöscht (BR-0107, A18). */
-export function loeschen(kennung: string, iban: string, umsatzId: string): void {
-  const umsatz = umsatzDerKundin(kennung, iban, umsatzId);
+export async function loeschen(kennung: string, iban: string, umsatzId: string): Promise<void> {
+  const { konto, umsatz } = await umsatzDerKundin(kennung, iban, umsatzId);
   if (umsatz.notiz === undefined) throw new Notizfehler(404, NOTIZ_FEHLER);
-  delete umsatz.notiz;
+  await umsatzAendern(konto, umsatz.umsatzId, { notiz: null });
 }

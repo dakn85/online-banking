@@ -7,3 +7,4 @@ acceptance/.gauge/
 build-test/
 .testumgebung.pid
 .testumgebung.log
+password.properties

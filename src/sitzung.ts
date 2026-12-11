@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { Auswahl, istDemokunde, Kunde, kundeMitKennung } from './kunden';
 
-/* Sitzungen im Speicher, über ein HttpOnly-Cookie. Nach einem Neustart meldet man sich neu an. */
+/* Sitzungen im Speicher, über ein HttpOnly-Cookie, auch mit Datenbank. Nach einem Neustart meldet man sich neu an. */
 
 const COOKIE = 'aventa_sitzung';
 const sitzungen = new Map<string, { kennung: string; seit: string }>();
@@ -31,7 +31,7 @@ export function anzahl(auswahl: Auswahl): number {
   return n;
 }
 
-export function angemeldeterKunde(req: Request): Kunde | undefined {
+export async function angemeldeterKunde(req: Request): Promise<Kunde | undefined> {
   const id = cookieWert(req);
   const sitzung = id ? sitzungen.get(id) : undefined;
   return sitzung ? kundeMitKennung(sitzung.kennung) : undefined;
@@ -40,10 +40,11 @@ export function angemeldeterKunde(req: Request): Kunde | undefined {
 /** Schützt Seiten (Umleitung zur Anmeldung) und API (401). */
 export function nurAngemeldet(art: 'seite' | 'api') {
   return (req: Request, res: Response, next: NextFunction) => {
-    const kunde = angemeldeterKunde(req);
-    if (kunde) { res.locals.kunde = kunde; return next(); }
-    if (art === 'seite') return res.redirect('/anmelden');
-    res.status(401).json({ fehler: 'Bitte melden Sie sich an.' });
+    angemeldeterKunde(req).then(kunde => {
+      if (kunde) { res.locals.kunde = kunde; return next(); }
+      if (art === 'seite') return res.redirect('/anmelden');
+      res.status(401).json({ fehler: 'Bitte melden Sie sich an.' });
+    }, next);
   };
 }
 

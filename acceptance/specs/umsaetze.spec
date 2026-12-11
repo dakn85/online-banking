@@ -5,7 +5,7 @@
 Tags: UC-003, PK-73, BR-0008, BR-0012, BR-0104
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und wählt „Weiter“
 * Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung ausgeführt."
@@ -29,7 +29,7 @@ Tags: UC-003, PK-73, BR-0008, BR-0012, BR-0104
 Tags: UC-003, PK-6, BR-0010
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
 * Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung ausgeführt."
@@ -51,7 +51,7 @@ Tags: UC-003, PK-6, BR-0010
 Tags: UC-003, PK-6, BR-0010
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
 * Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung ausgeführt."
@@ -69,7 +69,7 @@ Tags: UC-003, PK-6, BR-0010
 Tags: UC-003, PK-73, BR-0009, BR-0104, NFR-001
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und wählt „Weiter“
 * Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung ausgeführt."
@@ -95,7 +95,7 @@ Tags: UC-003, PK-73, BR-0009, BR-0104, NFR-001
 Tags: UC-003, PK-6, BR-0011
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos mit der IBAN "DE00 1234 5678 9012 3456 78"
 * Die Umsätze zeigen die Meldung "Das Konto wurde nicht gefunden."
 * Die Umsätze zeigen die Zeilen
@@ -107,7 +107,7 @@ Tags: UC-003, PK-6, BR-0011
 Tags: UC-003, PK-6, BR-0010
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang |
@@ -132,7 +132,7 @@ Tags: UC-003, PK-6
 Tags: UC-003, PK-73, BR-0008
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang |
@@ -151,17 +151,17 @@ Tags: UC-003, PK-73, BR-0008
 Tags: UC-003, PK-54
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin exportiert die Umsätze als CSV-Datei
-* Die CSV-Datei "umsaetze-DE02500105175407324911.csv" beginnt mit dem UTF-8-BOM und der Kopfzeile "Buchungstag;Gegenpartei;Verwendungszweck;Betrag;Saldo danach"
+* Die CSV-Datei "umsaetze-{{IBAN_GIRO_LENA}}.csv" beginnt mit dem UTF-8-BOM und der Kopfzeile "Buchungstag;Gegenpartei;Verwendungszweck;Betrag;Saldo danach"
 
 ## Der CSV-Export enthält die gefilterten Umsätze, neueste zuerst, mit Saldo danach
 
 Tags: UC-003, PK-73, BR-0075
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
 * Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung ausgeführt."
@@ -185,7 +185,7 @@ Tags: UC-003, PK-73, BR-0075
 Tags: UC-003, PK-59, BR-0008
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang |
@@ -202,7 +202,7 @@ Tags: UC-003, PK-59, BR-0008
 Tags: UC-003, PK-54
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Teil 1; Rest 2" und prüft die Zusammenfassung
 * Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung ausgeführt."
@@ -222,7 +222,7 @@ Tags: UC-003, PK-54
 Tags: UC-003, PK-73, BR-0076
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie    |
@@ -236,7 +236,7 @@ Tags: UC-003, PK-73, BR-0076
 Tags: UC-003, PK-54, BR-0011
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos mit der IBAN "DE00 1234 5678 9012 3456 78"
 * Die Kundin exportiert die Umsätze und der Dienst antwortet mit dem Status "404"
 
@@ -245,7 +245,7 @@ Tags: UC-003, PK-54, BR-0011
 Tags: UC-003, PK-54, BR-0010
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang |
@@ -265,7 +265,7 @@ Tags: UC-003, PK-54
 Tags: UC-003, PK-54
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Der Export-Dienst antwortet mit einem Fehler
 * Die Kundin exportiert die Umsätze als CSV-Datei
@@ -276,7 +276,7 @@ Tags: UC-003, PK-54
 Tags: UC-003, PK-73, BR-0075, BR-0009
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
 * Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung ausgeführt."
@@ -292,7 +292,7 @@ Tags: UC-003, PK-73, BR-0075, BR-0009
 Tags: UC-003, PK-54
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin exportiert die Umsätze als CSV-Datei
 * Die CSV-Datei hat den Content-Type "text/csv" und das Zeilenende "CRLF"
@@ -302,7 +302,7 @@ Tags: UC-003, PK-54
 Tags: UC-003, PK-73, BR-0105
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
@@ -320,7 +320,7 @@ Tags: UC-003, PK-73, BR-0105
 Tags: UC-003, PK-73, BR-0104
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
@@ -336,7 +336,7 @@ Tags: UC-003, PK-73, BR-0104
 Tags: UC-003, PK-73, BR-0104
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie    |
@@ -352,7 +352,7 @@ Tags: UC-003, PK-73, BR-0104
 Tags: UC-003, PK-73, BR-0104
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
@@ -370,7 +370,7 @@ Tags: UC-003, PK-73, BR-0104
 Tags: UC-003, PK-73, BR-0010, BR-0104
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
@@ -386,7 +386,7 @@ Tags: UC-003, PK-73, BR-0010, BR-0104
 Tags: UC-003, PK-73, BR-0075
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
 * Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung ausgeführt."
@@ -410,7 +410,7 @@ Tags: UC-003, PK-73, BR-0075
 Tags: UC-003, PK-73, BR-0105
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
@@ -430,7 +430,7 @@ Tags: UC-003, PK-73, BR-0105
 Tags: UC-003, PK-73, BR-0105, NFR-001
 
 * Testdaten sind zurückgesetzt
-* "maria.schulz" meldet sich mit der PIN "11223" an
+* "{{KUNDE_MARIA}}" meldet sich mit der PIN "{{KUNDE_MARIA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Umsätze zeigen "25" Treffer
 * Die Umsätze zeigen auf der Seite "1" "20" Umsätze
@@ -444,7 +444,7 @@ Tags: UC-003, PK-73, BR-0105, NFR-001
 Tags: UC-003, PK-73, BR-0105, BR-0009
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang |
@@ -457,7 +457,7 @@ Tags: UC-003, PK-73, BR-0105, BR-0009
 Tags: UC-003, PK-73, BR-0105
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
@@ -481,7 +481,7 @@ Tags: UC-003, PK-73, BR-0105
 Tags: UC-003, PK-73, BR-0104
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die angemeldete Kundin ruft die Umsätze des Kontos "Girokonto" mit dem Parameter "kategorie" "Alle" ab und erhält den Status "400"
 
 ## Der Betragsfilter zeigt einen Eingang, dessen Höhe im Betragsbereich liegt
@@ -489,7 +489,7 @@ Tags: UC-003, PK-73, BR-0104
 Tags: UC-003, PK-73, BR-0104
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
@@ -505,7 +505,7 @@ Tags: UC-003, PK-73, BR-0104
 Tags: UC-003, PK-73, BR-0104
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
@@ -521,7 +521,7 @@ Tags: UC-003, PK-73, BR-0104
 Tags: UC-003, PK-73, BR-0008, BR-0104
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
@@ -538,7 +538,7 @@ Tags: UC-003, PK-73, BR-0008, BR-0104
 Tags: UC-003, PK-76, BR-0105
 
 * Testdaten sind zurückgesetzt
-* "lasttest-001" meldet sich mit der Vorgabe-PIN der Lastkunden an
+* "{{KUNDE_LAST}}" meldet sich mit der PIN "{{KUNDE_LAST_PIN}}" an
 * Die angemeldete Kundin ruft die Umsätze des Kontos "Girokonto" mit dem Parameter "seitengroesse" "1000" ab und erhält höchstens "100" Umsätze
 
 ## Die Umsätze eines Kontos sind ohne Anmeldung nicht erreichbar
@@ -552,7 +552,7 @@ Tags: UC-003, PK-76, NFR-001
 Tags: UC-003, PK-78, BR-0106
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
@@ -570,7 +570,7 @@ Tags: UC-003, PK-78, BR-0106
 Tags: UC-003, PK-78, BR-0106
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
@@ -590,7 +590,7 @@ Tags: UC-003, PK-78, BR-0106
 Tags: UC-003, PK-78, BR-0107
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
@@ -611,7 +611,7 @@ Tags: UC-003, PK-78, BR-0107
 Tags: UC-003, PK-78, BR-0107
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
@@ -631,7 +631,7 @@ Tags: UC-003, PK-78, BR-0107
 Tags: UC-003, PK-78
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
@@ -649,7 +649,7 @@ Tags: UC-003, PK-78
 Tags: UC-003, PK-78
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
@@ -667,27 +667,27 @@ Tags: UC-003, PK-78
 Tags: UC-003, PK-78, BR-0107
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Der Dienst weist das Löschen der Notiz des Umsatzes von "Bäckerei Krause" mit Status "404" und der Meldung "Die Notiz wurde nicht gefunden." ab
 
 ## Das Speichern einer Notiz ohne Anmeldung wird mit 401 beantwortet
 
 Tags: UC-003, PK-78, NFR-001
 
-* Der Aufruf "PUT" "/api/konten/DE02500105175407324911/umsaetze/U-0007/notiz" ohne Anmeldung antwortet mit dem Status "401"
+* Der Aufruf "PUT" "/api/konten/{{IBAN_GIRO_LENA}}/umsaetze/U-0007/notiz" ohne Anmeldung antwortet mit dem Status "401"
 
 ## Das Löschen einer Notiz ohne Anmeldung wird mit 401 beantwortet
 
 Tags: UC-003, PK-78, NFR-001
 
-* Der Aufruf "DELETE" "/api/konten/DE02500105175407324911/umsaetze/U-0007/notiz" ohne Anmeldung antwortet mit dem Status "401"
+* Der Aufruf "DELETE" "/api/konten/{{IBAN_GIRO_LENA}}/umsaetze/U-0007/notiz" ohne Anmeldung antwortet mit dem Status "401"
 
 ## Ein Notiztext außerhalb der Feldlänge wird abgelehnt
 
 Tags: UC-003, PK-78, BR-0106
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin filtert die Umsätze mit den Einträgen
 | Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
@@ -705,7 +705,7 @@ Tags: UC-003, PK-78, BR-0106
 Tags: UC-003, PK-78, BR-0106
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die angemeldete Kundin ruft "PUT /api/konten/{iban}/umsaetze/{umsatzId}/notiz" mit den Angaben auf und erhält den Status "404" und die Meldung "Das Konto wurde nicht gefunden."
 | feld     | wert                        |
 |----------|-----------------------------|
@@ -718,7 +718,7 @@ Tags: UC-003, PK-78, BR-0106
 Tags: UC-003, PK-78, BR-0106
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die angemeldete Kundin ruft "PUT /api/konten/{iban}/umsaetze/{umsatzId}/notiz" mit den Angaben auf und erhält den Status "404" und die Meldung "Der Umsatz wurde nicht gefunden."
 | feld     | wert             |
 |----------|------------------|
