@@ -188,7 +188,7 @@ export default class StepImplementation {
     const antwort = page.waitForResponse(r => r.request().method() === 'PUT' && /^\/api\/konten\/[^/]+\/name$/.test(new URL(r.url()).pathname));
     await blatt.getByRole('button', { name: 'Speichern', exact: true }).click();
     const ergebnis = await antwort;
-    assert.strictEqual(ergebnis.status(), 200, `PUT ${new URL(ergebnis.url()).pathname}: ${await ergebnis.text()}`);
+    assert.strictEqual(ergebnis.status(), 201, `PUT ${new URL(ergebnis.url()).pathname}: ${await ergebnis.text()}`);
     await blatt.waitFor({ state: 'detached' });
     const genau = new RegExp(`^\\s*${text(name).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`);
     await page.locator(`.kontenliste [data-zeile][data-konto="${text(konto)}"] [data-feld="Eigener Name"]`, { hasText: genau }).waitFor();
