@@ -1,6 +1,20 @@
 # Steckbrief der Lasttests: Antworten und Festlegungen. Gepflegt über die Seite Last und den Testautor.
 # Antworten auf Fragen, die für das Projekt gelten, gelten für jeden Lasttest des Projekts.
 tests:
+  load/empfaengervorlagen-ansehen-am-monatsersten.load.yaml:
+    draft:
+      title: Empfängervorlagen ansehen am Monatsersten
+      goal: Hält das Banking 40 Kundinnen, die sich anmelden und ihre Empfängervorlagen ansehen, mit Antwortzeiten unter einer Sekunde?
+      tool: gatling
+      from: frei
+      by: Admin Mandant
+      at: 2026-12-13T16:24:03.565Z
+    answers:
+      - questionId: ablauf.anfragen
+        question: Welche Anfragen soll der Test schicken?
+        value: POST /api/anmeldung → GET /api/empfaengervorlagen
+        by: Admin Mandant
+        at: 2026-12-13T16:24:19.883Z
   load/ueberweisen-aus-vorlagen-am-monatsersten.load.yaml:
     draft:
       title: Überweisen aus Vorlagen am Monatsersten
