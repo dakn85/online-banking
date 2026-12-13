@@ -1,0 +1,57 @@
+{
+  "kind": "probe",
+  "triedAt": "2026-12-13T15:24:44.259Z",
+  "environment": "default",
+  "sentBy": "Testautor",
+  "request": {
+    "method": "GET",
+    "url": "http://online-banking.online-banking:8080/api/empfaengervorlagen",
+    "headers": {
+      "Cookie": "[REDACTED]"
+    },
+    "template": "${BANKING_URL}/api/empfaengervorlagen"
+  },
+  "response": {
+    "status": 200,
+    "statusText": "OK",
+    "ms": 9,
+    "headers": {
+      "connection": "keep-alive",
+      "content-length": "2",
+      "content-type": "application/json; charset=utf-8",
+      "date": "Sun, 13 Dec 2026 15:24:44 GMT",
+      "etag": "W/\"2-l9Fw4VUO7kr8CvBlt4zaMCqXZ0w\"",
+      "keep-alive": "timeout=5",
+      "x-powered-by": "Express"
+    },
+    "contentType": "application/json; charset=utf-8",
+    "body": "[]"
+  },
+  "signIn": {
+    "request": {
+      "method": "POST",
+      "url": "http://online-banking.online-banking:8080/api/anmeldung",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": "{\"kennung\":\"lasttest-001\",\"pin\":\"[REDACTED]\"}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "24",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Sun, 13 Dec 2026 15:24:44 GMT",
+        "etag": "W/\"18-4NtoxITcAiGu8KJNx/U8x3E9WMw\"",
+        "keep-alive": "timeout=5",
+        "set-cookie": "[REDACTED]",
+        "x-powered-by": "Express"
+      },
+      "contentType": "application/json; charset=utf-8"
+    }
+  },
+  "notes": [
+    "Angemeldet über POST /api/anmeldung (200); mitgenommen: ein Cookie."
+  ]
+}
