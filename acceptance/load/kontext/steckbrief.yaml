@@ -15,3 +15,8 @@ tests:
         value: POST /api/anmeldung
         by: Admin Mandant
         at: 2026-12-13T15:11:58.398Z
+    needs:
+      ablauf:
+        value: POST /api/anmeldung → GET /api/empfaengervorlagen → POST /api/ueberweisungen
+        by: Admin Mandant
+        at: 2026-12-13T15:12:37.672Z
