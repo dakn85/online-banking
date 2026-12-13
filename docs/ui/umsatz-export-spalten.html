@@ -1,0 +1,33 @@
+<!-- maske: {
+  "title": "Spalten des CSV-Exports",
+  "useCases": ["UC-003"],
+  "fields": [
+    {"name":"buchungstag","label":"Buchungstag","kind":"schalter","attribute":"Umsatz.buchungstag"},
+    {"name":"gegenpartei","label":"Gegenpartei","kind":"schalter","attribute":"Umsatz.gegenpartei"},
+    {"name":"verwendungszweck","label":"Verwendungszweck","kind":"schalter","attribute":"Umsatz.verwendungszweck"},
+    {"name":"betrag","label":"Betrag","kind":"schalter","attribute":"Umsatz.betrag"},
+    {"name":"saldoDanach","label":"Saldo danach","kind":"schalter","attribute":"Umsatz.saldoDanach"}
+  ],
+  "actions": [
+    {"label":"Exportieren","useCase":"UC-003#11","operation":"GET /api/konten/{iban}/umsaetze/export","screen":"umsaetze"}
+  ]
+} -->
+<header data-wf="kopf">
+  <h1>Spalten des CSV-Exports</h1>
+  <p>Wählen Sie die Spalten für diesen einen Export; alle bisherigen Spalten sind vorausgewählt.</p>
+</header>
+<section data-wf="gruppe">
+  <h2>Spaltenauswahl</h2>
+  <p data-wf="meldung" role="alert">Mindestens eine Spalte muss ausgewählt bleiben.</p>
+</section>
+<aside data-wf="blatt">
+  <h2>CSV-Spalten</h2>
+  <label data-wf="feld"><span>Buchungstag</span><input type="checkbox" checked></label>
+  <label data-wf="feld"><span>Gegenpartei</span><input type="checkbox" checked></label>
+  <label data-wf="feld"><span>Verwendungszweck</span><input type="checkbox" checked></label>
+  <label data-wf="feld"><span>Betrag</span><input type="checkbox" checked></label>
+  <label data-wf="feld"><span>Saldo danach</span><input type="checkbox" checked></label>
+  <div data-wf="aktionen">
+    <button data-wf="primaer">Exportieren</button>
+  </div>
+</aside>

@@ -6,7 +6,7 @@
 **Name:** Umsätze eines Kontos anzeigen  
 **Bereich:** Finanzstatus  
 **Primärakteur:** Privatkundin  
-**Ziel:** Die Kundin sieht zu einem ihrer Konten die Umsätze mit Buchungstag, Gegenpartei, Verwendungszweck, Kategorie, Betrag und Saldo danach, den neuesten zuerst, und schränkt sie über die Textsuche sowie die Filter nach Zeitraum, Ein-/Ausgang, Betrag von/bis und Kategorie ein; sie blättert die Treffer seitenweise mit 20 Umsätzen je Seite und sieht die Gesamtzahl der Treffer, und sie lädt die Umsätze als CSV-Datei herunter. Zu einem Umsatz erfasst sie eine eigene Notiz, sieht sie in der Zeile, überschreibt sie und löscht sie nach einer Rückfrage wieder.  
+**Ziel:** Die Kundin sieht zu einem ihrer Konten die Umsätze mit Buchungstag, Gegenpartei, Verwendungszweck, Kategorie, Betrag und Saldo danach, den neuesten zuerst, und schränkt sie über die Textsuche sowie die Filter nach Zeitraum, Ein-/Ausgang, Betrag von/bis und Kategorie ein; sie blättert die Treffer seitenweise mit 20 Umsätzen je Seite und sieht die Gesamtzahl der Treffer, und sie lädt die Umsätze als CSV-Datei herunter, deren Spalten sie vor dem Download auswählt. Zu einem Umsatz erfasst sie eine eigene Notiz, sieht sie in der Zeile, überschreibt sie und löscht sie nach einer Rückfrage wieder.  
 **Ziele:** Z-6  
 **Anforderungen:** NFR-001, C-001
 
@@ -25,24 +25,27 @@
 6. Die Kundin gibt einen Suchtext ein und wählt einen Zeitraum, eine Richtung, Betrag von und Betrag bis sowie eine Kategorie.
 7. Das System zeigt nur die Umsätze, deren Gegenpartei oder Verwendungszweck den Suchtext enthält, deren Buchungstag im Zeitraum liegt, deren Betrag zur gewählten Richtung passt, deren Betragshöhe zwischen Betrag von und Betrag bis liegt und deren Kategorie der gewählten entspricht (BR-0009, BR-0010, BR-0104).
 8. Die Kundin blättert mit „Seite vor“ und „Seite zurück“; das System zeigt die Treffer seitenweise mit 20 Umsätzen je Seite, nennt die Gesamtzahl der Treffer und behält die Reihenfolge nach BR-0008 über alle Seiten bei (BR-0105).
-9. Die Kundin wählt „Als CSV exportieren“.
-10. Das System liefert die Umsätze, die zu den eingestellten Werten für Suchtext, Zeitraum, Ein-/Ausgang, Betrag von und Betrag bis sowie Kategorie passen, über alle Seiten und ohne Seitenparameter, mit derselben Reihenfolge und demselben Saldo danach als CSV-Datei, die der Browser herunterlädt; es speichert die Datei nicht (BR-0075, BR-0104).
-11. Die Kundin wählt „Kontoauszug“; das System öffnet die Maske Kontoauszug für das Konto mit der IBAN der angezeigten Umsätze, weiter mit UC-024.
-12. Das System zeigt je Umsatz in der Zeile die gespeicherte Notiz im Feld Notiz und genau eine Aktion: „Notiz erfassen“, wenn der Umsatz keine Notiz trägt, sonst „Notiz ändern“ (BR-0106).
-13. Die Kundin wählt in der Zeile eines Umsatzes „Notiz erfassen“ oder „Notiz ändern“; das System öffnet das Formular Notiz zum Umsatz für genau diesen Umsatz und hält den gewählten Umsatz dort mit Gegenpartei und umsatzId fest.
-14. Das System zeigt im Formular den bisherigen Text als Inhalt, wenn der Umsatz eine Notiz trägt, und die Aktion „Notiz löschen“ nur dann, wenn er eine Notiz trägt (BR-0106, BR-0107).
-15. Die Kundin gibt den Notiztext ein und wählt „Speichern“; das System schickt den Text mit der im Formular festgehaltenen umsatzId an PUT /api/konten/{iban}/umsaetze/{umsatzId}/notiz, zeigt die Meldung „Notiz gespeichert.“ und danach den gespeicherten Text in dieser Zeile (BR-0106). Der Notiztext folgt der Feldbedingung von Umsatznotiz.text im Datenmodell (A15).
-16. Die Kundin wählt im Formular „Notiz löschen“; das System zeigt die Rückfrage „Notiz zu <Gegenpartei> löschen? Die Notiz lässt sich nicht wiederherstellen.“ mit „Bestätigen“ und „Abbrechen“, wobei die Gegenpartei die des im Formular festgehaltenen Umsatzes ist. Nach „Bestätigen“ schickt es DELETE /api/konten/{iban}/umsaetze/{umsatzId}/notiz mit dessen umsatzId, zeigt die Meldung „Notiz gelöscht.“ und die Zeile ohne Notiz; bei „Abbrechen“ bleibt die Notiz unverändert (BR-0107).
+9. Die Kundin wählt „Als CSV exportieren“; das System öffnet die Spaltenauswahl des Exports mit den bisherigen Spalten der Datei, alle vorausgewählt (BR-0113).
+10. Die Kundin wählt in der Spaltenauswahl die Spalten ab, die sie nicht braucht, und lässt mindestens eine Spalte ausgewählt; das System übernimmt die Auswahl nur für diesen Export (BR-0113).
+11. Die Kundin wählt in der Spaltenauswahl „Exportieren“; das System liefert die Umsätze, die zu den eingestellten Werten für Suchtext, Zeitraum, Ein-/Ausgang, Betrag von und Betrag bis sowie Kategorie passen, über alle Seiten und ohne Seitenparameter, mit derselben Reihenfolge und demselben Saldo danach als CSV-Datei mit den Spalten der Spaltenauswahl, die der Browser herunterlädt; es speichert weder die Datei noch die Auswahl (BR-0075, BR-0104, BR-0113).
+12. Die Kundin wählt „Kontoauszug“; das System öffnet die Maske Kontoauszug für das Konto mit der IBAN der angezeigten Umsätze, weiter mit UC-024.
+13. Das System zeigt je Umsatz in der Zeile die gespeicherte Notiz im Feld Notiz und genau eine Aktion: „Notiz erfassen“, wenn der Umsatz keine Notiz trägt, sonst „Notiz ändern“ (BR-0106).
+14. Die Kundin wählt in der Zeile eines Umsatzes „Notiz erfassen“ oder „Notiz ändern“; das System öffnet das Formular Notiz zum Umsatz für genau diesen Umsatz und hält den gewählten Umsatz dort mit Gegenpartei und umsatzId fest.
+15. Das System zeigt im Formular den bisherigen Text als Inhalt, wenn der Umsatz eine Notiz trägt, und die Aktion „Notiz löschen“ nur dann, wenn er eine Notiz trägt (BR-0106, BR-0107).
+16. Die Kundin gibt den Notiztext ein und wählt „Speichern“; das System schickt den Text mit der im Formular festgehaltenen umsatzId an PUT /api/konten/{iban}/umsaetze/{umsatzId}/notiz, zeigt die Meldung „Notiz gespeichert.“ und danach den gespeicherten Text in dieser Zeile (BR-0106). Der Notiztext folgt der Feldbedingung von Umsatznotiz.text im Datenmodell (A15).
+17. Die Kundin wählt im Formular „Notiz löschen“; das System zeigt die Rückfrage „Notiz zu <Gegenpartei> löschen? Die Notiz lässt sich nicht wiederherstellen.“ mit „Bestätigen“ und „Abbrechen“, wobei die Gegenpartei die des im Formular festgehaltenen Umsatzes ist. Nach „Bestätigen“ schickt es DELETE /api/konten/{iban}/umsaetze/{umsatzId}/notiz mit dessen umsatzId, zeigt die Meldung „Notiz gelöscht.“ und die Zeile ohne Notiz; bei „Abbrechen“ bleibt die Notiz unverändert (BR-0107).
 
 ## Alternativabläufe
 
 ### A1: Nicht angemeldet
 
-**Auslöser:** Es gibt keine gültige Sitzung, beim Öffnen der Seite (Schritt 1) oder weil sie bis zum Export abgelaufen ist (Schritt 10, Antwort 401). (Schritt 1).  
+**Auslöser:** Es gibt keine gültige Sitzung, beim Öffnen der Seite (Schritt 1) oder weil sie bis zum Export abgelaufen ist (Schritt 11, Antwort 401). (Schritt 1).  
 **Ablauf:**
 
 1. Das System leitet auf die Anmeldeseite um und liefert beim Export keine Datei.
 2. Die Kundin meldet sich an; danach beginnt der Standardablauf erneut, oder sie bricht ab.
+
+**Danach:** weiter mit Schritt 1
 
 ### A2: Keine Umsätze zur Auswahl
 
@@ -68,31 +71,39 @@
 
 ### A5: Keine Umsätze zum Export
 
-**Auslöser:** Zu Suchtext, Zeitraum, Richtung, Betrag von/bis und Kategorie passt kein Umsatz, oder das Konto hat keine Umsätze; der Dienst antwortet mit 422 (BR-0076). (Schritt 10).  
+**Auslöser:** Zu Suchtext, Zeitraum, Richtung, Betrag von/bis und Kategorie passt kein Umsatz, oder das Konto hat keine Umsätze; der Dienst antwortet mit 422 (BR-0076). (Schritt 11).  
 **Ablauf:**
 
 1. Das System liefert keine Datei und zeigt die Meldung „Für diese Auswahl gibt es keine Umsätze zum Export.“.
 
+**Danach:** Ende
+
 ### A6: Konto nicht gefunden beim Export
 
-**Auslöser:** Die IBAN gehört zu keinem Konto der angemeldeten Kundin; der Dienst antwortet mit 404 (BR-0011). (Schritt 10).  
+**Auslöser:** Die IBAN gehört zu keinem Konto der angemeldeten Kundin; der Dienst antwortet mit 404 (BR-0011). (Schritt 11).  
 **Ablauf:**
 
 1. Das System liefert keine Datei und zeigt die Meldung „Das Konto wurde nicht gefunden.“.
 
+**Danach:** Ende
+
 ### A7: Zeitraum ungültig beim Export
 
-**Auslöser:** Das Von-Datum liegt nach dem Bis-Datum; der Dienst antwortet mit 400 (BR-0010). (Schritt 10).  
+**Auslöser:** Das Von-Datum liegt nach dem Bis-Datum; der Dienst antwortet mit 400 (BR-0010). (Schritt 11).  
 **Ablauf:**
 
 1. Das System liefert keine Datei und zeigt die Meldung „Der Zeitraum ist ungültig: von liegt nach bis.“.
 
+**Danach:** Ende
+
 ### A8: Export fehlgeschlagen
 
-**Auslöser:** Der Dienst antwortet mit einem anderen Fehler als in A1, A5 bis A7, A11 und A13 oder ist nicht erreichbar. (Schritt 10).  
+**Auslöser:** Der Dienst antwortet mit einem anderen Fehler als in A1, A5 bis A7, A11 und A13 oder ist nicht erreichbar. (Schritt 11).  
 **Ablauf:**
 
 1. Das System liefert keine Datei und zeigt die Meldung „Der Export ist fehlgeschlagen. Bitte versuchen Sie es später erneut.“.
+
+**Danach:** Ende
 
 ### A9: Betragsbereich ungültig
 
@@ -112,10 +123,12 @@
 
 ### A11: Betragsbereich ungültig beim Export
 
-**Auslöser:** Betrag von liegt über Betrag bis; der Dienst antwortet mit 400 (BR-0104). (Schritt 10).  
+**Auslöser:** Betrag von liegt über Betrag bis; der Dienst antwortet mit 400 (BR-0104). (Schritt 11).  
 **Ablauf:**
 
 1. Das System liefert keine Datei und zeigt die Meldung „Der Betragsbereich ist ungültig: von liegt über bis.“.
+
+**Danach:** Ende
 
 ### A12: Filterwechsel
 
@@ -127,11 +140,13 @@
 
 ### A13: Filterwert ungültig
 
-**Auslöser:** Ein Aufruf schickt einen Filterwert außerhalb der Feldbedingungen von Umsatz, etwa kategorie „Alle“ statt eines Werts der Werteliste von Umsatz.kategorie; der Dienst antwortet mit 400. (Schritt 7, beim Export Schritt 10). (Schritt 7).  
+**Auslöser:** Ein Aufruf schickt einen Filterwert außerhalb der Feldbedingungen von Umsatz, etwa kategorie „Alle“ statt eines Werts der Werteliste von Umsatz.kategorie; der Dienst antwortet mit 400. (Schritt 7, beim Export Schritt 11). (Schritt 7).  
 **Ablauf:**
 
 1. Der Dienst antwortet mit 400 und dem Feld fehler und liefert keine Umsätze, beim Export keine Datei.
 2. Das System zeigt keinen Hinweis nach A2 und beim Export keinen nach A5.
+
+**Danach:** Ende
 
 ### A14: Seitengröße über der Obergrenze
 
@@ -143,32 +158,50 @@
 
 ### A15: Notiztext außerhalb der Feldbedingung
 
-**Auslöser:** Der Notiztext verletzt eine Feldbedingung von Umsatznotiz.text im Datenmodell, ist also nach dem Entfernen der Randleerzeichen leer oder länger, als die Feldbedingung erlaubt; der Dienst antwortet mit 400 und dem Feld fehler (Schritt 15).  
+**Auslöser:** Der Notiztext verletzt eine Feldbedingung von Umsatznotiz.text im Datenmodell, ist also nach dem Entfernen der Randleerzeichen leer oder länger, als die Feldbedingung erlaubt; der Dienst antwortet mit 400 und dem Feld fehler (Schritt 16).  
 **Ablauf:**
 
 1. Das System zeigt am Feld Notiz die Meldung „Die Notiz muss mindestens 1 Zeichen enthalten.“ bei leerem Text oder „Die Notiz darf höchstens 140 Zeichen lang sein.“ bei zu langem Text und keine Erfolgsmeldung; die gespeicherte Notiz bleibt unverändert.
-2. Die Kundin berichtigt den Text; danach geht es mit Schritt 15 weiter, oder sie bricht ab.
+2. Die Kundin berichtigt den Text; danach geht es mit Schritt 16 weiter, oder sie bricht ab.
+
+**Danach:** weiter mit Schritt 16
 
 ### A16: Konto nicht gefunden beim Speichern der Notiz
 
-**Auslöser:** Die IBAN gehört zu keinem Konto der angemeldeten Kundin; der Dienst antwortet mit 404 (BR-0106). (Schritt 15).  
+**Auslöser:** Die IBAN gehört zu keinem Konto der angemeldeten Kundin; der Dienst antwortet mit 404 (BR-0106). (Schritt 16).  
 **Ablauf:**
 
 1. Das System zeigt im Feld fehler „Das Konto wurde nicht gefunden.“ und keine Erfolgsmeldung; die Notiz bleibt unverändert.
 
+**Danach:** Ende
+
 ### A17: Umsatz nicht gefunden beim Speichern der Notiz
 
-**Auslöser:** Die umsatzId gehört zu keinem Umsatz dieses Kontos; der Dienst antwortet mit 404 (BR-0106). (Schritt 15).  
+**Auslöser:** Die umsatzId gehört zu keinem Umsatz dieses Kontos; der Dienst antwortet mit 404 (BR-0106). (Schritt 16).  
 **Ablauf:**
 
 1. Das System zeigt im Feld fehler „Der Umsatz wurde nicht gefunden.“ und keine Erfolgsmeldung; die Notiz bleibt unverändert.
 
+**Danach:** Ende
+
 ### A18: Notiz nicht gefunden beim Löschen
 
-**Auslöser:** Der Umsatz trägt keine Notiz; der Dienst antwortet mit 404 (BR-0107). (Schritt 16).  
+**Auslöser:** Der Umsatz trägt keine Notiz; der Dienst antwortet mit 404 (BR-0107). (Schritt 17).  
 **Ablauf:**
 
 1. Das System zeigt im Feld fehler „Die Notiz wurde nicht gefunden.“ und die Zeile ohne Notiz.
+
+**Danach:** Ende
+
+### A19: Alle Spalten abgewählt
+
+**Auslöser:** Die Kundin wählt in der Spaltenauswahl die letzte noch ausgewählte Spalte ab (BR-0113). (Schritt 10).  
+**Ablauf:**
+
+1. Das System zeigt an der Spaltenauswahl den Hinweis „Mindestens eine Spalte muss ausgewählt bleiben.“ und lässt die Aktion „Exportieren“ gesperrt, bis wieder eine Spalte ausgewählt ist.
+2. Die Kundin wählt mindestens eine Spalte wieder an; danach geht es mit Schritt 10 weiter.
+
+**Danach:** weiter mit Schritt 10
 
 ## Sequenzdiagramm
 
@@ -199,7 +232,7 @@ sequenceDiagram
 
 - Die Umsätze des gewählten Kontos sind mit Buchungstag, Gegenpartei, Verwendungszweck, Kategorie, Betrag und Saldo danach sichtbar, den neuesten zuerst.
 - Suchtext, Zeitraum, Richtung, Betrag von/bis und Kategorie sind auf die angezeigten Umsätze angewendet.
-- Nach einem Export liegt die CSV-Datei mit den Umsätzen der eingestellten Filter beim Browser der Kundin; im System ist nichts gespeichert.
+- Nach einem Export liegt die CSV-Datei mit den Umsätzen der eingestellten Filter und den in der Spaltenauswahl gewählten Spalten beim Browser der Kundin; im System ist nichts gespeichert, und die Spaltenauswahl gilt nur für diesen Export.
 - Die Notiz, die die Kundin erfasst oder überschrieben hat, ist am Umsatz gespeichert und in der Zeile sichtbar; eine gelöschte Notiz ist entfernt.
 
 ### Fehlschlag
@@ -226,7 +259,7 @@ Umsätze liefert der Dienst und eine Rückgabe (UC-022) bucht er nur zu einer IB
 
 ### BR-0075: Export mit den Umsätzen der Liste
 
-Der Export enthält genau die Umsätze, die die Umsatzliste zu denselben Werten für Suchtext, Zeitraum, Ein-/Ausgang, Betrag von/bis und Kategorie zeigt (BR-0009, BR-0010, BR-0104), über alle Seiten der Liste hinweg; Seitenparameter führt er nicht und die Seitengröße (BR-0105) wendet er nicht an, je Umsatz eine Zeile, in der Reihenfolge der Liste und mit demselben Saldo danach (BR-0008). Der Dienst erzeugt die Datei bei jedem Aufruf neu und speichert sie nicht.
+Der Export enthält genau die Umsätze, die die Umsatzliste zu denselben Werten für Suchtext, Zeitraum, Ein-/Ausgang, Betrag von/bis und Kategorie zeigt (BR-0009, BR-0010, BR-0104), über alle Seiten der Liste hinweg; Seitenparameter führt er nicht und die Seitengröße (BR-0105) wendet er nicht an, je Umsatz eine Zeile, in der Reihenfolge der Liste und mit demselben Saldo danach (BR-0008). Die Spalten der Datei folgen der Spaltenauswahl des Exports (BR-0113); die Auswahl ändert den Umfang der Zeilen nicht. Der Dienst erzeugt die Datei bei jedem Aufruf neu und speichert sie nicht.
 
 ### BR-0076: Export nur mit Umsätzen
 
@@ -247,6 +280,10 @@ Die Notiz zu einem Umsatz speichert, liefert, überschreibt und löscht der Dien
 ### BR-0107: Löschen nur einer vorhandenen Notiz
 
 „Notiz löschen“ entfernt die Notiz erst nach der Bestätigung in der Rückfrage; wählt die Kundin „Abbrechen“, bleibt die Notiz unverändert. Trägt der Umsatz keine Notiz, antwortet der Dienst mit 404 und dem Feld fehler „Die Notiz wurde nicht gefunden.“ und löscht nichts; die Umsätze zeigen diese Meldung und lassen die Zeile ohne Notiz.
+
+### BR-0113: Spaltenauswahl des CSV-Exports
+
+Vor dem CSV-Export zeigt die Maske die Spaltenauswahl mit allen bisherigen Spalten der Datei vorausgewählt; die Kundin wählt einzelne Spalten ab und wieder an, und der Dienst übernimmt die Auswahl für genau diesen einen Export, ohne sie zu speichern. Wählt die Kundin die letzte noch ausgewählte Spalte ab, zeigt das System an der Auswahl den Hinweis „Mindestens eine Spalte muss ausgewählt bleiben.“ und lässt die Aktion „Exportieren“ gesperrt, bis wieder eine Spalte ausgewählt ist. Beim nächsten Export sind wieder alle bisherigen Spalten vorausgewählt.
 
 ## Notizen
 

@@ -724,3 +724,105 @@ Tags: UC-003, PK-78, BR-0106
 |----------|------------------|
 | umsatzId | U-9999           |
 | text     | Rückfrage Termin |
+
+## Die Spaltenauswahl des CSV-Exports zeigt beim Öffnen alle bisherigen Spalten
+
+Tags: UC-003, PK-118, BR-0113, NFR-001
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Umsätze des Kontos "Girokonto"
+* Die Kundin öffnet die Spaltenauswahl des CSV-Exports und sieht die Spalten
+| Spalte           | ausgewählt |
+|------------------|------------|
+| Buchungstag      | ja         |
+| Gegenpartei      | ja         |
+| Verwendungszweck | ja         |
+| Betrag           | ja         |
+| Saldo danach     | ja         |
+
+## Der CSV-Export enthält nur die ausgewählten Spalten in der bisherigen Reihenfolge
+
+Tags: UC-003, PK-118, BR-0113, BR-0075
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Umsätze des Kontos "Girokonto"
+* Die Kundin filtert die Umsätze mit den Einträgen
+| Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
+|----------|--------------|--------------|--------------|------------|------------|-----------|
+| Bäckerei |              |              | Alle         |            |            | Alle      |
+* Die Kundin öffnet die Spaltenauswahl des CSV-Exports und sieht die Spalten
+| Spalte           | ausgewählt |
+|------------------|------------|
+| Buchungstag      | ja         |
+| Gegenpartei      | ja         |
+| Verwendungszweck | ja         |
+| Betrag           | ja         |
+| Saldo danach     | ja         |
+* Die Kundin wählt in der Spaltenauswahl die Spalten ab
+| Spalte           |
+|------------------|
+| Verwendungszweck |
+* Die Kundin exportiert die Umsätze als CSV-Datei
+* Die CSV-Datei "umsaetze-{{IBAN_GIRO_LENA}}.csv" beginnt mit dem UTF-8-BOM und der Kopfzeile "Buchungstag;Gegenpartei;Betrag;Saldo danach"
+* Die CSV-Datei enthält die Zeilen
+| Gegenpartei     | Betrag | Saldo danach |
+|-----------------|--------|--------------|
+| Bäckerei Krause | -12,00 | 2190,10      |
+
+## Das Abwählen der letzten Spalte zeigt den Hinweis und sperrt den Export
+
+Tags: UC-003, PK-118, BR-0113
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Umsätze des Kontos "Girokonto"
+* Die Kundin öffnet die Spaltenauswahl des CSV-Exports und sieht die Spalten
+| Spalte           | ausgewählt |
+|------------------|------------|
+| Buchungstag      | ja         |
+| Gegenpartei      | ja         |
+| Verwendungszweck | ja         |
+| Betrag           | ja         |
+| Saldo danach     | ja         |
+* Die Kundin wählt in der Spaltenauswahl die Spalten ab
+| Spalte           |
+|------------------|
+| Buchungstag      |
+| Gegenpartei      |
+| Verwendungszweck |
+| Betrag           |
+| Saldo danach     |
+* Die Spaltenauswahl zeigt den Hinweis "Mindestens eine Spalte muss ausgewählt bleiben." und sperrt die Aktion "Exportieren"
+
+## Die Spaltenauswahl gilt nur für den aktuellen Export
+
+Tags: UC-003, PK-118, BR-0113
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Umsätze des Kontos "Girokonto"
+* Die Kundin öffnet die Spaltenauswahl des CSV-Exports und sieht die Spalten
+| Spalte           | ausgewählt |
+|------------------|------------|
+| Buchungstag      | ja         |
+| Gegenpartei      | ja         |
+| Verwendungszweck | ja         |
+| Betrag           | ja         |
+| Saldo danach     | ja         |
+* Die Kundin wählt in der Spaltenauswahl die Spalten ab
+| Spalte           |
+|------------------|
+| Verwendungszweck |
+| Saldo danach     |
+* Die Kundin exportiert die Umsätze als CSV-Datei
+* Die CSV-Datei "umsaetze-{{IBAN_GIRO_LENA}}.csv" beginnt mit dem UTF-8-BOM und der Kopfzeile "Buchungstag;Gegenpartei;Betrag"
+* Die Kundin öffnet die Spaltenauswahl des CSV-Exports und sieht die Spalten
+| Spalte           | ausgewählt |
+|------------------|------------|
+| Buchungstag      | ja         |
+| Gegenpartei      | ja         |
+| Verwendungszweck | ja         |
+| Betrag           | ja         |
+| Saldo danach     | ja         |
