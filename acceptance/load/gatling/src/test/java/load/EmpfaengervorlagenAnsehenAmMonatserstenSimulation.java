@@ -72,7 +72,7 @@ public class EmpfaengervorlagenAnsehenAmMonatserstenSimulation extends Simulatio
           .exec(
               http("POST /api/anmeldung")
                   .post("/api/anmeldung")
-                  .body(StringBody(ANMELDUNG_BODY).asJson())
+                  .body(StringBody(ANMELDUNG_BODY))
                   .check(status().is(200)))
           .exec(
               http("GET /api/empfaengervorlagen")
