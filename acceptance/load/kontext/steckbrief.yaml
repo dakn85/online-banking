@@ -9,14 +9,24 @@ tests:
       from: frei
       by: Admin Mandant
       at: 2026-12-13T15:11:46.578Z
+    needs:
+      ablauf:
+        value: POST /api/anmeldung → GET /api/empfaengervorlagen → POST /api/ueberweisungen
+        by: Admin Mandant
+        at: 2026-12-13T15:12:37.672Z
     answers:
       - questionId: ablauf.anfragen
         question: Welche Anfragen soll der Test schicken?
         value: POST /api/anmeldung
         by: Admin Mandant
         at: 2026-12-13T15:11:58.398Z
-    needs:
-      ablauf:
-        value: POST /api/anmeldung → GET /api/empfaengervorlagen → POST /api/ueberweisungen
+      - questionId: anfragen.anmeldung
+        question: Wie meldet sich der Test an?
+        value: Anmeldung über POST /api/anmeldung; jeder virtuelle Nutzer meldet sich einmal an und bleibt angemeldet.
         by: Admin Mandant
-        at: 2026-12-13T15:12:37.672Z
+        at: 2026-12-13T15:12:45.205Z
+      - questionId: lastmodell.mischung
+        question: Wie verteilt sich die Last auf die Anfragen?
+        value: Jeder Durchlauf geht den Ablauf einmal durch; die Last zählt Durchläufe.
+        by: Admin Mandant
+        at: 2026-12-13T15:13:07.920Z
