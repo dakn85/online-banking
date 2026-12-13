@@ -826,3 +826,34 @@ Tags: UC-003, PK-118, BR-0113
 | Verwendungszweck | ja         |
 | Betrag           | ja         |
 | Saldo danach     | ja         |
+
+## Nach dem Abwählen aller Spalten macht das Anwählen von nur Betrag den CSV-Export wieder ausführbar
+
+Tags: UC-003, PK-118, BR-0113, BR-0075
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Umsätze des Kontos "Girokonto"
+* Die Kundin öffnet die Spaltenauswahl des CSV-Exports und sieht die Spalten
+| Spalte           | ausgewählt |
+|------------------|------------|
+| Buchungstag      | ja         |
+| Gegenpartei      | ja         |
+| Verwendungszweck | ja         |
+| Betrag           | ja         |
+| Saldo danach     | ja         |
+* Die Kundin wählt in der Spaltenauswahl die Spalten ab
+| Spalte           |
+|------------------|
+| Buchungstag      |
+| Gegenpartei      |
+| Verwendungszweck |
+| Betrag           |
+| Saldo danach     |
+* Die Spaltenauswahl zeigt den Hinweis "Mindestens eine Spalte muss ausgewählt bleiben." und sperrt die Aktion "Exportieren"
+* Die Kundin wählt in der Spaltenauswahl die Spalten an
+| Spalte |
+|--------|
+| Betrag |
+* Die Kundin exportiert die Umsätze als CSV-Datei
+* Die CSV-Datei "umsaetze-{{IBAN_GIRO_LENA}}.csv" beginnt mit dem UTF-8-BOM und der Kopfzeile "Betrag"

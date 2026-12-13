@@ -33,6 +33,7 @@ Als Privatkundin möchte ich beim CSV-Export gefilterter Umsätze die Spalten au
 - `acceptance/specs/umsaetze.spec`: Der CSV-Export enthält nur die ausgewählten Spalten in der bisherigen Reihenfolge
 - `acceptance/specs/umsaetze.spec`: Die Spaltenauswahl des CSV-Exports zeigt beim Öffnen alle bisherigen Spalten
 - `acceptance/specs/umsaetze.spec`: Die Spaltenauswahl gilt nur für den aktuellen Export
+- `acceptance/specs/umsaetze.spec`: Nach dem Abwählen aller Spalten macht das Anwählen von nur Betrag den CSV-Export wieder ausführbar
 
 ## Aufgaben für die Umsetzung
 
