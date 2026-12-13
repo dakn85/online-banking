@@ -243,3 +243,43 @@ Tags: UC-002, PK-60, BR-0004, BR-0070
 * Die Kundin öffnet das Tageslimit
 * Die Kundin setzt das Tageslimit auf "100,00"
 * Die Kundin führt die Überweisung an "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00" und Betrag "3.200,00" direkt beim Dienst aus und der Dienst antwortet mit dem Status "422" und der Meldung "Der Betrag übersteigt den verfügbaren Betrag des Girokontos."
+
+## Die Überweisung zeigt vor dem Absenden den Restbetrag des Tageslimits
+
+Tags: UC-002, PK-115, BR-0112
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet das Tageslimit
+* Die Kundin setzt das Tageslimit auf "100,00"
+* Die Kundin öffnet die Überweisung vom Girokonto
+* Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "60,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
+* Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung ausgeführt."
+* Die Kundin öffnet die Überweisung vom Girokonto
+* Die Kundin gibt in der Überweisung den Betrag "25,00 €" ein und verlässt das Feld
+* Die Überweisung zeigt das verbleibende Tageslimit "15,00 €"
+
+## Ein Betrag über dem Rest des Tageslimits zeigt 0,00 € als Restbetrag
+
+Tags: UC-002, PK-115, BR-0112
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet das Tageslimit
+* Die Kundin setzt das Tageslimit auf "100,00"
+* Die Kundin öffnet die Überweisung vom Girokonto
+* Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "60,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
+* Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung ausgeführt."
+* Die Kundin öffnet die Überweisung vom Girokonto
+* Die Kundin gibt in der Überweisung den Betrag "90,00 €" ein und verlässt das Feld
+* Die Überweisung zeigt das verbleibende Tageslimit "0,00 €"
+
+## Der Restbetrag des Tageslimits bleibt beim Tippen unverändert und wird beim Verlassen des Betragsfelds gerechnet
+
+Tags: UC-002, PK-115, BR-0112
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Überweisung vom Girokonto
+* Die Kundin gibt in der Überweisung den Betrag "90,00 €" ein, ohne das Feld zu verlassen
+* Die Überweisung zeigt das verbleibende Tageslimit "5.000,00 €"

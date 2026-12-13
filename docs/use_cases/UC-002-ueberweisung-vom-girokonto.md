@@ -46,7 +46,6 @@
 
 1. Das System führt den Auftrag nicht aus und zeigt die Meldung „Der Betrag übersteigt den verfügbaren Betrag des Girokontos.“.
 2. Lehnt der Dienst den Betrag beim Bestätigen ab (Schritt 7), springt das System auf die Überweisung zurück, zeigt die Meldung im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei.
-2a. Übersteigt der Betrag zugleich das Tageslimit (BR-0070), gilt allein diese Ablehnung: Der Dienst antwortet mit 422 und der Meldung zu BR-0004, die Oberfläche zeigt sie am Betragsfeld, und die Tageslimit-Prüfung (A12) läuft erst, wenn der Betrag den verfügbaren Betrag nicht übersteigt.
 3. Die Kundin ändert den Betrag; der Ablauf geht bei Schritt 2 weiter, oder sie bricht ab.
 
 ### A3: Mehrfaches Bestätigen
@@ -139,6 +138,18 @@
 2. Das System springt auf die Überweisung zurück, zeigt die Meldung im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei; die nächste Bestätigung trägt eine neue Auftrags-Kennung (BR-0005).
 3. Die Kundin ändert den Betrag; der Ablauf geht bei Schritt 2 weiter, oder sie bricht ab.
 
+### A13: Restbetrag des Tageslimits vor dem Absenden
+
+**Auslöser:** Die Kundin hat in der Überweisung einen Betrag eingegeben und verlässt das Feld „Betrag in Euro“. (Schritt 2).  
+**Ablauf:**
+
+1. Das System zeigt den Restbetrag des Tageslimits der angemeldeten Kundin: Tageslimit (BR-0070) abzüglich der heute bereits genutzten Ausgänge des Tages und abzüglich des eingegebenen Betrags (BR-0112); den heute genutzten Betrag liefert GET /api/tageslimit.
+2. Übersteigt der eingegebene Betrag den verbleibenden Rest, zeigt das System 0,00 €; der Restbetrag wird nie negativ angezeigt (BR-0112).
+3. Die Anzeige prüft den Betrag nicht und ändert nichts am Auftrag; ob der Betrag zusammen mit den Ausgängen des Tages das Tageslimit übersteigt, entscheidet allein der Dienst beim Bestätigen (Schritt 7, BR-0070).
+4. Die Kundin ergänzt die übrigen Angaben und wählt „Weiter“; das System prüft IBAN und Betrag.
+
+**Danach:** weiter mit Schritt 4
+
 ## Sequenzdiagramm
 
 ```mermaid
@@ -221,6 +232,10 @@ Wählt die Kundin eine Empfängervorlage, übernimmt das System den Namen der Vo
 
 Der Ausführungstag einer Terminüberweisung liegt frühestens am Kalendertag nach heute und höchstens 365 Tage nach heute; heute ist der aktuelle Kalendertag in Europe/Berlin. Jeder Kalendertag in diesem Bereich ist erlaubt, auch ein Wochenende oder Feiertag. Sonst legt das System den Auftrag nicht an, der Dienst antwortet mit 422 und das System zeigt „Der Ausführungstag muss zwischen morgen und 365 Tagen ab heute liegen.“. Die Grenzen werden gegen den heutigen Tag gemessen, nie gegen ein festes Datum.
 
+### BR-0112: Restbetrag des Tageslimits vor dem Absenden
+
+Die Überweisung zeigt der Kundin vor dem Absenden, wie viel von ihrem Tageslimit nach dem eingegebenen Betrag noch übrig ist: Tageslimit der angemeldeten Kundin (BR-0070) abzüglich der heute bereits genutzten Ausgänge des Tages (Kunde.tagesausgang) abzüglich des eingegebenen Betrags, gerechnet über Cent (ADR-005). Den heute genutzten Betrag liefert GET /api/tageslimit, den eingegebenen Betrag zieht die Maske selbst ab; solange die Kundin keinen Betrag eingegeben hat, zählt er als 0,00 €. Die Maske rechnet den Restbetrag neu, wenn die Kundin das Feld „Betrag in Euro“ verlässt, nicht bei jedem Zeichen. Übersteigt der eingegebene Betrag den verbleibenden Rest, zeigt sie 0,00 €; der Restbetrag wird nie negativ angezeigt. Die Anzeige prüft den Betrag nicht und ändert den Auftrag nicht: Ob der Betrag zusammen mit den Ausgängen des Tages das Tageslimit übersteigt, entscheidet allein der Dienst beim Bestätigen (BR-0070, 422).
+
 ## Weitere Prüfungen
 
 - **WP-1** (Unit-Test): IBAN-Prüfziffer nach ISO 7064 MOD 97-10 und Zugehörigkeit des Länderkennzeichens zur SEPA-Länderliste.
@@ -229,5 +244,7 @@ Der Ausführungstag einer Terminüberweisung liegt frühestens am Kalendertag na
 - **WP-4** (Unit-Test): Tageslimit (BR-0070): Umbuchungen, Lastschriften, Kartenzahlungen und Daueraufträge zählen nicht zu den heutigen Ausgängen.
 
 ## Notizen
+
+**A2:** 2a. Übersteigt der Betrag zugleich das Tageslimit (BR-0070), gilt allein diese Ablehnung: Der Dienst antwortet mit 422 und der Meldung zu BR-0004, die Oberfläche zeigt sie am Betragsfeld, und die Tageslimit-Prüfung (A12) läuft erst, wenn der Betrag den verfügbaren Betrag nicht übersteigt.
 
 Einmalige Überweisung vom Girokonto, sofort oder als Terminüberweisung für einen späteren Ausführungstag (A9, A10); die Ausführung einer Terminüberweisung am Ausführungstag und Daueraufträge sind nicht Teil dieser Story. Die Konten und Salden sind Demo-Daten (C-001), der Dienst schreibt den Saldo selbst fort. Die Grenze der Tageslimit-Prüfung ist das Tageslimit der Kundin, das sie in UC-015 festlegt. Gegen das Tageslimit zählen nur ausgeführte Überweisungen nach diesem Use Case; andere Ausgänge wie Umbuchungen, Lastschriften, Kartenzahlungen und Daueraufträge zählen nicht (BR-0070). Die Grenze der Tageslimit-Prüfung ist das Tageslimit der Kundin, das sie in UC-015 festlegt.

@@ -320,15 +320,16 @@ paths:
   /api/tageslimit:
     get:
       summary: Tageslimit der angemeldeten Kundin
-      description: Liefert das aktuelle Tageslimit der angemeldeten Kundin für Überweisungen je Kalendertag und das Standardlimit. Beträge in Euro. Ohne gültige Sitzung 401.
+      description: Liefert das aktuelle Tageslimit der angemeldeten Kundin für Überweisungen je Kalendertag, das Standardlimit und den heute bereits genutzten Betrag des Tageslimits für den Restbetrag in der Überweisung. Beträge in Euro. Ohne gültige Sitzung 401.
       operationId: tageslimitLesen
       tags:
         - Überweisung
       x-use-cases:
         - UC-015
+        - UC-002
       responses:
         "200":
-          description: Aktuelles Tageslimit und Standardlimit
+          description: Aktuelles Tageslimit, Standardlimit und heute genutzter Betrag
           content:
             application/json:
               schema:
@@ -1847,9 +1848,14 @@ components:
         standardlimit:
           type: number
           description: Standardlimit in Euro, für alle Kundinnen gleich
+        tagesausgang:
+          description: "Heute bereits genutzter Betrag des Tageslimits in Euro: Summe der am laufenden Kalendertag ausgeführten Überweisungen der Kundin"
+          type: number
+          minimum: 0
       required:
         - tageslimit
         - standardlimit
+        - tagesausgang
     Tageslimitauftrag:
       type: object
       x-entity: Kunde

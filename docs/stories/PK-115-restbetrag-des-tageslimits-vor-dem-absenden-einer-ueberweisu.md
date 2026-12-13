@@ -1,0 +1,63 @@
+# PK-115: Restbetrag des Tageslimits vor dem Absenden einer Überweisung anzeigen
+
+**Art:** Erweiterung · **Priorität:** Mittel · **Systeme:** Online-Banking
+
+## Story
+
+Als Privatkundin möchte ich vor dem Absenden einer Überweisung sehen, wie viel von meinem Tageslimit danach noch übrig ist, damit ich meinen Betrag selbst einschätzen kann, ohne dass der Dienst den Auftrag ablehnt.
+
+## Nicht im Scope
+
+Warnung oder Sperre bei Überschreiten des Tageslimits: Die Idee verlangt nur die Anzeige des Restbetrags, keine Prüfung oder Ablehnung des Auftrags.
+Anzeige des Restbetrags in der Auftragsbestätigung oder im Postfach: Die Idee nennt nur die Anzeige vor dem Absenden.
+Restbetrag auch bei Terminüberweisungen und Umbuchungen: Die Idee spricht nur von der Überweisung.
+Verlauf oder Report der Tageslimit-Nutzung: Ein Bericht ist nicht gefordert.
+Änderung des Tageslimits aus der Überweisungsmaske: Das Festlegen des Limits ist bereits UC-015 und nicht Teil dieser Idee.
+
+## Änderungen
+
+| Element | Änderung | Zusammenfassung |
+|---|---|---|
+| Tageslimit der angemeldeten Kundin | Geändert | Beschreibung geändert, Use Cases geändert, Antwort 200 geändert |
+| Tageslimit | Geändert | Eigenschaft tagesausgang neu |
+| Kunde | Geändert | Attribut tagesausgang neu, Attribut verbleibendesTageslimit neu |
+| Überweisung | Geändert | Feld Empfänger geändert, Feld Betrag in Euro geändert, Feld Verwendungszweck geändert, und 2 weitere |
+| UC-002 Überweisung vom Girokonto | Geändert | A13 neu: Restbetrag des Tageslimits vor dem Absenden, BR-0112 neu: Restbetrag des Tageslimits vor dem Absenden |
+| BR-0112 Restbetrag des Tageslimits vor dem Absenden | Neu | Neu in UC-002 |
+
+## Akzeptanztests
+
+- `acceptance/specs/ueberweisung.spec`: Der Restbetrag des Tageslimits bleibt beim Tippen unverändert und wird beim Verlassen des Betragsfelds gerechnet
+- `acceptance/specs/ueberweisung.spec`: Die Überweisung zeigt vor dem Absenden den Restbetrag des Tageslimits
+- `acceptance/specs/ueberweisung.spec`: Ein Betrag über dem Rest des Tageslimits zeigt 0,00 € als Restbetrag
+
+## Aufgaben für die Umsetzung
+
+- [ ] Tageslimit der angemeldeten Kundin: Beschreibung geändert
+- [ ] Tageslimit der angemeldeten Kundin: Use Cases geändert
+- [ ] Tageslimit der angemeldeten Kundin: Antwort 200 geändert
+- [ ] Tageslimit: Eigenschaft tagesausgang neu
+- [ ] Kunde: Attribut tagesausgang neu
+- [ ] Kunde: Attribut verbleibendesTageslimit neu
+- [ ] Überweisung: Feld Empfänger geändert
+- [ ] Überweisung: Feld Betrag in Euro geändert
+- [ ] Überweisung: Feld Verwendungszweck geändert
+- [ ] Überweisung: Feld Verbleibendes Tageslimit neu
+- [ ] Überweisung: Skizze geändert
+- [ ] UC-002: A13 neu: Restbetrag des Tageslimits vor dem Absenden
+- [ ] UC-002: BR-0112 neu: Restbetrag des Tageslimits vor dem Absenden
+- [ ] BR-0112: Neu in UC-002
+- [ ] Fehlende Steps der Akzeptanztests mit Tag PK-115 implementieren
+- [ ] Alle Akzeptanztests mit Tag PK-115 grün
+
+## Entscheidungen
+
+- Woher nimmt die Maske den heute bereits genutzten Betrag, den sie vom Tageslimit abzieht?
+  **Antwort:** GET /api/tageslimit liefert zusätzlich den heute genutzten Betrag des Tages, die Maske zieht den eingegebenen Betrag selbst ab.
+  _→ eingearbeitet in UC-002, BR-0112, Kunde, GET /api/tageslimit, Schema Tageslimit, ueberweisung_
+- Was zeigt der Restbetrag, wenn der eingegebene Betrag größer ist als der heute noch verfügbare Rest?
+  **Antwort:** 0,00 €, der Restbetrag wird nie negativ angezeigt.
+  _→ noch nicht in der Spezifikation_
+- Wann sieht die Kundin den Restbetrag nach dem eingegebenen Betrag?
+  **Antwort:** Beim Verlassen des Betragsfelds, nicht bei jedem Zeichen.
+  _→ eingearbeitet in UC-002, BR-0112, Kunde, GET /api/tageslimit, Schema Tageslimit, ueberweisung_
