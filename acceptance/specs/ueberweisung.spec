@@ -251,7 +251,7 @@ Tags: UC-002, PK-115, BR-0112
 * Testdaten sind zurückgesetzt
 * "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Tageslimit
-* Die Kundin setzt das Tageslimit auf "100,00"
+* Die Kundin setzt das Tageslimit auf "100,00 €"
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "60,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
 * Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung ausgeführt."
@@ -266,7 +266,7 @@ Tags: UC-002, PK-115, BR-0112
 * Testdaten sind zurückgesetzt
 * "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Tageslimit
-* Die Kundin setzt das Tageslimit auf "100,00"
+* Die Kundin setzt das Tageslimit auf "100,00 €"
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "60,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
 * Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung ausgeführt."

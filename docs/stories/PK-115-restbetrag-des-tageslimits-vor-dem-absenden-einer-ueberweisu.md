@@ -73,7 +73,7 @@ Verlauf oder Report der Tageslimit-Nutzung: Ein Bericht ist nicht gefordert.
   _→ eingearbeitet in UC-002, BR-0112, Kunde · cf22611_
 - Soll „Betrag in Euro“ ein Textfeld im deutschen Format mit Komma bleiben, oder ein Zahlenfeld, in dem die Szenarien Beträge mit Punkt tippen?
   **Antwort:** Textfeld im deutschen Format mit Komma, wie heute in der Seite umgesetzt (Skizze als Textfeld, Szenarien tippen „12,3“ und „1.000,00“)
-  _→ eingearbeitet in UC-015, ueberweisung_
+  _→ eingearbeitet in UC-015, ueberweisung · f45fb83_
 - Sollen die Bausteine der Oberfläche trotzdem je einer Komponente der Anwendung zugeordnet werden?
   **Antwort:** Nein, die Bausteine setzen Kit-Regeln und public/styles.css um, der Befund ist damit abgelehnt
-  _→ eingearbeitet in UC-015, ueberweisung_
+  _→ eingearbeitet in UC-015, ueberweisung · f45fb83_
