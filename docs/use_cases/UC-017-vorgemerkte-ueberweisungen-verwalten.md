@@ -93,4 +93,4 @@ Der Dienst liefert und löscht nur Aufträge mit Status vorgemerkt der angemelde
 
 ## Notizen
 
-Neu in PK-53. Angezeigt und gelöscht werden nur Aufträge mit Status vorgemerkt; die Ausführung am Ausführungstag ist nicht Teil dieser Story, ein Auftrag bleibt daher vorgemerkt, bis die Kundin ihn löscht. Die vorgemerkten Aufträge liegen wie die Konten nur im Speicher und gehören zum Ausgangsstand beider Resets (ADR-002); der Ausgangsstand führt keine vorgemerkten Aufträge.
+Neu in PK-53. Angezeigt und gelöscht werden nur Aufträge mit Status vorgemerkt; die Ausführung am Ausführungstag gehört zu UC-002 (A13): Der Lauf des Dienstes führt den Auftrag dort aus, danach steht er nicht mehr in dieser Liste. Die vorgemerkten Aufträge liegen wie die Konten nur im Speicher und gehören zum Ausgangsstand beider Resets (ADR-002); der Ausgangsstand führt keine vorgemerkten Aufträge.

@@ -79,8 +79,10 @@ Ein einmaliger Überweisungsauftrag von einem Girokonto, wie ihn die Überweisun
 | waehrung | Währung des Betrags | String |  | Pflicht; Werte EUR; Standard EUR |
 | verwendungszweck | Verwendungszweck der Überweisung | String | 1..140 | Pflicht; Länge 1..140; Beispiel Rechnung 4711 |
 | status | Stand des Auftrags: ausgefuehrt nach der Ausführung, vorgemerkt bei einer Terminüberweisung | String |  | Pflicht; Werte ausgefuehrt, vorgemerkt; Beispiel ausgefuehrt |
-| erfasstAm | Zeitpunkt der Ausführung, bei einem vorgemerkten Auftrag der Zeitpunkt der Vormerkung | DateTime |  | Pflicht; Beispiel 2026-02-14T10:15:00Z |
-| ausfuehrungstag | Kalendertag, an dem eine Terminüberweisung ausgeführt werden soll; nur bei einem vorgemerkten Auftrag belegt | Date |  | Pflicht bei Status vorgemerkt; nur bei Status vorgemerkt; Anzeigeformat TT.MM.JJJJ; Beispiel 2026-12-24 |
+| erfasstAm | Zeitpunkt der Ausführung, bei einem vorgemerkten Auftrag der Zeitpunkt der Vormerkung; bei der Ausführung einer Terminüberweisung setzt der Dienst erfasstAm auf den Zeitpunkt des Laufs | DateTime |  | Pflicht; Beispiel 2026-02-14T10:15:00Z |
+| ausfuehrungstag | Kalendertag, an dem eine Terminüberweisung ausgeführt werden soll oder an dem der Lauf sie ausgeführt hat | Date |  | Pflicht bei Status vorgemerkt; bei Status ausgefuehrt belegt, wenn der Auftrag eine Terminüberweisung war; Anzeigeformat TT.MM.JJJJ; Beispiel 2026-12-24 |
+
+**Einschränkungen:** Ein Auftrag mit Status vorgemerkt wird an seinem Ausführungstag vom Lauf des Dienstes genau einmal ausgeführt und hat danach Status ausgefuehrt; dabei setzt der Dienst erfasstAm auf den Zeitpunkt des Laufs, der ausfuehrungstag bleibt belegt. Solange der Auftrag vorgemerkt ist, erscheint er in der Liste der vorgemerkten Aufträge, nach der Ausführung nicht mehr (BR-0080).
 
 ### Umsatz
 

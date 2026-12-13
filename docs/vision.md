@@ -34,7 +34,7 @@ Online-Banking der Aventa Bank für Privatkunden. Die Kundin meldet sich mit Ken
 
 ## Abgrenzung
 
-- Überweisung: einmalige Überweisung vom Girokonto, sofort oder als Terminüberweisung mit Ausführungstag ab morgen bis 365 Tage voraus; eine Terminüberweisung wird nur vorgemerkt, angezeigt und gelöscht, die Ausführung am Ausführungstag, das Ändern eines vorgemerkten Auftrags folgen später.
+- Überweisung: einmalige Überweisung vom Girokonto, sofort oder als Terminüberweisung mit Ausführungstag ab morgen bis 365 Tage voraus; eine Terminüberweisung wird vorgemerkt, in der Liste angezeigt und an ihrem Ausführungstag vom Lauf des Dienstes genau einmal ausgeführt und als Umsatz gebucht, auch wenn keine Kundin angemeldet ist; reicht an diesem Tag der verfügbare Betrag oder das Tageslimit nicht, bleibt sie vorgemerkt und der Dienst versucht es an den folgenden Kalendertagen erneut, bis sie ausgeführt ist oder die Kundin sie löscht; das Ändern eines vorgemerkten Auftrags folgt später.
 - Daueraufträge: nur Anlegen, Anzeigen, Ändern und Löschen mit den Turnus-Arten monatlich, vierteljährlich und jährlich; die automatische Ausführung zum Fälligkeitstermin mit Umsatzbuchung, die Prüfung von Deckung, Dispositionsrahmen und Tageslimit, Benachrichtigungen, Aussetzen, weitere Turnus-Arten, das Anlegen aus einer Empfängervorlage, die Anzeige ausgeführter Daueraufträge in den Umsätzen und eine Höchstzahl je Kundin folgen später.
 - Kernbanksystem: Die Konten liefert der Dienst als Demo-Daten (C-001); eine Anbindung an eine Kernbank gibt es nicht.
 - Konten anlegen, ändern oder schließen; ausgenommen ist der eigene Name, den die Kundin einem Konto gibt (UC-001, Z-17).

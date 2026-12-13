@@ -6,7 +6,7 @@
 **Name:** Überweisung vom Girokonto  
 **Bereich:** Überweisung  
 **Primärakteur:** Privatkundin  
-**Ziel:** Die Kundin überweist als einmaligen Auftrag einen Betrag von ihrem Girokonto an einen Empfänger im SEPA-Raum und sieht danach den neuen Saldo und die Meldung „Überweisung ausgeführt.“.  
+**Ziel:** Die Kundin überweist als einmaligen Auftrag einen Betrag von ihrem Girokonto an einen Empfänger im SEPA-Raum, sofort oder vorgemerkt zu einem Ausführungsdatum in der Zukunft, sieht danach den neuen Saldo und die Meldung „Überweisung ausgeführt.“ und bei einem vorgemerkten Auftrag die Meldung „Überweisung vorgemerkt.“.  
 **Ziele:** Z-5, Z-1  
 **Anforderungen:** NFR-001, NFR-002, C-001
 
@@ -18,15 +18,17 @@
 ## Standardablauf
 
 1. Das System zeigt die Überweisung mit dem Auftraggeberkonto vorbelegt: Kontoname, IBAN und verfügbarer Betrag des Girokontos.
-2. Die Kundin gibt Empfänger, IBAN des Empfängers, Betrag in Euro und Verwendungszweck ein oder wählt im Feld „Vorlage“ eine gespeicherte Empfängervorlage (A7).
+2. Die Kundin gibt Empfänger, IBAN des Empfängers, Betrag in Euro und Verwendungszweck ein, bei einer Zahlung zu einem späteren Tag zusätzlich ein Ausführungsdatum in der Zukunft (A9), oder wählt im Feld „Vorlage“ eine gespeicherte Empfängervorlage (A7).
 3. Die Kundin wählt „Weiter“.
-4. Das System prüft die IBAN (BR-0003) und den Betrag (BR-0004) und zeigt bei einer Abweichung die Meldung im Formular der Überweisung.
-5. Das System zeigt die Zusammenfassung mit Auftraggeberkonto, Empfänger, IBAN, Betrag in Euro und Verwendungszweck.
+4. Das System prüft die IBAN (BR-0003), den Betrag (BR-0004) und, wenn ein Ausführungsdatum erfasst ist, dieses Datum (BR-0079) und zeigt bei einer Abweichung die Meldung im Formular der Überweisung.
+5. Das System zeigt die Zusammenfassung mit Auftraggeberkonto, Empfänger, IBAN, Betrag in Euro und Verwendungszweck; bei einem Ausführungsdatum zeigt sie zusätzlich die Zeile „Ausführungstag“.
 6. Die Kundin bestätigt.
-7. Der Dienst prüft beim Bestätigen die IBAN (BR-0003), den Betrag gegen den aktuellen verfügbaren Betrag des Girokontos (BR-0004) und den Betrag zusammen mit den heutigen Überweisungen der Kundin gegen ihr Tageslimit (BR-0070).
-8. Das System führt den Auftrag genau einmal aus und mindert den Saldo des Girokontos um den Betrag (BR-0005, BR-0006).
-9. Das System zeigt den Finanzstatus mit dem neuen Saldo und der Meldung „Überweisung ausgeführt.“.
-10. Die Kundin sieht den Auftrag als neuesten Umsatz in den Umsätzen des Girokontos (BR-0012).
+7. Der Dienst prüft beim Bestätigen die IBAN (BR-0003), den Betrag gegen den aktuellen verfügbaren Betrag des Girokontos (BR-0004) und das Auftraggeberkonto (BR-0007); ohne Ausführungsdatum prüft er zusätzlich den Betrag zusammen mit den heutigen Überweisungen der Kundin gegen ihr Tageslimit (BR-0070), mit Ausführungsdatum das Datum (BR-0079) und das Tageslimit erst bei der Ausführung (A9, A13).
+8. Ohne Ausführungsdatum führt das System den Auftrag genau einmal aus und mindert den Saldo des Girokontos um den Betrag (BR-0005, BR-0006).
+9. Mit Ausführungsdatum merkt der Dienst den Auftrag über POST /api/terminueberweisungen mit Status vorgemerkt und dem Ausführungsdatum vor (A9); es entsteht kein Umsatz und der Saldo des Girokontos bleibt unverändert (BR-0006, BR-0012). POST /api/ueberweisungen führt weiterhin nur sofort aus und kennt kein Ausführungsdatum.
+10. Das System zeigt den Finanzstatus mit dem neuen Saldo und der Meldung „Überweisung ausgeführt.“ oder, bei einem vorgemerkten Auftrag, mit unverändertem Saldo und der Meldung „Überweisung vorgemerkt.“.
+11. Zu Beginn des Ausführungsdatums führt der Dienst den vorgemerkten Auftrag im Lauf der fälligen Terminüberweisungen genau einmal aus, auch wenn keine Kundin angemeldet ist (A13, BR-0114); reicht der verfügbare Betrag oder das Tageslimit nicht, bleibt der Auftrag vorgemerkt (BR-0004, BR-0070).
+12. Die Kundin sieht den ausgeführten Auftrag als neuesten Umsatz mit dem Ausführungstag als Buchungstag in den Umsätzen des Girokontos (BR-0012).
 
 ## Alternativabläufe
 
@@ -45,9 +47,11 @@
 **Ablauf:**
 
 1. Das System führt den Auftrag nicht aus und zeigt die Meldung „Der Betrag übersteigt den verfügbaren Betrag des Girokontos.“.
-2. Lehnt der Dienst den Betrag beim Bestätigen ab (Schritt 7), springt das System auf die Überweisung zurück, zeigt die Meldung im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei.
-2a. Übersteigt der Betrag zugleich das Tageslimit (BR-0070), gilt allein diese Ablehnung: Der Dienst antwortet mit 422 und der Meldung zu BR-0004, die Oberfläche zeigt sie am Betragsfeld, und die Tageslimit-Prüfung (A12) läuft erst, wenn der Betrag den verfügbaren Betrag nicht übersteigt.
-3. Die Kundin ändert den Betrag; der Ablauf geht bei Schritt 2 weiter, oder sie bricht ab.
+2. Übersteigt der Betrag zugleich das Tageslimit (BR-0070), gilt allein diese Ablehnung: Der Dienst antwortet mit 422 und der Meldung zu BR-0004, die Oberfläche zeigt sie am Betragsfeld, und die Tageslimit-Prüfung (A12) läuft erst, wenn der Betrag den verfügbaren Betrag nicht übersteigt.
+3. Lehnt der Dienst den Betrag beim Bestätigen ab (Schritt 7), springt das System auf die Überweisung zurück, zeigt die Meldung im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei.
+4. Die Kundin ändert den Betrag; der Ablauf geht bei Schritt 2 weiter, oder sie bricht ab.
+
+**Danach:** weiter mit Schritt 2
 
 ### A3: Mehrfaches Bestätigen
 
@@ -139,6 +143,17 @@
 2. Das System springt auf die Überweisung zurück, zeigt die Meldung im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei; die nächste Bestätigung trägt eine neue Auftrags-Kennung (BR-0005).
 3. Die Kundin ändert den Betrag; der Ablauf geht bei Schritt 2 weiter, oder sie bricht ab.
 
+### A13: Ausführung am Ausführungsdatum
+
+**Auslöser:** Das Ausführungsdatum des vorgemerkten Auftrags ist erreicht; der Dienst führt fällige Aufträge zu Beginn jedes Kalendertags aus, auch ohne angemeldete Kundin. (Schritt 11).  
+**Ablauf:**
+
+1. Der Lauf führt den Auftrag genau einmal aus, mindert den Saldo des Girokontos um den Betrag (BR-0006) und legt genau einen Umsatz an, dessen Buchungstag der Ausführungstag ist (BR-0012); ein weiterer Lauf am selben oder an einem folgenden Tag bucht nicht erneut (BR-0005).
+2. Reicht der verfügbare Betrag an diesem Tag nicht (BR-0004) oder übersteigt der Betrag zusammen mit den am selben Kalendertag bereits ausgeführten Überweisungen der Kundin ihr Tageslimit (BR-0070), bucht der Lauf nichts; der Auftrag bleibt vorgemerkt und der Dienst versucht die Ausführung an jedem folgenden Kalendertag erneut, bis sie gelingt oder die Kundin den Auftrag löscht (BR-0080). Die Kundin erhält dazu keine Meldung.
+3. Der Auftrag hat danach Status ausgefuehrt, behält seinen Ausführungstag und erscheint nicht mehr unter „Vorgemerkte Überweisungen“; die Kundin sieht den Umsatz in den Umsätzen des Girokontos.
+
+**Danach:** Ende
+
 ## Sequenzdiagramm
 
 ```mermaid
@@ -181,7 +196,8 @@ sequenceDiagram
 - Der Auftrag ist genau einmal ausgeführt; der Saldo des Girokontos ist um den Betrag gemindert.
 - Der Finanzstatus zeigt den neuen Saldo und die Meldung „Überweisung ausgeführt.“.
 - Der Auftrag steht als neuester Umsatz in den Umsätzen des Girokontos.
-- Bei einer Terminüberweisung (A9) gilt stattdessen: Der Auftrag ist genau einmal mit Status vorgemerkt und Ausführungstag angelegt, der Saldo des Girokontos ist unverändert, es entsteht kein Umsatz, und der Finanzstatus zeigt die Meldung „Überweisung vorgemerkt.“.
+- Bei einer Terminüberweisung (A9) gilt stattdessen zunächst: Der Auftrag ist genau einmal mit Status vorgemerkt und Ausführungstag angelegt, der Saldo des Girokontos ist unverändert, es entsteht kein Umsatz, und der Finanzstatus zeigt die Meldung „Überweisung vorgemerkt.“.
+- Am Ausführungstag ist die Terminüberweisung durch den Lauf des Dienstes genau einmal ausgeführt (A13, BR-0114): Der Saldo des Girokontos ist um den Betrag gemindert, der Auftrag hat Status ausgefuehrt, steht nicht mehr unter „Vorgemerkte Überweisungen“ und erscheint als Umsatz mit dem Ausführungstag in den Umsätzen des Girokontos; reichte der verfügbare Betrag oder das Tageslimit an diesem Tag nicht, bucht der Lauf nichts, der Auftrag bleibt vorgemerkt und der Dienst versucht es an den folgenden Kalendertagen erneut.
 
 ### Fehlschlag
 
@@ -195,11 +211,11 @@ Die IBAN des Empfängers ist gültig: 15 bis 34 Stellen, gültige Prüfziffer na
 
 ### BR-0004: Betragsgrenze des Girokontos
 
-Der Betrag übersteigt den verfügbaren Betrag des Girokontos (Saldo plus Dispositionsrahmen nach BR-0002) nicht. Sonst führt das System den Auftrag nicht aus und zeigt „Der Betrag übersteigt den verfügbaren Betrag des Girokontos.“.
+Der Betrag übersteigt den verfügbaren Betrag des Girokontos (Saldo plus Dispositionsrahmen nach BR-0002) nicht. Sonst führt das System den Auftrag nicht aus und zeigt „Der Betrag übersteigt den verfügbaren Betrag des Girokontos.“. Im Lauf der fälligen Terminüberweisungen prüft der Dienst dieselbe Grenze vor der Buchung; reicht der verfügbare Betrag dort nicht, bucht er nichts und der Auftrag bleibt vorgemerkt, damit ein späterer Lauf ihn erneut versucht (A13); eine Meldung erhält die Kundin dazu nicht.
 
 ### BR-0005: Genau einmalige Ausführung
 
-Ein Auftrag wird genau einmal ausgeführt. Die Seite sperrt den Knopf „Bestätigen“ während des Absendens, gibt je Überweisung eine Auftrags-Kennung mit und vergibt nach jeder Ablehnung eine neue Auftrags-Kennung; eine wiederholte Bestätigung derselben Kennung ändert den Saldo nicht erneut. Die Auftrags-Kennung gilt je Kundin für sofortige Überweisungen und Terminüberweisungen und bleibt dauerhaft verbraucht, auch nach dem Löschen eines vorgemerkten Auftrags. Die Wiederholung derselben Überweisung am selben Endpunkt bleibt 200 ohne weitere Buchung und ohne weiteren Auftrag: bei POST /api/ueberweisungen die Wiederholung der Kennung einer ausgeführten sofortigen Überweisung, bei POST /api/terminueberweisungen die Wiederholung der Kennung eines noch vorgemerkten Auftrags. Jede Verwendung einer verbrauchten Kennung für eine andere Überweisung lehnt der Dienst mit 422 und dem Text „Diese Auftrags-Kennung wurde bereits verwendet.“ ab, es entsteht kein Auftrag und es wird nichts gebucht. Das gilt an beiden Endpunkten: bei POST /api/terminueberweisungen für die Kennung einer sofortigen Überweisung oder eines gelöschten Auftrags, bei POST /api/ueberweisungen für die Kennung eines Terminauftrags (vorgemerkt oder gelöscht).
+Ein Auftrag wird genau einmal ausgeführt. Auch die Ausführung einer Terminüberweisung durch den Lauf des Dienstes bucht genau einmal: Ein weiterer Lauf am selben Tag oder an einem folgenden Tag mindert den Saldo nicht erneut, auch wenn der Lauf mehrfach angestoßen wird (A13). Die Seite sperrt den Knopf „Bestätigen“ während des Absendens, gibt je Überweisung eine Auftrags-Kennung mit und vergibt nach jeder Ablehnung eine neue Auftrags-Kennung; eine wiederholte Bestätigung derselben Kennung ändert den Saldo nicht erneut. Die Auftrags-Kennung gilt je Kundin für sofortige Überweisungen und Terminüberweisungen und bleibt dauerhaft verbraucht, auch nach dem Löschen oder der Ausführung eines vorgemerkten Auftrags. Die Wiederholung derselben Überweisung am selben Endpunkt bleibt 200 ohne weitere Buchung und ohne weiteren Auftrag: bei POST /api/ueberweisungen die Wiederholung der Kennung einer ausgeführten sofortigen Überweisung, bei POST /api/terminueberweisungen die Wiederholung der Kennung eines noch vorgemerkten Auftrags. Jede Verwendung einer verbrauchten Kennung für eine andere Überweisung lehnt der Dienst mit 422 und dem Text „Diese Auftrags-Kennung wurde bereits verwendet.“ ab, es entsteht kein Auftrag und es wird nichts gebucht. Das gilt an beiden Endpunkten: bei POST /api/terminueberweisungen für die Kennung einer sofortigen Überweisung, eines gelöschten oder eines bereits ausgeführten Terminauftrags, bei POST /api/ueberweisungen für die Kennung eines Terminauftrags (vorgemerkt, gelöscht oder ausgeführt).
 
 ### BR-0006: Saldo nach der Überweisung
 
@@ -221,6 +237,10 @@ Wählt die Kundin eine Empfängervorlage, übernimmt das System den Namen der Vo
 
 Der Ausführungstag einer Terminüberweisung liegt frühestens am Kalendertag nach heute und höchstens 365 Tage nach heute; heute ist der aktuelle Kalendertag in Europe/Berlin. Jeder Kalendertag in diesem Bereich ist erlaubt, auch ein Wochenende oder Feiertag. Sonst legt das System den Auftrag nicht an, der Dienst antwortet mit 422 und das System zeigt „Der Ausführungstag muss zwischen morgen und 365 Tagen ab heute liegen.“. Die Grenzen werden gegen den heutigen Tag gemessen, nie gegen ein festes Datum.
 
+### BR-0114: Ausführung vorgemerkter Terminüberweisungen
+
+Der Dienst führt jeden Auftrag mit Status vorgemerkt an seinem Ausführungstag genau einmal aus (A13): Buchungstag ist der Ausführungstag, gebuchtAm der Zeitpunkt des Laufs, also erfasstAm des Auftrags nach der Ausführung (BR-0012), der Saldo des Girokontos ist danach um den Betrag gemindert (BR-0006) und der Auftrag hat Status ausgefuehrt. Der Lauf startet zu Beginn jedes Kalendertags in Europe/Berlin (00:00 Uhr), also auch dann, wenn keine Kundin angemeldet ist, und führt die fälligen Aufträge aller Kundinnen aus; ein Auftrag, dessen Ausführungstag erreicht ist, wird auch von einem späteren Lauf noch ausgeführt. Je Auftrag prüft der Lauf vor der Buchung den verfügbaren Betrag des Girokontos (BR-0004) und den Betrag zusammen mit den am selben Kalendertag bereits ausgeführten Überweisungen der Kundin gegen ihr Tageslimit (BR-0070; Kalendertag ist der UTC-Tag des Ausführungszeitpunkts). Reicht eines von beidem nicht, bucht der Lauf nichts und der Auftrag bleibt vorgemerkt; der Dienst versucht die Ausführung an jedem folgenden Kalendertag erneut, bis sie gelingt oder die Kundin den Auftrag löscht (BR-0080), ohne dass die Kundin eine Meldung erhält. Nach der Ausführung behält der Auftrag seinen Ausführungstag, bleibt unter seiner Auftrags-Kennung verbraucht (BR-0005) und erscheint nicht mehr in der Liste der vorgemerkten Aufträge, die nur Aufträge mit Status vorgemerkt zeigt (BR-0080).
+
 ## Weitere Prüfungen
 
 - **WP-1** (Unit-Test): IBAN-Prüfziffer nach ISO 7064 MOD 97-10 und Zugehörigkeit des Länderkennzeichens zur SEPA-Länderliste.
@@ -229,5 +249,7 @@ Der Ausführungstag einer Terminüberweisung liegt frühestens am Kalendertag na
 - **WP-4** (Unit-Test): Tageslimit (BR-0070): Umbuchungen, Lastschriften, Kartenzahlungen und Daueraufträge zählen nicht zu den heutigen Ausgängen.
 
 ## Notizen
+
+**A2:** 2a. Übersteigt der Betrag zugleich das Tageslimit (BR-0070), gilt allein diese Ablehnung: Der Dienst antwortet mit 422 und der Meldung zu BR-0004, die Oberfläche zeigt sie am Betragsfeld, und die Tageslimit-Prüfung (A12) läuft erst, wenn der Betrag den verfügbaren Betrag nicht übersteigt.
 
 Einmalige Überweisung vom Girokonto, sofort oder als Terminüberweisung für einen späteren Ausführungstag (A9, A10); die Ausführung einer Terminüberweisung am Ausführungstag und Daueraufträge sind nicht Teil dieser Story. Die Konten und Salden sind Demo-Daten (C-001), der Dienst schreibt den Saldo selbst fort. Die Grenze der Tageslimit-Prüfung ist das Tageslimit der Kundin, das sie in UC-015 festlegt. Gegen das Tageslimit zählen nur ausgeführte Überweisungen nach diesem Use Case; andere Ausgänge wie Umbuchungen, Lastschriften, Kartenzahlungen und Daueraufträge zählen nicht (BR-0070). Die Grenze der Tageslimit-Prüfung ist das Tageslimit der Kundin, das sie in UC-015 festlegt.

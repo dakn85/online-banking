@@ -1512,6 +1512,24 @@ paths:
         - Finanzstatus
       x-use-cases:
         - UC-001
+  /api/test/terminueberweisungen/ausfuehren:
+    post:
+      summary: Fällige Terminüberweisungen ausführen (nur Testbetrieb)
+      description: "Nur im Testbetrieb (TEST_MODE=1) vorhanden, sonst antwortet der Dienst mit 404. Stößt den Lauf der fälligen Terminüberweisungen an, den der Dienst im Betrieb zu Beginn jedes Kalendertags in Europe/Berlin selbst ausführt. Ohne Anmeldung aufrufbar, eine Sitzung spielt keine Rolle. Ausgeführt wird jeder Auftrag mit Status vorgemerkt, dessen Ausführungstag erreicht ist, also dem übergebenen Tag entspricht oder davor liegt. Je Auftrag prüft der Dienst den verfügbaren Betrag des Girokontos (BR-0004) und den Betrag zusammen mit den am UTC-Tag des Ausführungszeitpunkts bereits ausgeführten Überweisungen der Kundin gegen ihr Tageslimit (BR-0070; reicht eines von beidem nicht, bucht er nichts und der Auftrag bleibt vorgemerkt, sodass ein späterer Lauf ihn erneut versucht). Ein ausgeführter Auftrag wird genau einmal gebucht (BR-0005): ein weiterer Lauf am selben oder an einem folgenden Tag bucht nicht erneut, der Auftrag behält Status ausgefuehrt und seinen ausfuehrungstag und erscheint nicht mehr in der Liste der vorgemerkten Aufträge (BR-0080)."
+      operationId: terminueberweisungenAusfuehren
+      tags:
+        - Testbetrieb
+      x-testbetrieb: true
+      x-intern: "Nur Testbetrieb: stößt den Lauf der fälligen Terminüberweisungen an, den der Dienst im Betrieb zu Beginn jedes Kalendertags selbst ausführt; kein Use Case."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Laufauftrag'
+      responses:
+        "204":
+          description: "Lauf ausgeführt: fällige Aufträge sind ausgeführt, soweit verfügbarer Betrag und Tageslimit es zulassen, jeder andere bleibt vorgemerkt"
 components:
   schemas:
     Anmeldedaten:
@@ -2376,3 +2394,10 @@ components:
       required:
         - eigenerName
       type: object
+    Laufauftrag:
+      type: object
+      properties:
+        tag:
+          type: string
+          format: date
+          description: Kalendertag, für den der Lauf fällige Aufträge ausführt (JJJJ-MM-TT); früher liegende Ausführungstage gelten als fällig; ohne Angabe der heutige Kalendertag in Europe/Berlin
