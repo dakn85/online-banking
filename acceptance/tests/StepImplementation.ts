@@ -872,6 +872,24 @@ export default class StepImplementation {
     assert.deepStrictEqual(felder, { empfaenger: text(empfaenger), iban: text(iban), zweck: text(zweck) });
   }
 
+  /** „Überweisen“ an der Vorlagenzeile öffnet die Überweisung mit der gewählten Vorlage; geprüft werden die vorbelegten Felder.
+      Ohne Live-Sicht unbestätigt: Die Aktion steht je Zeile als Verweis oder als Schaltfläche, deshalb deckt der Step beide Rollen ab. */
+  @Step('Die Kundin klickt in den Empfängervorlagen bei der Vorlage <name> auf „Überweisen“ und sieht in der Überweisung Empfänger <empfaenger>, IBAN <iban> und Verwendungszweck <zweck>')
+  public async vorlageUeberweisen(name: string, empfaenger: string, iban: string, zweck: string) {
+    const page = await this.vorlagenSeite();
+    const zeile = this.zeileMit(page, '.vorlagen', 'Vorlage', name);
+    await zeile.getByRole('link', { name: 'Überweisen', exact: true })
+      .or(zeile.getByRole('button', { name: 'Überweisen', exact: true })).click();
+    const form = page.getByRole('form', { name: 'Überweisung' });
+    await form.getByLabel('Auftraggeberkonto', { exact: true }).waitFor();
+    const felder = {
+      empfaenger: await form.getByLabel('Empfänger', { exact: true }).inputValue(),
+      iban: await form.getByLabel('IBAN des Empfängers').inputValue(),
+      zweck: await form.getByLabel('Verwendungszweck').inputValue(),
+    };
+    assert.deepStrictEqual(felder, { empfaenger: text(empfaenger), iban: text(iban), zweck: text(zweck) }, `Überweisung aus der Vorlage „${name}“`);
+  }
+
   @Step('Die Kundin wählt in der Überweisung die Vorlage <name> und sieht Empfänger <empfaenger>, IBAN <iban> und einen leeren Verwendungszweck')
   public async vorlageWaehlenOhneZweck(name: string, empfaenger: string, iban: string) {
     const felder = await this.vorlageInUeberweisung(name);

@@ -1,5 +1,14 @@
 # Empfängervorlagen
 
+## Aus einer Vorlage heraus überweisen
+
+Tags: UC-004, PK-116
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin legt die Vorlage "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00" und Verwendungszweck "Rechnung 4711" an
+* Die Kundin klickt in den Empfängervorlagen bei der Vorlage "Möbel Nord GmbH" auf „Überweisen“ und sieht in der Überweisung Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00" und Verwendungszweck "Rechnung 4711"
+
 ## Die Höchstzahl von 50 Empfängervorlagen wird beim Anlegen geprüft
 
 Tags: UC-004, PK-7, BR-0015
