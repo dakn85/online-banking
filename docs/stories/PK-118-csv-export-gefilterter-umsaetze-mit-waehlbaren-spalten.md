@@ -28,6 +28,7 @@ Als Privatkundin möchte ich beim CSV-Export gefilterter Umsätze die Spalten au
 
 ## Akzeptanztests
 
+- `acceptance/specs/csv-export-ohne-spaltenvorgabe.spec`: Zwei aufeinanderfolgende Standardexporte behalten alle fünf Spalten und das CSV-Format
 - `acceptance/specs/umsaetze.spec`: Das Abwählen der letzten Spalte zeigt den Hinweis und sperrt den Export
 - `acceptance/specs/umsaetze.spec`: Der CSV-Export enthält nur die ausgewählten Spalten in der bisherigen Reihenfolge
 - `acceptance/specs/umsaetze.spec`: Die Spaltenauswahl des CSV-Exports zeigt beim Öffnen alle bisherigen Spalten
@@ -78,7 +79,7 @@ Als Privatkundin möchte ich beim CSV-Export gefilterter Umsätze die Spalten au
 
 - Was liefert der CSV-Export, wenn ein Aufruf keine Spaltenauswahl mitschickt?
   **Antwort:** Ohne Angabe liefert der Export alle fünf bisherigen Spalten wie heute; nur eine mitgeschickte Auswahl schränkt die Spalten ein.
-  _→ eingearbeitet in UC-003, BR-0075, BR-0113, GET /api/konten/{iban}/umsaetze/export, umsatz-export-spalten, umsaetze, NFR-001_
+  _→ eingearbeitet in UC-003, BR-0075, BR-0113, GET /api/konten/{iban}/umsaetze/export, umsatz-export-spalten, umsaetze, NFR-001 · 230558d_
 - Wie zeigt die Maske der Spaltenauswahl, dass mindestens eine Spalte ausgewählt bleiben muss?
   **Antwort:** Beim Abwählen der letzten Spalte erscheint der Hinweis an der Auswahl, und der Export bleibt gesperrt, bis wieder eine Spalte gewählt ist.
-  _→ eingearbeitet in UC-003, BR-0075, BR-0113, GET /api/konten/{iban}/umsaetze/export, umsatz-export-spalten, umsaetze, NFR-001_
+  _→ eingearbeitet in UC-003, BR-0075, BR-0113, GET /api/konten/{iban}/umsaetze/export, umsatz-export-spalten, umsaetze, NFR-001 · 230558d_
