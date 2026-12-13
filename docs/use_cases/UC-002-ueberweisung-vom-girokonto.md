@@ -145,8 +145,9 @@
 
 1. Das System zeigt den Restbetrag des Tageslimits der angemeldeten Kundin: Tageslimit (BR-0070) abzüglich der heute bereits genutzten Ausgänge des Tages und abzüglich des eingegebenen Betrags (BR-0112); den heute genutzten Betrag liefert GET /api/tageslimit.
 2. Übersteigt der eingegebene Betrag den verbleibenden Rest, zeigt das System 0,00 €; der Restbetrag wird nie negativ angezeigt (BR-0112).
-3. Die Anzeige prüft den Betrag nicht und ändert nichts am Auftrag; ob der Betrag zusammen mit den Ausgängen des Tages das Tageslimit übersteigt, entscheidet allein der Dienst beim Bestätigen (Schritt 7, BR-0070).
-4. Die Kundin ergänzt die übrigen Angaben und wählt „Weiter“; das System prüft IBAN und Betrag.
+3. Verlässt die Kundin das Feld mit einem ungültigen oder unvollständigen Betrag, zeigt das System an dieser Stelle keinen Wert, bis ein gültiger Betrag eingegeben ist (BR-0112).
+4. Die Anzeige prüft den Betrag nicht und ändert nichts am Auftrag; ob der Betrag zusammen mit den Ausgängen des Tages das Tageslimit übersteigt, entscheidet allein der Dienst beim Bestätigen (Schritt 7, BR-0070).
+5. Die Kundin ergänzt die übrigen Angaben und wählt „Weiter“; das System prüft IBAN und Betrag.
 
 **Danach:** weiter mit Schritt 4
 
@@ -234,7 +235,7 @@ Der Ausführungstag einer Terminüberweisung liegt frühestens am Kalendertag na
 
 ### BR-0112: Restbetrag des Tageslimits vor dem Absenden
 
-Die Überweisung zeigt der Kundin vor dem Absenden, wie viel von ihrem Tageslimit nach dem eingegebenen Betrag noch übrig ist: Tageslimit der angemeldeten Kundin (BR-0070) abzüglich der heute bereits genutzten Ausgänge des Tages (Kunde.tagesausgang) abzüglich des eingegebenen Betrags, gerechnet über Cent (ADR-005). Den heute genutzten Betrag liefert GET /api/tageslimit, den eingegebenen Betrag zieht die Maske selbst ab; solange die Kundin keinen Betrag eingegeben hat, zählt er als 0,00 €. Die Maske rechnet den Restbetrag neu, wenn die Kundin das Feld „Betrag in Euro“ verlässt, nicht bei jedem Zeichen. Übersteigt der eingegebene Betrag den verbleibenden Rest, zeigt sie 0,00 €; der Restbetrag wird nie negativ angezeigt. Die Anzeige prüft den Betrag nicht und ändert den Auftrag nicht: Ob der Betrag zusammen mit den Ausgängen des Tages das Tageslimit übersteigt, entscheidet allein der Dienst beim Bestätigen (BR-0070, 422).
+Die Überweisung zeigt der Kundin vor dem Absenden, wie viel von ihrem Tageslimit nach dem eingegebenen Betrag noch übrig ist: Tageslimit der angemeldeten Kundin (BR-0070) abzüglich der heute bereits genutzten Ausgänge des Tages (Kunde.tagesausgang) abzüglich des eingegebenen Betrags, gerechnet über Cent (ADR-005). Den heute genutzten Betrag liefert GET /api/tageslimit, den eingegebenen Betrag zieht die Maske selbst ab; solange die Kundin keinen Betrag eingegeben hat, zählt er als 0,00 €. Die Maske rechnet den Restbetrag neu, wenn die Kundin das Feld „Betrag in Euro“ verlässt, nicht bei jedem Zeichen. Verlässt die Kundin das Feld mit einem ungültigen oder unvollständigen Betrag, zeigt die Anzeige an dieser Stelle keinen Wert, bis ein gültiger Betrag eingegeben ist. Übersteigt der eingegebene Betrag den verbleibenden Rest, zeigt sie 0,00 €; der Restbetrag wird nie negativ angezeigt. Die Anzeige prüft den Betrag nicht und ändert den Auftrag nicht: Ob der Betrag zusammen mit den Ausgängen des Tages das Tageslimit übersteigt, entscheidet allein der Dienst beim Bestätigen (BR-0070, 422).
 
 ## Weitere Prüfungen
 

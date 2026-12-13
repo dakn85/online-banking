@@ -30,6 +30,7 @@ Verlauf oder Report der Tageslimit-Nutzung: Ein Bericht ist nicht gefordert.
 - `acceptance/specs/ueberweisung.spec`: Der Restbetrag des Tageslimits bleibt beim Tippen unverändert und wird beim Verlassen des Betragsfelds gerechnet
 - `acceptance/specs/ueberweisung.spec`: Die Überweisung zeigt vor dem Absenden den Restbetrag des Tageslimits
 - `acceptance/specs/ueberweisung.spec`: Ein Betrag über dem Rest des Tageslimits zeigt 0,00 € als Restbetrag
+- `acceptance/specs/ueberweisung.spec`: Ein ungültiger Betrag zeigt keinen Restbetrag des Tageslimits
 
 ## Aufgaben für die Umsetzung
 
@@ -54,10 +55,16 @@ Verlauf oder Report der Tageslimit-Nutzung: Ein Bericht ist nicht gefordert.
 
 - Woher nimmt die Maske den heute bereits genutzten Betrag, den sie vom Tageslimit abzieht?
   **Antwort:** GET /api/tageslimit liefert zusätzlich den heute genutzten Betrag des Tages, die Maske zieht den eingegebenen Betrag selbst ab.
-  _→ eingearbeitet in UC-002, BR-0112, Kunde, GET /api/tageslimit, Schema Tageslimit, ueberweisung_
+  _→ eingearbeitet in UC-002, BR-0112, Kunde, GET /api/tageslimit, Schema Tageslimit, ueberweisung · 63fab47_
 - Was zeigt der Restbetrag, wenn der eingegebene Betrag größer ist als der heute noch verfügbare Rest?
   **Antwort:** 0,00 €, der Restbetrag wird nie negativ angezeigt.
-  _→ noch nicht in der Spezifikation_
+  _→ eingearbeitet durch „UC-002/Maske ueberweisung: Restbetrag des Tageslimits vor dem Absenden anzeigen“ in UC-002, BR-NEU1, Kunde, GET /api/tageslimit, Schema Tageslimit, ueberweisung · 63fab47_
 - Wann sieht die Kundin den Restbetrag nach dem eingegebenen Betrag?
   **Antwort:** Beim Verlassen des Betragsfelds, nicht bei jedem Zeichen.
-  _→ eingearbeitet in UC-002, BR-0112, Kunde, GET /api/tageslimit, Schema Tageslimit, ueberweisung_
+  _→ eingearbeitet in UC-002, BR-0112, Kunde, GET /api/tageslimit, Schema Tageslimit, ueberweisung · 63fab47_
+- Was zeigt die Maske „Tageslimit“, nachdem das Lesen des Tageslimits zusätzlich den heute genutzten Betrag liefert?
+  **Antwort:** Die Maske zeigt weiterhin nur Tageslimit und Standardlimit; den heute genutzten Betrag liest nur die Überweisung.
+  _→ noch nicht in der Spezifikation_
+- Was zeigt die Überweisung als verbleibendes Tageslimit, wenn die Kundin das Betragsfeld mit einem ungültigen oder unvollständigen Wert verlässt?
+  **Antwort:** Die Anzeige zeigt an dieser Stelle keinen Wert, bis ein gültiger Betrag eingegeben ist.
+  _→ eingearbeitet in UC-002, BR-0112, Kunde_
