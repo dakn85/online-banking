@@ -5,11 +5,15 @@
 # 200 gleichzeitige Nutzerinnen, 5 min halten (geschlossenes Modell).
 
 title: Überweisen aus Vorlagen am Monatsersten
+tool: k6
+script: load/ueberweisen-aus-vorlagen-am-monatsersten.js
 
 # Antwortzeiten: Das Ziel des Steckbriefs („unter einer Sekunde“) prüft das
 # Skript als p95 < 1000 ms je benanntem Request. Die einzige Antwortzeit-
-# Anforderung des Systems, die diesen Ablauf trifft, ist NFR-003 (p95 ≤ 500 ms
-# auf POST /api/ueberweisungen, gemessen im Betrieb); sie ist strenger als das
-# Steckbrief-Ziel und darum hier zugeordnet.
+# Anforderung des Systems, die diesen Ablauf trifft, ist NFR-003 (p95 ≤ 500 ms).
+# Sie gilt auch für GET /api/konten und PUT /api/konten/{iban}/name, die dieser
+# Ablauf nicht sendet; deshalb misst das Profil NFR-003 nur auf der gesendeten
+# Überweisung (POST /api/ueberweisungen) und begrenzt die NFR je Anfrage.
 measures:
   - nfr: NFR-003
+    request: POST /api/ueberweisungen

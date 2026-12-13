@@ -7,8 +7,8 @@
 //   Iteration an, danach laufen GET und POST über die bestehende Sitzung
 //   (noCookiesReset: true haelt das Sitzungs-Cookie über die Iterationen).
 // Last (Steckbrief, need lastmodell): 200 gleichzeitige Nutzerinnen, 5 min
-//   halten, jeder Durchlauf geht den Ablauf einmal durch; die Last zählt
-//   Durchläufe. Das ist ein geschlossenes Modell (ramping-vus + Denkzeit).
+//   halten; jeder Durchlauf geht den Ablauf einmal durch, die Last zählt
+//   Durchläufe. Geschlossenes Modell (ramping-vus + Denkzeit).
 // Randbedingungen: Umgebung QA (für Last freigegeben), alle Nutzerinnen melden
 //   sich mit demselben Testnutzer an, der Test räumt eigene Daten auf
 //   (Präfix LAST-, am Ende Lastdaten-Reset).
@@ -17,13 +17,13 @@
 // Ausgangsstand keine Empfängervorlage (Probe load/kontext/bausteine/
 // get-api-empfaengervorlagen.json → []). Der Ablauf „aus einer Vorlage
 // überweisen“ braucht eine, also legt der Test sie selbst an — mit Präfix
-// LAST- und dem Reset im setup als sauberem Ausgangsstand.
+// LAST- aus dem nach dem Reset sauberen Ausgangsstand.
 //
-// Tageslimit (NFR-003/Brief): Lastaufträge bleiben je Kundin und UTC-Tag
-//   unter dem Tageslimit. Nach dem Reset gilt Standardlimit 5.000 € und leere
-//   Tagesausgänge. Der Betrag ist das erlaubte Minimum von 0,10 €; bei 200
-//   Nutzerinnen mit 2 s Denkzeit bleiben ~31.000 Überweisungen ≈ 3.100 €, also
-//   deutlich unter 5.000 €. Deshalb 0,10 € und 2 s Denkzeit.
+// Tageslimit (NFR-003/Steckbrief): Lastaufträge bleiben je Kundin und UTC-Tag
+//   in Summe unter dem Tageslimit. Nach dem Reset gilt Standardlimit 5.000 €
+//   und leere Tagesausgänge. Der Betrag ist das erlaubte Minimum von 0,10 €;
+//   200 Nutzerinnen mit 2 s Denkzeit ergeben in 6,5 min rund 35.000
+//   Überweisungen ≈ 3.500 €, also unter 5.000 €. Deshalb 0,10 € und 2 s.
 
 import http from 'k6/http';
 import { check, sleep } from 'k6';
@@ -44,16 +44,11 @@ if (!pin) {
 const empfaengerIban = 'DE02500105175407324911';
 const vorlagenName = 'LAST-Monatserste-Vorlage';
 const verwendungszweck = 'LAST-Monatserste';
+const auftraggeberIban = 'DE88500105179900000001'; // Girokonto des Lastkunden (Probe)
 
 // Eine Überweisung je Durchlauf; das Minimum von 0,10 € hält die Summe im
 // Tageslimit (siehe Kopf).
 const betrag = 0.10;
-
-const namen = {
-  anmeldung: 'POST /api/anmeldung',
-  vorlagen: 'GET /api/empfaengervorlagen',
-  ueberweisung: 'POST /api/ueberweisungen',
-};
 
 export const options = {
   scenarios: {
@@ -90,9 +85,9 @@ const jsonHeader = { 'Content-Type': 'application/json' };
 
 /**
  * Ausgangsstand herstellen und die Vorlage anlegen, aus der überwiesen wird.
- * Der Reset (nur Testbetrieb) beendet die Sitzungen der Lastkunden, setzt die
- * Girokonten, das Tageslimit (Standardlimit, leere Tagesausgänge) und die
- * persönlichen Daten auf den Ausgangsstand und vergisst Vorlagen/Aufträge.
+ * Der Reset (nur Testbetrieb) beendet die Sitzungen der Lastkunden, setzt
+ * Girokonten, Tageslimit (Standardlimit, leere Tagesausgänge) und persönliche
+ * Daten auf den Ausgangsstand und vergisst Vorlagen und Aufträge.
  */
 export function setup() {
   const reset = http.post(`${ziel}/api/test/lasttest/reset`, null, {
@@ -122,23 +117,25 @@ export function setup() {
   return { vorlagenId: angelegt.json('vorlagenId') };
 }
 
-// Je virtuelle Nutzerin: meldet sie sich schon angemeldet? (Variable lebt pro VU.)
+// Je virtuelle Nutzerin: ist sie schon angemeldet? (Variable lebt pro VU.)
 let angemeldet = false;
 
-export default function (daten) {
+export default function () {
   // 1. Anmeldung — nur beim ersten Durchlauf dieser Nutzerin (Steckbrief).
   if (!angemeldet) {
     const anmeldung = http.post(`${ziel}/api/anmeldung`, JSON.stringify({ kennung, pin }), {
       headers: jsonHeader,
-      tags: { name: namen.anmeldung },
+      tags: { name: 'POST /api/anmeldung' },
     });
-    check(anmeldung, { 'Anmeldung 200': (r) => r.status === 200 }, { name: namen.anmeldung });
+    check(anmeldung, { 'Anmeldung 200': (r) => r.status === 200 }, { name: 'POST /api/anmeldung' });
     angemeldet = anmeldung.status === 200;
   }
 
   // 2. Empfängervorlagen der Kundin öffnen; die eigene Vorlage (Präfix LAST-)
   //    heraussuchen und daraus die Überweisung bauen.
-  const vorlagen = http.get(`${ziel}/api/empfaengervorlagen`, { tags: { name: namen.vorlagen } });
+  const vorlagen = http.get(`${ziel}/api/empfaengervorlagen`, {
+    tags: { name: 'GET /api/empfaengervorlagen' },
+  });
   let vorlage;
   check(
     vorlagen,
@@ -154,7 +151,7 @@ export default function (daten) {
         }
       },
     },
-    { name: namen.vorlagen }
+    { name: 'GET /api/empfaengervorlagen' }
   );
 
   // 3. Aus der Vorlage überweisen; auftragsId eindeutig je Kundin und Durchlauf.
@@ -167,19 +164,19 @@ export default function (daten) {
     `${ziel}/api/ueberweisungen`,
     JSON.stringify({
       auftragsId,
-      auftraggeberIban: 'DE88500105179900000001',
+      auftraggeberIban,
       empfaenger,
       empfaengerIban: zielIban,
       verwendungszweck: zweck,
       betrag,
       waehrung: 'EUR',
     }),
-    { headers: jsonHeader, tags: { name: namen.ueberweisung } }
+    { headers: jsonHeader, tags: { name: 'POST /api/ueberweisungen' } }
   );
   check(
     ueberweisung,
     { 'Überweisung ausgeführt (201)': (r) => r.status === 201 },
-    { name: namen.ueberweisung }
+    { name: 'POST /api/ueberweisungen' }
   );
 
   // Denkzeit zwischen zwei Durchläufen — auch nach einem Fehler, damit ein
