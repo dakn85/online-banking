@@ -40,3 +40,8 @@ tests:
         value: Der Test räumt am Ende seine eigenen Daten auf, erkennbar am Präfix LAST-.
         by: Admin Mandant
         at: 2026-12-13T15:13:27.956Z
+      - questionId: randbedingungen.testdaten
+        question: Reichen die Testnutzer für 200 gleichzeitige Nutzer?
+        value: Alle virtuellen Nutzer melden sich mit demselben Testnutzer an.
+        by: Admin Mandant
+        at: 2026-12-13T15:14:01.764Z
