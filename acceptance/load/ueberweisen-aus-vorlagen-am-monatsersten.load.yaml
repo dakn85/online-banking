@@ -1,0 +1,15 @@
+# Lastprofil „Überweisen aus Vorlagen am Monatsersten“ (PK-117).
+# Ablauf, Anfragen, Lastmodell und Randbedingungen stehen im Steckbrief
+# (load/kontext/steckbrief.yaml, 4 von 4 geklärt). Das Skript daneben führt sie aus:
+#   POST /api/anmeldung → GET /api/empfaengervorlagen → POST /api/ueberweisungen
+# 200 gleichzeitige Nutzerinnen, 5 min halten (geschlossenes Modell).
+
+title: Überweisen aus Vorlagen am Monatsersten
+
+# Antwortzeiten: Das Ziel des Steckbriefs („unter einer Sekunde“) prüft das
+# Skript als p95 < 1000 ms je benanntem Request. Die einzige Antwortzeit-
+# Anforderung des Systems, die diesen Ablauf trifft, ist NFR-003 (p95 ≤ 500 ms
+# auf POST /api/ueberweisungen, gemessen im Betrieb); sie ist strenger als das
+# Steckbrief-Ziel und darum hier zugeordnet.
+measures:
+  - nfr: NFR-003
