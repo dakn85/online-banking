@@ -30,3 +30,13 @@ tests:
         value: Jeder Durchlauf geht den Ablauf einmal durch; die Last zählt Durchläufe.
         by: Admin Mandant
         at: 2026-12-13T15:13:07.920Z
+      - questionId: lastmodell.dauer
+        question: Wie lange soll der Test die Last halten?
+        value: 5 min
+        by: Admin Mandant
+        at: 2026-12-13T15:13:13.909Z
+      - questionId: randbedingungen.aufraeumen
+        question: Dürfen Lastläufe Daten auf QA liegen lassen?
+        value: Der Test räumt am Ende seine eigenen Daten auf, erkennbar am Präfix LAST-.
+        by: Admin Mandant
+        at: 2026-12-13T15:13:27.956Z
