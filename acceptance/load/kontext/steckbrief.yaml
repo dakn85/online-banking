@@ -1,0 +1,17 @@
+# Steckbrief der Lasttests: Antworten und Festlegungen. Gepflegt über die Seite Last und den Testautor.
+# Antworten auf Fragen, die für das Projekt gelten, gelten für jeden Lasttest des Projekts.
+tests:
+  load/ueberweisen-aus-vorlagen-am-monatsersten.load.yaml:
+    draft:
+      title: Überweisen aus Vorlagen am Monatsersten
+      goal: Hält das Banking 200 Kundinnen, die sich anmelden, ihre Empfängervorlagen öffnen und aus einer Vorlage überweisen, mit Antwortzeiten unter einer Sekunde?
+      tool: k6
+      from: frei
+      by: Admin Mandant
+      at: 2026-12-13T15:11:46.578Z
+    answers:
+      - questionId: ablauf.anfragen
+        question: Welche Anfragen soll der Test schicken?
+        value: POST /api/anmeldung
+        by: Admin Mandant
+        at: 2026-12-13T15:11:58.398Z
