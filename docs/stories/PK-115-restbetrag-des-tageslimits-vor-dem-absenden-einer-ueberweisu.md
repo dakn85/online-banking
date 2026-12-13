@@ -24,6 +24,7 @@ Verlauf oder Report der Tageslimit-Nutzung: Ein Bericht ist nicht gefordert.
 | Überweisung | Geändert | Feld Empfänger geändert, Feld Betrag in Euro geändert, Feld Verwendungszweck geändert, und 2 weitere |
 | UC-002 Überweisung vom Girokonto | Geändert | A13 neu: Restbetrag des Tageslimits vor dem Absenden, BR-0112 neu: Restbetrag des Tageslimits vor dem Absenden |
 | BR-0112 Restbetrag des Tageslimits vor dem Absenden | Neu | Neu in UC-002 |
+| UC-015 Tageslimit für Überweisungen festlegen | Geändert | Schritt 2 geändert, Sequenzdiagramm geändert |
 
 ## Akzeptanztests
 
@@ -48,6 +49,8 @@ Verlauf oder Report der Tageslimit-Nutzung: Ein Bericht ist nicht gefordert.
 - [ ] UC-002: A13 neu: Restbetrag des Tageslimits vor dem Absenden
 - [ ] UC-002: BR-0112 neu: Restbetrag des Tageslimits vor dem Absenden
 - [ ] BR-0112: Neu in UC-002
+- [ ] UC-015: Schritt 2 geändert
+- [ ] UC-015: Sequenzdiagramm geändert
 - [ ] Fehlende Steps der Akzeptanztests mit Tag PK-115 implementieren
 - [ ] Alle Akzeptanztests mit Tag PK-115 grün
 
@@ -64,7 +67,13 @@ Verlauf oder Report der Tageslimit-Nutzung: Ein Bericht ist nicht gefordert.
   _→ eingearbeitet in UC-002, BR-0112, Kunde, GET /api/tageslimit, Schema Tageslimit, ueberweisung · 63fab47_
 - Was zeigt die Maske „Tageslimit“, nachdem das Lesen des Tageslimits zusätzlich den heute genutzten Betrag liefert?
   **Antwort:** Die Maske zeigt weiterhin nur Tageslimit und Standardlimit; den heute genutzten Betrag liest nur die Überweisung.
-  _→ noch nicht in der Spezifikation_
+  _→ eingearbeitet durch „UC-002 A13/BR-0112: Restbetrag ohne Wert bei ungültigem Betrag; Maske Tageslimit unverändert“ in UC-002, BR-0112, Kunde · cf22611_
 - Was zeigt die Überweisung als verbleibendes Tageslimit, wenn die Kundin das Betragsfeld mit einem ungültigen oder unvollständigen Wert verlässt?
   **Antwort:** Die Anzeige zeigt an dieser Stelle keinen Wert, bis ein gültiger Betrag eingegeben ist.
-  _→ eingearbeitet in UC-002, BR-0112, Kunde_
+  _→ eingearbeitet in UC-002, BR-0112, Kunde · cf22611_
+- Soll „Betrag in Euro“ ein Textfeld im deutschen Format mit Komma bleiben, oder ein Zahlenfeld, in dem die Szenarien Beträge mit Punkt tippen?
+  **Antwort:** Textfeld im deutschen Format mit Komma, wie heute in der Seite umgesetzt (Skizze als Textfeld, Szenarien tippen „12,3“ und „1.000,00“)
+  _→ eingearbeitet in UC-015, ueberweisung_
+- Sollen die Bausteine der Oberfläche trotzdem je einer Komponente der Anwendung zugeordnet werden?
+  **Antwort:** Nein, die Bausteine setzen Kit-Regeln und public/styles.css um, der Befund ist damit abgelehnt
+  _→ eingearbeitet in UC-015, ueberweisung_

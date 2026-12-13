@@ -17,7 +17,7 @@
 ## Standardablauf
 
 1. Die Kundin wählt im Finanzstatus oder in der Überweisung „Tageslimit“.
-2. Das System zeigt das aktuelle Tageslimit und das Standardlimit der Kundin (BR-0070).
+2. Das System zeigt das aktuelle Tageslimit und das Standardlimit der Kundin (BR-0070); die Antwort von GET /api/tageslimit trägt zusätzlich den heute genutzten Betrag des Tageslimits (Kunde.tagesausgang), den die Maske Tageslimit weder anzeigt noch verarbeitet, weil ihn nur die Überweisung für den Restbetrag des Tageslimits liest (BR-0112).
 3. Die Kundin gibt im Feld „Neues Tageslimit in Euro“ ein neues Tageslimit ein, niedriger oder höher als das aktuelle, und wählt „Speichern“.
 4. Das System prüft das Feld „Neues Tageslimit in Euro“ nach dem Datenmodell (Kunde.tageslimit) und zeigt bei einer Abweichung die Meldung im Formular.
 5. Das System speichert das Tageslimit der Kundin, das ab der nächsten Überweisung gilt (BR-0070), und zeigt das neue aktuelle Tageslimit mit der Meldung „Tageslimit gespeichert.“.
@@ -48,7 +48,7 @@ sequenceDiagram
     participant banking as Online-Banking
     kundin->>banking: „Tageslimit“ im Finanzstatus oder in der Überweisung
     banking->>banking: GET /api/tageslimit
-    banking-->>kundin: aktuelles Tageslimit und Standardlimit
+    banking-->>kundin: aktuelles Tageslimit, Standardlimit und heute genutzter Betrag, den die Maske nicht zeigt
     kundin->>banking: neues Tageslimit, „Speichern“
     banking->>banking: PUT /api/tageslimit
     alt Tageslimit ungültig

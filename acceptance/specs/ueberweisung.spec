@@ -291,5 +291,5 @@ Tags: UC-002, PK-115, BR-0112
 * Testdaten sind zurückgesetzt
 * "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
-* Die Kundin gibt in der Überweisung den Betrag "12,3" ein und verlässt das Feld
+* Die Kundin gibt in der Überweisung den Betrag "12,345" ein und verlässt das Feld
 * Die Überweisung zeigt für das verbleibende Tageslimit keinen Wert
