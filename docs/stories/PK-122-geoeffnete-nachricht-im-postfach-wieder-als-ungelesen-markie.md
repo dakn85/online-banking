@@ -33,6 +33,7 @@ Ungelesen-Markierung für gelöschte oder nicht vorhandene Nachrichten: Die Idee
 - `acceptance/specs/postfach.spec`: Die Auswahl „Nachricht zum Öffnen“ bietet gelesene und ungelesene Nachrichten an
 - `acceptance/specs/postfach.spec`: Eine als ungelesen markierte Nachricht zeigt den Lesestatus ungelesen und behält ihren Text
 - `acceptance/specs/postfach.spec`: Eine geöffnete Nachricht wird wieder als ungelesen markiert und die Zahl in der Navigation steigt
+- `acceptance/specs/postfach.spec`: PATCH /api/nachrichten/{nachrichtId}/ungelesen für eine eigene Nachricht antwortet mit 200
 - `acceptance/specs/postfach.spec`: PATCH /api/nachrichten/{nachrichtId}/ungelesen mit unbekannter Kennung antwortet mit 404
 - `acceptance/specs/postfach.spec`: PATCH /api/nachrichten/{nachrichtId}/ungelesen mit ungültiger Kennung antwortet mit 400
 - `acceptance/specs/postfach.spec`: PATCH /api/nachrichten/{nachrichtId}/ungelesen ohne Anmeldung antwortet mit 401
@@ -89,4 +90,4 @@ Ungelesen-Markierung für gelöschte oder nicht vorhandene Nachrichten: Die Idee
   _→ ohne Änderung: Die Fassung von PK-122 gilt; sie steht schon so in dieser Story._
 - Wie soll der Befund „Die Auswahl „Nachricht zum Öffnen“ enthält die gelesene Nachricht nicht“ gelöst werden?
   **Antwort:** Die Auswahl „Nachricht zum Öffnen“ bietet alle Nachrichten an, gelesene wie ungelesene.
-  _→ eingearbeitet in postfach_
+  _→ eingearbeitet in postfach · e4af7ae_
