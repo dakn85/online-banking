@@ -18,6 +18,10 @@ erDiagram
     Debitkarte |o--|| Konto : "gehört zum Girokonto"
     Kontoauszug }o--|| Konto : "gehört zu"
     Umsatznotiz |o--|| Umsatz : "gehört zu"
+    Wertpapierdepot ||--|| Kunde : "gehört zu"
+    Wertpapierdepot ||--|| Konto : "verrechnet über"
+    Depotposition }o--|| Wertpapierdepot : "gehört zu"
+    Depotposition }o--|| Wertpapier : "bezieht sich auf"
 ```
 
 ## Entitäten
@@ -238,3 +242,54 @@ Die eigene Notiz der Kundin zu einem Umsatz der Umsatzliste. Zu jedem Umsatz gib
 | text | Eigene Notiz der Kundin zu dem Umsatz | String | 1..140 | Pflicht; Länge 1..140; Beispiel Rückfrage an den Vermieter |
 
 **Einschränkungen:** Zu einem Umsatz gibt es höchstens eine Notiz: Die Beziehung der Notiz zum Umsatz ist |o--|| wie bei der Debitkarte. Eine leere Notiz gibt es nicht: Der Dienst entfernt führende und folgende Leerzeichen und lehnt einen danach leeren Text mit 400 ab; entfernt wird eine Notiz nur über „Notiz löschen“ (UC-003, BR-0107).
+
+### Wertpapier
+
+**Bereich:** Depot  
+
+Ein Wertpapier des festen Angebots handelbarer Aktien und ETFs, das der Dienst als Demo-Daten führt (C-001); einen Börsenanschluss gibt es nicht. Seinen Kurs bewegt der Dienst im Takt von 5 Sekunden, der Test-Reset setzt ihn auf den festen Ausgangsstand.
+
+| Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
+|---|---|---|---|---|
+| wkn | Wertpapierkennnummer des Wertpapiers | String | 6..6 | Pflicht; Eindeutig; Länge 6..6; Beispiel 716460 |
+| isin | ISIN des Wertpapiers | String | 12..12 | Pflicht; Eindeutig; Länge 12..12; Beispiel DE0007164600 |
+| name | Name des Wertpapiers, etwa „Siemens AG“ | String | 1..70 | Pflicht; Länge 1..70; Beispiel Siemens AG |
+| art | Art des Wertpapiers | String |  | Pflicht; Werte Aktie, ETF; Beispiel Aktie |
+| kurs | Aktueller Kurs in Euro; der Dienst bewegt ihn im Takt von 5 Sekunden und der Test-Reset setzt ihn auf den festen Ausgangsstand | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 214.35; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 214,35 € |
+| vortagesschluss | Schlusskurs des Vortags in Euro; Bezug für die Veränderung heute | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 213.39; höchstens zwei Nachkommastellen |
+
+**Einschränkungen:** Der Dienst führt das feste Angebot handelbarer Aktien und ETFs mit festen Ausgangskursen als Demo-Daten (C-001). Die Kurse liegen nur im Speicher (ADR-002).
+
+### Wertpapierdepot
+
+**Bereich:** Depot  
+
+Das Wertpapierdepot der Kundin, wie es die Maske Depot mit Depotwert, Veränderung heute und Gewinn/Verlust gesamt zeigt. Jede Kundin hat genau ein Depot; sein Verrechnungskonto ist ihr Girokonto.
+
+| Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
+|---|---|---|---|---|
+| verrechnungskontoIban | IBAN des Verrechnungskontos, das zugleich das Girokonto der Kundin ist | String | 22..22 | Pflicht; Länge 22..22; Beispiel DE02500105175407324911 |
+| depotwert | Depotwert in Euro: Summe der Kurswerte aller Positionen | Decimal |  | Pflicht; Beispiel 4447.25; höchstens zwei Nachkommastellen; Anzeige mit Tausenderpunkt, Komma und Euro-Zeichen, z. B. 4.447,25 € |
+| veraenderungHeuteEuro | Veränderung heute in Euro: Summe der Veränderungen heute der Positionen gegenüber den Vortagesschlüssen | Decimal |  | Pflicht; Beispiel 6.85; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Euro-Zeichen, z. B. +6,85 € |
+| veraenderungHeuteProzent | Veränderung heute in Prozent, bezogen auf den Depotwert zu den Vortagesschlüssen | Decimal |  | Pflicht; Beispiel 0.15; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Prozentzeichen, z. B. +0,15 % |
+| gewinnVerlustGesamtEuro | Gewinn/Verlust gesamt in Euro gegenüber dem Einstandswert: Summe der Gewinn/Verluste der Positionen | Decimal |  | Pflicht; Beispiel 692.25; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Tausenderpunkt, Komma und Euro-Zeichen, z. B. +692,25 € |
+| gewinnVerlustGesamtProzent | Gewinn/Verlust gesamt in Prozent, bezogen auf den Einstandswert aller Positionen | Decimal |  | Pflicht; Beispiel 18.44; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Prozentzeichen, z. B. +18,44 % |
+
+**Einschränkungen:** Jede Kundin hat genau ein Wertpapierdepot, und sein Verrechnungskonto ist das Girokonto der Kundin. Ein Depot ohne Position hat den Depotwert 0,00 €, die Veränderung heute 0,00 € und 0,00 % und den Gewinn/Verlust gesamt 0,00 € und 0,00 %. Im Ausgangsstand hat lena.hoffmann Positionen im Depot, jonas.weber ein leeres Depot; die Lastkunden haben je dieselben Positionen wie lena.hoffmann, damit ein Lasttest volle Depots abruft (PK-190 E1). Depot und Positionen liegen nur im Speicher (ADR-002) und gehören zum Ausgangsstand des Test-Resets.
+
+### Depotposition
+
+**Bereich:** Depot  
+
+Eine Position im Wertpapierdepot der Kundin: ein Wertpapier mit Stück und Einstandskurs und den daraus mit dem aktuellen Kurs berechneten Werten.
+
+| Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
+|---|---|---|---|---|
+| stueck | Anzahl der Stücke des Wertpapiers in dieser Position | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 10; höchstens vier Nachkommastellen; Anzeige mit Komma, z. B. 12,5 |
+| einstandskurs | Kurs, zu dem die Kundin das Wertpapier erworben hat, in Euro | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 180.00; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 180,00 € |
+| kurswert | Kurswert der Position in Euro: Stück mal aktueller Kurs des Wertpapiers | Decimal |  | Pflicht; Beispiel 2143.50; höchstens zwei Nachkommastellen; Anzeige mit Tausenderpunkt, Komma und Euro-Zeichen, z. B. 2.143,50 € |
+| veraenderungHeuteProzent | Veränderung heute in Prozent: aktueller Kurs minus Vortagesschluss des Wertpapiers, bezogen auf den Vortagesschluss | Decimal |  | Pflicht; Beispiel 0.45; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Prozentzeichen, z. B. +0,45 % |
+| gewinnVerlustEuro | Gewinn/Verlust in Euro: aktueller Kurs minus Einstandskurs, mal Stück | Decimal |  | Pflicht; Beispiel 343.50; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Euro-Zeichen, z. B. +343,50 € |
+| gewinnVerlustProzent | Gewinn/Verlust in Prozent, bezogen auf den Einstandswert der Position, also Stück mal Einstandskurs | Decimal |  | Pflicht; Beispiel 19.08; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Prozentzeichen, z. B. +19,08 % |
+
+**Einschränkungen:** Je Depot und Wertpapier gibt es höchstens eine Position. Die Positionen stehen in der Reihenfolge, in der sie im Depot angelegt sind, und wechseln bei Kursänderungen nicht. Kurswert, Veränderung heute und Gewinn/Verlust werden bei jedem Abruf aus Stück, Einstandskurs und aktuellem Kurs neu berechnet.

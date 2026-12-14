@@ -299,7 +299,7 @@ paths:
   /api/test/reset:
     post:
       summary: Demo-Testdaten zurücksetzen (nur Testbetrieb)
-      description: "Nur im Testbetrieb (TEST_MODE=1) vorhanden, sonst antwortet der Dienst mit 404. Beendet die Sitzungen der Demo-Kundinnen und setzt deren Konten, Umsätze, Empfängervorlagen, Daueraufträge, Nachrichten mit ihrem Lesestatus, Tageslimit, Debitkarte und persönliche Daten (Anschrift, E-Mail-Adresse, Telefonnummer) auf den Ausgangsstand (Tageslimit gleich Standardlimit, Debitkarte mit Status aktiv und ohne Sperrgrund). Nachrichten stehen danach wieder im Ausgangsstand; Bestätigungsnachrichten einer Änderung der persönlichen Daten sind entfernt. Im Ausgangsstand führt jonas.weber den Dauerauftrag „Hausverwaltung Weber“ (650,00 €, Miete, monatlich) mit erstem Ausführungstag 30 Tage vor dem Zurücksetzen und ohne Enddatum; lena.hoffmann hat keinen Dauerauftrag. Ausgeführte und vorgemerkte Aufträge der Demo-Kundinnen sind vergessen. Lastkunden (lasttest-…) mit ihren Konten, Umsätzen, Aufträgen, persönlichen Daten, Postfachnachrichten und Sitzungen bleiben unberührt. Ohne Anmeldung aufrufbar."
+      description: "Nur im Testbetrieb (TEST_MODE=1) vorhanden, sonst antwortet der Dienst mit 404. Beendet die Sitzungen der Demo-Kundinnen und setzt deren Konten, Umsätze, Empfängervorlagen, Daueraufträge, Nachrichten mit ihrem Lesestatus, Tageslimit, Debitkarte, persönliche Daten (Anschrift, E-Mail-Adresse, Telefonnummer) und Wertpapierdepots mit ihren Positionen auf den Ausgangsstand (Tageslimit gleich Standardlimit, Debitkarte mit Status aktiv und ohne Sperrgrund). Die Kurse setzt der Reset für alle Depots auf ihren festen Ausgangsstand und hält sie an; ohne weiteren Reset bewegen sie sich nach 15 Minuten wieder. Nachrichten stehen danach wieder im Ausgangsstand; Bestätigungsnachrichten einer Änderung der persönlichen Daten sind entfernt. Im Ausgangsstand führt jonas.weber den Dauerauftrag „Hausverwaltung Weber“ (650,00 €, Miete, monatlich) mit erstem Ausführungstag 30 Tage vor dem Zurücksetzen und ohne Enddatum; lena.hoffmann hat keinen Dauerauftrag. lena.hoffmann hat Positionen im Wertpapierdepot, jonas.weber hat ein leeres Depot. Ausgeführte und vorgemerkte Aufträge der Demo-Kundinnen sind vergessen. Lastkunden (lasttest-…) mit ihren Konten, Umsätzen, Aufträgen, persönlichen Daten, Postfachnachrichten und Sitzungen bleiben unberührt. Ohne Anmeldung aufrufbar."
       operationId: testdatenZuruecksetzen
       tags: [ Testbetrieb ]
       x-testbetrieb: true
@@ -1559,6 +1559,27 @@ paths:
                 $ref: '#/components/schemas/Fehler'
       x-use-cases:
         - UC-020
+  /api/depot:
+    get:
+      description: "Liefert das Wertpapierdepot der angemeldeten Kundin für die Maske Depot: Depotwert, Veränderung heute in Euro und Prozent, Gewinn/Verlust gesamt in Euro und Prozent gegenüber dem Einstandswert und je Position das Wertpapier mit Name, WKN, ISIN und Art, Stück, Einstandskurs, aktuellen Kurs, Kurswert, Veränderung heute in Prozent und Gewinn/Verlust in Euro und Prozent. Ein Depot ohne Position liefert keine Position, den Depotwert 0 und die übrigen Werte 0. Beträge in Euro; die Veränderung heute rechnet gegen den Vortagesschluss, der Gewinn/Verlust gegen den Einstandskurs. Die Kurse sind Demo-Daten und bewegen sich im Takt von 5 Sekunden; jede offene Seite fragt im selben Takt ab und sieht denselben Kurs wie alle anderen. Ohne gültige Sitzung antwortet der Dienst mit 401; die Seite selbst leitet auf die Anmeldeseite um."
+      operationId: depotLesen
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Depot'
+          description: Depot der Kundin mit Depotwert und Positionen
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+          description: Keine gültige Sitzung
+      summary: Wertpapierdepot der angemeldeten Kundin mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und Positionen
+      tags:
+        - Depot
+      x-use-cases: [ UC-027 ]
 components:
   schemas:
     Anmeldedaten:
@@ -2423,3 +2444,81 @@ components:
       required:
         - eigenerName
       type: object
+    Depot:
+      properties:
+        depotwert:
+          type: number
+        gewinnVerlustGesamtEuro:
+          type: number
+        gewinnVerlustGesamtProzent:
+          type: number
+        positionen:
+          items:
+            $ref: '#/components/schemas/Depotposition'
+          type: array
+        veraenderungHeuteEuro:
+          type: number
+        veraenderungHeuteProzent:
+          type: number
+      required:
+        - depotwert
+        - veraenderungHeuteEuro
+        - veraenderungHeuteProzent
+        - gewinnVerlustGesamtEuro
+        - gewinnVerlustGesamtProzent
+        - positionen
+      type: object
+      x-entity: Wertpapierdepot
+    Depotposition:
+      properties:
+        einstandskurs:
+          type: number
+        gewinnVerlustEuro:
+          type: number
+        gewinnVerlustProzent:
+          type: number
+        kurswert:
+          type: number
+        stueck:
+          type: number
+        veraenderungHeuteProzent:
+          type: number
+        wertpapier:
+          $ref: '#/components/schemas/Wertpapier'
+      required:
+        - wertpapier
+        - stueck
+        - einstandskurs
+        - kurswert
+        - veraenderungHeuteProzent
+        - gewinnVerlustEuro
+        - gewinnVerlustProzent
+      type: object
+      x-entity: Depotposition
+    Wertpapier:
+      properties:
+        art:
+          type: string
+          enum: [ Aktie, ETF ]
+        isin:
+          type: string
+          minLength: 12
+          maxLength: 12
+        kurs:
+          type: number
+        name:
+          type: string
+          minLength: 1
+          maxLength: 70
+        wkn:
+          type: string
+          minLength: 6
+          maxLength: 6
+      required:
+        - name
+        - wkn
+        - isin
+        - art
+        - kurs
+      type: object
+      x-entity: Wertpapier

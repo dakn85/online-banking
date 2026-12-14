@@ -1,0 +1,55 @@
+<!-- maske: {
+  "title": "Depot",
+  "useCases": ["UC-027"],
+  "fields": [
+    {"name":"depotwert","label":"Depotwert","kind":"anzeige","attribute":"Wertpapierdepot.depotwert"},
+    {"name":"veraenderungHeuteEuro","label":"Veränderung heute in Euro","kind":"anzeige","attribute":"Wertpapierdepot.veraenderungHeuteEuro"},
+    {"name":"veraenderungHeuteProzent","label":"Veränderung heute in Prozent","kind":"anzeige","attribute":"Wertpapierdepot.veraenderungHeuteProzent"},
+    {"name":"gewinnVerlustGesamtEuro","label":"Gewinn/Verlust gesamt in Euro","kind":"anzeige","attribute":"Wertpapierdepot.gewinnVerlustGesamtEuro"},
+    {"name":"gewinnVerlustGesamtProzent","label":"Gewinn/Verlust gesamt in Prozent","kind":"anzeige","attribute":"Wertpapierdepot.gewinnVerlustGesamtProzent"},
+    {"name":"wertpapier","label":"Wertpapier","kind":"anzeige","attribute":"Wertpapier.name"},
+    {"name":"wkn","label":"WKN","kind":"anzeige","attribute":"Wertpapier.wkn"},
+    {"name":"isin","label":"ISIN","kind":"anzeige","attribute":"Wertpapier.isin"},
+    {"name":"stueck","label":"Stück","kind":"anzeige","attribute":"Depotposition.stueck"},
+    {"name":"einstandskurs","label":"Einstandskurs","kind":"anzeige","attribute":"Depotposition.einstandskurs"},
+    {"name":"aktuellerKurs","label":"Aktueller Kurs","kind":"anzeige","attribute":"Wertpapier.kurs"},
+    {"name":"kurswert","label":"Kurswert","kind":"anzeige","attribute":"Depotposition.kurswert"},
+    {"name":"veraenderungHeute","label":"Veränderung heute","kind":"anzeige","attribute":"Depotposition.veraenderungHeuteProzent"},
+    {"name":"gewinnVerlustEuro","label":"Gewinn/Verlust in Euro","kind":"anzeige","attribute":"Depotposition.gewinnVerlustEuro"},
+    {"name":"gewinnVerlustProzent","label":"Gewinn/Verlust in Prozent","kind":"anzeige","attribute":"Depotposition.gewinnVerlustProzent"}
+  ],
+  "actions": [
+    {"label":"Wertpapiere suchen"}
+  ]
+} -->
+<header data-wf="kopf">
+  <h1>Depot</h1>
+  <p>Ihr Wertpapierdepot mit Depotwert, Veränderung heute und Gewinn/Verlust gesamt.</p>
+</header>
+<div data-wf="hauptwert">
+  <p>Depotwert</p>
+  <strong>4.447,25 €</strong>
+</div>
+<dl data-wf="kennzahl">
+  <div><dt>Veränderung heute in Euro</dt><dd>+6,85 €</dd></div>
+  <div><dt>Veränderung heute in Prozent</dt><dd>+0,15 %</dd></div>
+  <div><dt>Gewinn/Verlust gesamt in Euro</dt><dd>+692,25 €</dd></div>
+  <div><dt>Gewinn/Verlust gesamt in Prozent</dt><dd>+18,44 %</dd></div>
+</dl>
+<section data-wf="gruppe" data-merkmal="Positionen">
+  <h2>Ihre Positionen</h2>
+  <table data-wf="tabelle">
+    <caption>Positionen des Wertpapierdepots</caption>
+    <thead>
+      <tr><th>Wertpapier</th><th>WKN</th><th>ISIN</th><th>Stück</th><th>Einstandskurs</th><th>Aktueller Kurs</th><th>Kurswert</th><th>Veränderung heute</th><th>Gewinn/Verlust in Euro</th><th>Gewinn/Verlust in Prozent</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Siemens AG</td><td>716460</td><td>DE0007164600</td><td>10</td><td>180,00 €</td><td>214,35 €</td><td>2.143,50 €</td><td>+0,45 %</td><td>+343,50 €</td><td>+19,08 %</td></tr>
+      <tr><td>iShares Core MSCI World</td><td>A0RPWH</td><td>IE00B4L5Y983</td><td>25</td><td>78,20 €</td><td>92,15 €</td><td>2.303,75 €</td><td>-0,12 %</td><td>+348,75 €</td><td>+17,84 %</td></tr>
+    </tbody>
+  </table>
+  <div data-wf="leer">
+    <p>Ihr Depot ist leer.</p>
+    <button>Wertpapiere suchen</button>
+  </div>
+</section>

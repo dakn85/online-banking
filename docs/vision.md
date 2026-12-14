@@ -2,7 +2,7 @@
 
 ## Zweck
 
-Online-Banking der Aventa Bank für Privatkunden. Die Kundin meldet sich mit Kennung und PIN an, sieht auf dem Finanzstatus alle ihre Konten mit Saldo und ihr Gesamtvermögen, sieht zu jedem Konto die Umsätze, analysiert die Ausgaben ihres Girokontos eines Monats nach Kategorien, überweist von ihrem Girokonto, bucht Geld zwischen Girokonto und Tagesgeldkonto um, verwaltet Daueraufträge vom Girokonto, sperrt ihre Debitkarte vorübergehend oder endgültig, liest die Nachrichten der Bank in ihrem Postfach und ändert ihre persönlichen Daten mit TAN.
+Online-Banking der Aventa Bank für Privatkunden. Die Kundin meldet sich mit Kennung und PIN an, sieht auf dem Finanzstatus alle ihre Konten mit Saldo und ihr Gesamtvermögen, sieht zu jedem Konto die Umsätze, analysiert die Ausgaben ihres Girokontos eines Monats nach Kategorien, überweist von ihrem Girokonto, bucht Geld zwischen Girokonto und Tagesgeldkonto um, verwaltet Daueraufträge vom Girokonto, sperrt ihre Debitkarte vorübergehend oder endgültig, liest die Nachrichten der Bank in ihrem Postfach, ändert ihre persönlichen Daten mit TAN und sieht in ihrem Wertpapierdepot den Depotwert, die Veränderung heute, den Gewinn/Verlust gesamt und je Position die Werte.
 
 ## Stakeholder
 
@@ -31,6 +31,7 @@ Online-Banking der Aventa Bank für Privatkunden. Die Kundin meldet sich mit Ken
 | Z-15 | Persönliche Daten selbst aktuell halten | Anteil der mit richtiger TAN bestätigten Änderungen persönlicher Daten, die am Kunden gespeichert werden und für die geänderten Angaben eine Bestätigungsnachricht im Postfach auslösen | 100 % |
 | Z-16 | Kontoauszug je Monat als PDF | Anteil der Kontoauszug-Abrufe, deren PDF Anfangssaldo, Endsaldo und alle Umsätze des gewählten Monats des Kontos zeigt | 100 % |
 | Z-17 | Konten über eigene Namen unterscheiden | Anteil der Konten der Kundin, denen sie einen eigenen Namen gegeben hat und die der Finanzstatus in der Spalte „Eigener Name“ mit diesem Namen zeigt | 100 % |
+| Z-18 | Wertpapierdepot einsehen | Anteil der Depots, die die Maske Depot mit Depotwert, Veränderung heute in Euro und Prozent, Gewinn/Verlust gesamt in Euro und Prozent und je Position Wertpapier, Stück, Einstandskurs, aktuellem Kurs, Kurswert, Veränderung heute in Prozent und Gewinn/Verlust in Euro und Prozent zeigt | 100 % |
 
 ## Abgrenzung
 
@@ -47,6 +48,7 @@ Online-Banking der Aventa Bank für Privatkunden. Die Kundin meldet sich mit Ken
 - Debitkarte: nur Sperren, Entsperren und endgültiges Sperren durch die Kundin; keine Ersatzkarte, keine Benachrichtigung per E-Mail, SMS oder Push, keine automatische Entsperrung nach Zeit, keine Sperre durch Bank oder Support, keine Auswirkung der Sperre auf Zahlungen und Überweisungen, keine Kartenlimits und Kartenumsätze, keine Sperrhistorie.
 - Postfach: nur Nachrichten der Bank an die Kundin, die sie liest, wieder als ungelesen markiert und löscht; kein Erstellen oder Versenden durch die Bank (ausgenommen die Bestätigungsnachricht nach einer Änderung der persönlichen Daten), keine Antworten der Kundin, kein Markieren mehrerer Nachrichten auf einmal, keine Historie des Lesestatus, keine Benachrichtigung per E-Mail oder Push, keine Suche, kein Filter, kein Archiv, keine Anhänge und kein automatisches Löschen.
 - Persönliche Daten: nur Anschrift in Deutschland, E-Mail-Adresse und Telefonnummer; kein Ändern von Name, Kennung oder PIN, keine echten TAN-Verfahren (die TAN ist ein Mock), keine Prüfung der neuen E-Mail-Adresse oder Telefonnummer durch Link oder Code, keine Historie der Änderungen, keine Benachrichtigung per E-Mail oder SMS; die Bestätigungsnachricht legt das Postfach auf, in dem die Kundin sie liest und löscht.
+- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; einen Börsenanschluss gibt es nicht, der Dienst führt Wertpapiere und Kurse als Demo-Daten und simuliert die Kursbewegung; die Ordererfassung mit „Kaufen“ und „Verkaufen“, die Wertpapiersuche (PK-191) und das Wertpapierdetail (PK-192) folgen in eigenen Stories; Depot-Eröffnung und Verwaltung, Buchungen über das Verrechnungskonto (das Girokonto der Kundin), Benachrichtigungen zu Kursänderungen und eine Kurshistorie über ein Jahr hinaus folgen später.
 
 ## Systemkontext
 
