@@ -25,6 +25,7 @@ Lastverhalten zum Handelsstart: Eigene Story
 | Element | Änderung | Zusammenfassung |
 |---|---|---|
 | Demo-Testdaten zurücksetzen (nur Testbetrieb) | Geändert | Beschreibung geändert |
+| Lastdaten zurücksetzen (nur Testbetrieb) | Geändert | Beschreibung geändert |
 | Wertpapierdepot der angemeldeten Kundin mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und Positionen | Neu | Endpunkt neu |
 | Depot | Neu | Schema neu, Maske neu |
 | Depotposition | Neu | Schema neu, Entität neu |
@@ -39,17 +40,10 @@ Lastverhalten zum Handelsstart: Eigene Story
 | BR-0118 Depotwert, Veränderung heute und Gewinn/Verlust | Neu | Neu in UC-027 |
 | Vision | Geändert | Abschnitt „Zweck“ geändert, Abschnitt „Ziele“ geändert, Abschnitt „Abgrenzung“ geändert |
 
-## Akzeptanztests
-
-- `acceptance/specs/depot.spec`: Das Depot ist ohne Anmeldung nicht erreichbar
-- `acceptance/specs/depot.spec`: Das Depot zeigt Depotwert, Kennzahlen und je Position die Werte
-- `acceptance/specs/depot.spec`: Der Test-Reset setzt die Kurse auf den festen Ausgangsstand und hält sie an
-- `acceptance/specs/depot.spec`: Ein Depot ohne Position zeigt den Depotwert 0,00 € und den Hinweis mit dem Weg zur Suche
-- `acceptance/specs/depot.spec`: GET /api/depot ohne Anmeldung wird mit 401 abgelehnt
-
 ## Aufgaben für die Umsetzung
 
 - [ ] Demo-Testdaten zurücksetzen (nur Testbetrieb): Beschreibung geändert
+- [ ] Lastdaten zurücksetzen (nur Testbetrieb): Beschreibung geändert
 - [ ] Wertpapierdepot der angemeldeten Kundin mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und Positionen: Endpunkt neu
 - [ ] Depot: Schema neu
 - [ ] Depotposition: Schema neu
