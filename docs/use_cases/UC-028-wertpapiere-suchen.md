@@ -20,13 +20,13 @@
 2. Die Kundin gibt im Suchfeld mindestens zwei Zeichen ein.
 3. Das System sucht im festen Angebot handelbarer Aktien und ETFs als Teilzeichenfolge in Name, WKN oder ISIN, ohne Rücksicht auf Groß- und Kleinschreibung und ohne die Randleerzeichen des Suchbegriffs (BR-0119); die Seite ruft dafür GET /api/wertpapiere mit dem Suchbegriff auf.
 4. Das System zeigt die Treffer nach Name sortiert, je Treffer Name, Art, WKN, ISIN, aktuellen Kurs und Veränderung heute in Prozent; die Kurse laufen im Takt von 5 Sekunden mit (BR-0117), die Veränderung heute ist gerechnet wie im Depot (BR-0118).
-5. Die Kundin wählt einen Treffer und öffnet sein Wertpapierdetail (PK-192).
+5. Die Kundin öffnet das Wertpapierdetail eines Treffers (PK-192) mit „Öffnen“ oder einem Klick auf die Zeile.
 
 ## Alternativabläufe
 
 ### A1: Weniger als zwei Zeichen im Suchfeld
 
-**Auslöser:** Im Suchfeld stehen weniger als zwei Zeichen. (Schritt 2).  
+**Auslöser:** Im Suchfeld stehen weniger als zwei Zeichen ohne Randleerzeichen (Schritt 2).  
 **Ablauf:**
 
 1. Das System zeigt keinen Treffer und den Hinweis „Bitte geben Sie mindestens zwei Zeichen ein.“; die Seite fragt die Schnittstelle nicht ab.
@@ -35,7 +35,7 @@
 
 ### A2: Kein Treffer
 
-**Auslöser:** Der Suchbegriff passt auf kein Wertpapier des festen Angebots. (Schritt 4).  
+**Auslöser:** Der Suchbegriff passt auf kein Wertpapier des festen Angebots (Schritt 4).  
 **Ablauf:**
 
 1. Das System zeigt keinen Treffer und den Hinweis „Kein Wertpapier gefunden.“
@@ -44,10 +44,10 @@
 
 ### A3: Keine gültige Sitzung
 
-**Auslöser:** Es besteht keine gültige Sitzung, etwa weil sie abgelaufen ist. (Schritt 1).  
+**Auslöser:** Es besteht keine gültige Sitzung, etwa weil sie abgelaufen ist (Schritt 1).  
 **Ablauf:**
 
-1. Der Dienst antwortet auf GET /api/wertpapiere mit 401; die Seite leitet auf die Anmeldeseite um.
+1. Beim Öffnen der Seite /wertpapiere leitet das System auf die Anmeldeseite um; läuft die Sitzung ab, während die Seite offen ist, antwortet der Dienst auf GET /api/wertpapiere mit 401 und die Seite leitet auf die Anmeldeseite um.
 
 **Danach:** weiter mit Schritt 1
 
@@ -68,7 +68,7 @@ sequenceDiagram
     else keine gültige Sitzung
         ob-->>kundin: 401, die Seite leitet auf die Anmeldeseite um
     end
-    kundin->>ob: wählt einen Treffer und öffnet das Wertpapierdetail
+    kundin->>ob: öffnet das Wertpapierdetail eines Treffers mit „Öffnen“
 ```
 
 ## Nachbedingungen
