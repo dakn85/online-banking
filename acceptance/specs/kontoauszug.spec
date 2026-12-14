@@ -5,7 +5,7 @@
 Tags: UC-024, PK-62, BR-0098
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin öffnet den Kontoauszug
 * Die Kundin lädt den Kontoauszug für den Monat "2026-06" herunter
@@ -19,11 +19,11 @@ Tags: UC-024, PK-62, BR-0098
 Tags: UC-024, PK-62, BR-0098
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin öffnet den Kontoauszug
 * Die Kundin lädt den Kontoauszug für den Monat "2026-02" herunter
-* Der Kontoauszug zeigt im Kopf Kontoname "Girokonto", IBAN "DE02 5001 0517 5407 3249 11" und Monat "2026-02"
+* Der Kontoauszug zeigt im Kopf Kontoname "Girokonto", IBAN "{{IBAN_GIRO_LENA}}" und Monat "2026-02"
 * Der Kontoauszug zeigt Anfangssaldo "-351,90 €" und Endsaldo "2.190,10 €"
 * Der Kontoauszug zeigt die Zeilen
 | Buchungstag | Gegenpartei            | Verwendungszweck | Betrag     | Saldo danach |
@@ -37,7 +37,7 @@ Tags: UC-024, PK-62, BR-0098
 Tags: UC-024, PK-62, BR-0098
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin öffnet den Kontoauszug
 * Die Kundin lädt den Kontoauszug für den Monat "2025-12" herunter
@@ -51,7 +51,7 @@ Tags: UC-024, PK-62, BR-0098
 Tags: UC-024, PK-62, BR-0098
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
 * Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung ausgeführt."
@@ -69,7 +69,7 @@ Tags: UC-024, PK-62, BR-0098
 Tags: UC-024, PK-62, BR-0011
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet den Kontoauszug des Kontos mit der IBAN "DE00 1234 5678 9012 3456 78"
 * Die Kundin lädt den Kontoauszug für den Monat "in 1 Monat" herunter
 * Der Kontoauszug wird mit dem Status "404" und der Meldung "Das Konto wurde nicht gefunden." abgelehnt
@@ -79,7 +79,7 @@ Tags: UC-024, PK-62, BR-0011
 Tags: UC-024, PK-62
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin öffnet den Kontoauszug
 * Die Kundin lädt den Kontoauszug für den Monat "in 1 Monat" herunter
@@ -105,18 +105,18 @@ Tags: UC-024, PK-62, NFR-001
 Tags: UC-024, PK-62
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin öffnet den Kontoauszug
 * Die Kundin lädt den Kontoauszug für den Monat "2026-02" herunter
-* Der Download hat den Dateinamen "Kontoauszug_DE02500105175407324911_2026-02.pdf"
+* Der Download hat den Dateinamen "Kontoauszug_{{IBAN_GIRO_LENA}}_2026-02.pdf"
 
 ## Die Kreditkarte zeigt einen negativen Anfangssaldo aus dem Saldo vor dem ersten Umsatz
 
 Tags: UC-024, PK-62, BR-0098
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Kreditkarte"
 * Die Kundin öffnet den Kontoauszug
 * Die Kundin lädt den Kontoauszug für den Monat "2026-02" herunter
@@ -133,7 +133,7 @@ Tags: UC-024, PK-62, BR-0098
 Tags: UC-024, PK-62, BR-0098
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin öffnet den Kontoauszug
 * Die Kundin lädt den Kontoauszug für den Monat "2026-01" herunter
@@ -148,7 +148,7 @@ Tags: UC-024, PK-62, BR-0098
 Tags: UC-024, PK-62
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin öffnet den Kontoauszug
 * Der Kontoauszug-Dienst antwortet mit einem Fehler
@@ -160,7 +160,7 @@ Tags: UC-024, PK-62
 Tags: UC-024, PK-62
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin öffnet den Kontoauszug
 * Die Sitzung der Kundin ist abgelaufen
