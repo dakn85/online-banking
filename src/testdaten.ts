@@ -1,17 +1,18 @@
 /* Testbetrieb (ADR-002): Ausgangsstand der Demo-Kundinnen und, getrennt davon, Lastkunden für Lasttests.
    Der Demo-Reset berührt keine Lastkunden, der Last-Reset keine Demo-Kundinnen; so stören sich ein Akzeptanzlauf und ein Lastlauf nicht. */
-import { ausgangsstandSetzen, zuruecksetzen as kontenZuruecksetzen } from './konten';
+import { abfrage, mitDatenbank, nachDemZuruecksetzen, zuruecksetzen as datenbankZuruecksetzen } from './datenbank';
+import { ausgangsstandSetzen, Konto, zuruecksetzen as kontenZuruecksetzen } from './konten';
 import { Auswahl, istDemokunde, istLastkunde, Kunde, kundenHinzufuegen, LAST_PRAEFIX } from './kunden';
 import { beendenFuer } from './sitzung';
 import { zuruecksetzen as auftraegeZuruecksetzen } from './ueberweisung';
 import { zuruecksetzen as umbuchungenZuruecksetzen } from './umbuchung';
-import { zuruecksetzen as umsaetzeZuruecksetzen } from './umsaetze';
+import { ausgangsstandVon, einspielen, zuruecksetzen as umsaetzeZuruecksetzen } from './umsaetze';
 import { zuruecksetzen as vorlagenZuruecksetzen } from './empfaengervorlagen';
 import { zuruecksetzen as tageslimitZuruecksetzen } from './tageslimit';
 import { zuruecksetzen as dauerauftraegeZuruecksetzen } from './dauerauftraege';
 import { zuruecksetzen as karteZuruecksetzen } from './debitkarte';
 import { zuruecksetzen as nachrichtenZuruecksetzen } from './nachrichten';
-import { zuruecksetzen as kundendatenZuruecksetzen } from './kundendaten';
+import { lastkunde, zuruecksetzen as kundendatenZuruecksetzen } from './kundendaten';
 
 export const LASTKUNDEN_ANZAHL = 300;
 /** Öffentliche Testdaten: die PIN aller Lastkunden, wenn LASTTEST_PIN nicht gesetzt ist. */
@@ -40,41 +41,75 @@ export function deutscheIban(blz: string, kontonummer: string): string {
 export const lastIban = (nr: number) => deutscheIban(BLZ, String(9900000000 + nr));
 
 /** Demo-Reset (POST /api/test/reset): Sitzungen, Konten, Umsätze, Aufträge, Vorlagen und Tageslimits der Demo-Kundinnen. */
-export function demoZuruecksetzen(): void {
-  zuruecksetzenFuer(istDemokunde);
+export function demoZuruecksetzen(): Promise<void> {
+  return zuruecksetzenFuer(istDemokunde);
 }
 
 /** Last-Reset (POST /api/test/lasttest/reset): dasselbe nur für die Lastkunden. */
-export function lastdatenZuruecksetzen(): void {
-  zuruecksetzenFuer(istLastkunde);
+export function lastdatenZuruecksetzen(): Promise<void> {
+  return zuruecksetzenFuer(istLastkunde);
 }
 
-function zuruecksetzenFuer(auswahl: Auswahl): void {
+async function zuruecksetzenFuer(auswahl: Auswahl): Promise<void> {
   beendenFuer(auswahl);
-  kontenZuruecksetzen(auswahl);
-  auftraegeZuruecksetzen(auswahl); // ausgeführte und vorgemerkte Aufträge samt verbrauchter Auftrags-Kennungen
-  umbuchungenZuruecksetzen(auswahl); // ausgeführte Umbuchungen samt Auftrags-Kennungen
-  umsaetzeZuruecksetzen(auswahl); // nach den Konten: der Saldo danach ergibt sich aus dem Kontosaldo
-  vorlagenZuruecksetzen(auswahl);
-  tageslimitZuruecksetzen(auswahl);
-  dauerauftraegeZuruecksetzen(auswahl); // nach den Konten: das Auftraggeberkonto ist das Girokonto
-  karteZuruecksetzen(auswahl);
-  nachrichtenZuruecksetzen(auswahl);
-  kundendatenZuruecksetzen(auswahl);
+  // Mit Datenbank: die Kundinnen der Gruppe mit allem, was an ihnen hängt, löschen und neu einspielen (Lastkunden: lastkundenEinspielen).
+  if (mitDatenbank) return datenbankZuruecksetzen(auswahl);
+  await kontenZuruecksetzen(auswahl);
+  await auftraegeZuruecksetzen(auswahl); // ausgeführte und vorgemerkte Aufträge samt verbrauchter Auftrags-Kennungen
+  await umbuchungenZuruecksetzen(auswahl); // ausgeführte Umbuchungen samt Auftrags-Kennungen
+  await umsaetzeZuruecksetzen(auswahl); // nach den Konten: der Saldo danach ergibt sich aus dem Kontosaldo
+  await vorlagenZuruecksetzen(auswahl);
+  await tageslimitZuruecksetzen(auswahl);
+  await dauerauftraegeZuruecksetzen(auswahl); // nach den Konten: das Auftraggeberkonto ist das Girokonto
+  await karteZuruecksetzen(auswahl);
+  await nachrichtenZuruecksetzen(auswahl);
+  await kundendatenZuruecksetzen(auswahl);
 }
+
+/** Die Lastkunden mit ihrem Girokonto im Ausgangsstand. */
+function lastbestand(pin: string): { kunde: Kunde; konto: Konto }[] {
+  return Array.from({ length: LASTKUNDEN_ANZAHL }, (_, i) => {
+    const nr = i + 1;
+    const nummer = String(nr).padStart(3, '0');
+    return {
+      kunde: { kennung: lastKennung(nr), pin, vorname: 'Last', nachname: `Test ${nummer}`, kundennummer: `L-000 ${nummer}`, speichergrenze: LAST_SPEICHERGRENZE },
+      konto: { kontoname: 'Girokonto', art: 'Girokonto', iban: lastIban(nr), saldo: LAST_SALDO, waehrung: 'EUR', dispositionsrahmen: LAST_DISPOSITIONSRAHMEN },
+    };
+  });
+}
+
+/** Mit Datenbank: PIN der angelegten Lastkunden; der Last-Reset legt sie damit neu an. Ohne angelegte Lastkunden undefined. */
+let lastPin: string | undefined;
+
+/** Mit Datenbank: legt die Lastkunden mit Konto, persönlichen Daten und Ausgangsumsätzen als Zeilen an. */
+async function lastkundenEinspielen(pin: string): Promise<void> {
+  const bestand = lastbestand(pin);
+  const kunden = bestand.map(b => ({ ...b.kunde, ...lastkunde(b.kunde.kennung) }));
+  const spalte = <T, K extends keyof T>(liste: T[], feld: K) => liste.map(z => z[feld]);
+  await abfrage(`INSERT INTO kunde (kennung, pin, vorname, nachname, kundennummer, speichergrenze, strasse, postleitzahl, ort, email, telefonnummer)
+    SELECT * FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::text[], $6::integer[], $7::text[], $8::text[], $9::text[], $10::text[], $11::text[])`,
+  (['kennung', 'pin', 'vorname', 'nachname', 'kundennummer', 'speichergrenze', 'strasse', 'postleitzahl', 'ort', 'email', 'telefonnummer'] as const)
+    .map(feld => spalte(kunden, feld)));
+  const konten = bestand.map(b => ({ ...b.konto, kennung: b.kunde.kennung }));
+  await abfrage(`INSERT INTO konto (iban, kennung, kontoname, art, saldo, waehrung, dispositionsrahmen)
+    SELECT * FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::numeric[], $6::text[], $7::numeric[])`,
+  (['iban', 'kennung', 'kontoname', 'art', 'saldo', 'waehrung', 'dispositionsrahmen'] as const).map(feld => spalte(konten, feld)));
+  await einspielen(bestand.flatMap(({ kunde, konto }) => ausgangsstandVon(kunde.kennung, konto.iban, konto.saldo).map(umsatz => ({ iban: konto.iban, umsatz }))));
+}
+
+nachDemZuruecksetzen(async auswahl => {
+  if (lastPin !== undefined && auswahl(lastKennung(1))) await lastkundenEinspielen(lastPin);
+});
 
 /** Legt im Testbetrieb die Lastkunden mit einem Girokonto und dessen Ausgangsumsätzen an (umsaetze.ts, lastumsaetze). */
-export function lastkundenAnlegen(pin: string = LASTTEST_PIN_STANDARD): Kunde[] {
-  const kunden: Kunde[] = [];
-  for (let nr = 1; nr <= LASTKUNDEN_ANZAHL; nr++) {
-    const kennung = lastKennung(nr);
-    const nummer = String(nr).padStart(3, '0');
-    kunden.push({ kennung, pin, vorname: 'Last', nachname: `Test ${nummer}`, kundennummer: `L-000 ${nummer}`, speichergrenze: LAST_SPEICHERGRENZE });
-    ausgangsstandSetzen(kennung, [
-      { kontoname: 'Girokonto', art: 'Girokonto', iban: lastIban(nr), saldo: LAST_SALDO, waehrung: 'EUR', dispositionsrahmen: LAST_DISPOSITIONSRAHMEN },
-    ]);
+export async function lastkundenAnlegen(pin: string = LASTTEST_PIN_STANDARD): Promise<Kunde[]> {
+  const bestand = lastbestand(pin);
+  if (mitDatenbank) {
+    lastPin = pin;
+  } else {
+    for (const { kunde, konto } of bestand) ausgangsstandSetzen(kunde.kennung, [konto]);
+    kundenHinzufuegen(bestand.map(b => b.kunde));
   }
-  kundenHinzufuegen(kunden);
-  lastdatenZuruecksetzen();
-  return kunden;
+  await lastdatenZuruecksetzen();
+  return bestand.map(b => b.kunde);
 }
