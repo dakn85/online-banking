@@ -5,7 +5,7 @@
 Tags: UC-002, PK-2
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 
 ## Die Zusammenfassung zeigt die erfasste Überweisung vor dem Absenden
@@ -13,7 +13,7 @@ Tags: UC-002, PK-2
 Tags: UC-002, PK-2
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
 
@@ -22,7 +22,7 @@ Tags: UC-002, PK-2
 Tags: UC-002, PK-2
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
 * Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung ausgeführt."
@@ -34,7 +34,7 @@ Tags: UC-002, PK-2
 Tags: UC-002, PK-2
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
 * Die Kundin bestätigt die Überweisung "2" Mal und sieht die Meldung "Überweisung ausgeführt."
@@ -45,7 +45,7 @@ Tags: UC-002, PK-2
 Tags: UC-002, PK-2
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE00 1234 5678 9012 3456 78", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und wählt „Weiter“
 * Die Überweisung zeigt die Meldung "Die IBAN ist ungültig oder gehört zu keinem SEPA-Land."
@@ -55,7 +55,7 @@ Tags: UC-002, PK-2
 Tags: UC-002, PK-2, BR-0004
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "3.200,00 €", Verwendungszweck "Rechnung 4711" und wählt „Weiter“
 * Die Überweisung zeigt die Meldung "Der Betrag übersteigt den verfügbaren Betrag des Girokontos."
@@ -65,7 +65,7 @@ Tags: UC-002, PK-2, BR-0004
 Tags: UC-002, PK-3, BR-0003
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "TR33 0006 1005 1978 6457 8413 26", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und wählt „Weiter“
 * Die Überweisung zeigt die Meldung "Die IBAN ist ungültig oder gehört zu keinem SEPA-Land."
@@ -76,7 +76,7 @@ Tags: UC-002, PK-3, BR-0003
 Tags: UC-002, PK-3, BR-0003
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE93 3704 0044 05", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und wählt „Weiter“
 * Die Überweisung zeigt die Meldung "Die IBAN ist ungültig oder gehört zu keinem SEPA-Land."
@@ -86,7 +86,7 @@ Tags: UC-002, PK-3, BR-0003
 Tags: UC-002, PK-7
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin legt die Vorlage "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00" und Verwendungszweck "Rechnung 4711" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin wählt in der Überweisung die Vorlage "Möbel Nord GmbH" und sieht Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00" und Verwendungszweck "Rechnung 4711"
@@ -96,7 +96,7 @@ Tags: UC-002, PK-7
 Tags: UC-002, PK-7, BR-0017
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin legt die Vorlage "Hausverwaltung Weber" mit IBAN "DE44 5001 0517 5407 3249 31" ohne Verwendungszweck an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin wählt in der Überweisung die Vorlage "Hausverwaltung Weber" und sieht Empfänger "Hausverwaltung Weber", IBAN "DE44 5001 0517 5407 3249 31" und einen leeren Verwendungszweck
@@ -106,7 +106,7 @@ Tags: UC-002, PK-7, BR-0017
 Tags: UC-002, PK-43
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "0,09 €", Verwendungszweck "Rechnung 4711" und wählt „Weiter“
 * Die Überweisung zeigt die Meldung "Der Betrag muss mindestens 0,10 € betragen."
@@ -117,7 +117,7 @@ Tags: UC-002, PK-43
 Tags: UC-002, PK-43
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "0,10 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
 
@@ -126,7 +126,7 @@ Tags: UC-002, PK-43
 Tags: UC-002, PK-60, BR-0070
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Tageslimit
 * Die Kundin setzt das Tageslimit auf "100,00"
 * Die Kundin öffnet die Überweisung vom Girokonto
@@ -141,7 +141,7 @@ Tags: UC-002, PK-60, BR-0070
 Tags: UC-002, PK-60, BR-0070
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Tageslimit
 * Die Kundin setzt das Tageslimit auf "100,00"
 * Die Kundin öffnet die Überweisung vom Girokonto
@@ -157,7 +157,7 @@ Tags: UC-002, PK-60, BR-0070
 Tags: UC-002, PK-60, BR-0070
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Tageslimit
 * Die Kundin setzt das Tageslimit auf "0,00"
 * Die Kundin öffnet die Überweisung vom Girokonto
@@ -170,7 +170,7 @@ Tags: UC-002, PK-60, BR-0070
 Tags: UC-002, PK-60, BR-0070
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Tageslimit
 * Die Kundin setzt das Tageslimit auf "100,00"
 * Die Kundin öffnet die Überweisung vom Girokonto
@@ -183,7 +183,7 @@ Tags: UC-002, PK-60, BR-0070
 Tags: UC-002, PK-60, BR-0070
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Tageslimit
 * Die Kundin setzt das Tageslimit auf "100,00"
 * Die Kundin öffnet die Überweisung vom Girokonto
@@ -198,7 +198,7 @@ Tags: UC-002, PK-60, BR-0070
 Tags: UC-002, PK-60, BR-0070
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
 * Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung ausgeführt."
@@ -214,7 +214,7 @@ Tags: UC-002, PK-60, BR-0070
 Tags: UC-002, PK-60, BR-0070, BR-0005
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Tageslimit
 * Die Kundin setzt das Tageslimit auf "50,00"
 * Die Kundin öffnet die Überweisung vom Girokonto
@@ -226,7 +226,7 @@ Tags: UC-002, PK-60, BR-0070, BR-0005
 Tags: UC-002, PK-60, BR-0004, BR-0070
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Tageslimit
 * Die Kundin setzt das Tageslimit auf "100,00"
 * Die Kundin öffnet die Überweisung vom Girokonto
@@ -239,7 +239,7 @@ Tags: UC-002, PK-60, BR-0004, BR-0070
 Tags: UC-002, PK-60, BR-0004, BR-0070
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Tageslimit
 * Die Kundin setzt das Tageslimit auf "100,00"
 * Die Kundin führt die Überweisung an "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00" und Betrag "3.200,00" direkt beim Dienst aus und der Dienst antwortet mit dem Status "422" und der Meldung "Der Betrag übersteigt den verfügbaren Betrag des Girokontos."
