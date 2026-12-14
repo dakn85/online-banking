@@ -188,3 +188,14 @@ export function kursstand(isin: string, jetzt = Date.now()): Kursstand | undefin
   }
   return stand.kurse.get(isin);
 }
+
+/**
+ * BR-0119: Wertpapiere, deren Name, WKN oder ISIN den Suchbegriff als Teilzeichenfolge enthält; Groß- und Kleinschreibung
+ * und Randleerzeichen des Suchbegriffs zählen nicht, Treffer nach Name. Der Dienst nimmt jeden Suchbegriff (die Maske fragt erst ab zwei Zeichen).
+ */
+export function suchen(suchbegriff: string): Wertpapier[] {
+  const gesucht = suchbegriff.trim().toLocaleLowerCase('de');
+  return angebot()
+    .filter(w => [w.name, w.wkn, w.isin].some(f => f.toLocaleLowerCase('de').includes(gesucht)))
+    .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+}

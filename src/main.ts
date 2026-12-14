@@ -16,6 +16,7 @@ import * as nachrichten from './nachrichten';
 import * as kundendaten from './kundendaten';
 import { angemeldeterKunde, anlegen, beenden, nurAngemeldet } from './sitzung';
 import { depotVon } from './depot';
+import { trefferVon } from './wertpapiersuche';
 import { demoZuruecksetzen, lastdatenZuruecksetzen, lastkundenAnlegen } from './testdaten';
 import { beenden as datenbankBeenden, DatenbankNichtErreichbar, mitDatenbank, UngueltigerWert, vorbereiten } from './datenbank';
 
@@ -66,6 +67,11 @@ app.get('/api/sitzung', nurAngemeldet('api'), asynchron(async (_req, res) => {
 app.get('/api/depot', nurAngemeldet('api'), asynchron(async (_req, res) => {
   res.json(await depotVon(res.locals.kunde.kennung));
 }));
+
+// UC-028: Wertpapiersuche im festen Angebot nach Name, WKN oder ISIN (BR-0119); der Dienst nimmt jeden Suchbegriff.
+app.get('/api/wertpapiere', nurAngemeldet('api'), (req, res) => {
+  res.json(trefferVon(typeof req.query.q === 'string' ? req.query.q : ''));
+});
 
 // UC-001: Finanzstatus der angemeldeten Kundin, nur ihre Konten
 app.get('/api/konten', nurAngemeldet('api'), asynchron(async (_req, res) => {
@@ -364,7 +370,7 @@ app.get('/anmelden', asynchron(async (req, res) => {
   res.sendFile(join(oeffentlich, 'anmelden.html'));
 }));
 app.get('/', (_req, res) => res.redirect('/finanzstatus'));
-for (const seite of ['/finanzstatus', '/ueberweisung', '/umsaetze', '/empfaengervorlagen', '/tageslimit', '/dauerauftraege', '/umbuchung', '/vorgemerkte-ueberweisungen', '/debitkarte', '/ausgabenanalyse', '/postfach', '/kontoauszug', '/persoenliche-daten', '/depot']) {
+for (const seite of ['/finanzstatus', '/ueberweisung', '/umsaetze', '/empfaengervorlagen', '/tageslimit', '/dauerauftraege', '/umbuchung', '/vorgemerkte-ueberweisungen', '/debitkarte', '/ausgabenanalyse', '/postfach', '/kontoauszug', '/persoenliche-daten', '/depot', '/wertpapiere']) {
   app.get(seite, nurAngemeldet('seite'), (_req, res) => res.sendFile(join(oeffentlich, 'app.html')));
 }
 

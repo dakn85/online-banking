@@ -16,11 +16,11 @@
 
 ## Standardablauf
 
-1. Akteur öffnet die Maske Wertpapiersuche (Menüpunkt „Wertpapiersuche“, Seite /wertpapiere).
-2. Akteur gibt im Suchfeld mindestens zwei Zeichen ein.
-3. System sucht im festen Angebot handelbarer Aktien und ETFs als Teilzeichenfolge in Name, WKN oder ISIN, ohne Rücksicht auf Groß- und Kleinschreibung und ohne die Randleerzeichen des Suchbegriffs (BR-0119); die Seite ruft dafür GET /api/wertpapiere mit dem Suchbegriff auf.
-4. System zeigt die Treffer nach Name sortiert, je Treffer Name, Art, WKN, ISIN, aktuellen Kurs und Veränderung heute in Prozent; die Kurse laufen im Takt von 5 Sekunden mit (BR-0117), die Veränderung heute ist gerechnet wie im Depot (BR-0118).
-5. Akteur wählt einen Treffer und öffnet sein Wertpapierdetail (PK-192).
+1. Die Kundin öffnet die Maske Wertpapiersuche (Menüpunkt „Wertpapiersuche“, Seite /wertpapiere).
+2. Die Kundin gibt im Suchfeld mindestens zwei Zeichen ein.
+3. Das System sucht im festen Angebot handelbarer Aktien und ETFs als Teilzeichenfolge in Name, WKN oder ISIN, ohne Rücksicht auf Groß- und Kleinschreibung und ohne die Randleerzeichen des Suchbegriffs (BR-0119); die Seite ruft dafür GET /api/wertpapiere mit dem Suchbegriff auf.
+4. Das System zeigt die Treffer nach Name sortiert, je Treffer Name, Art, WKN, ISIN, aktuellen Kurs und Veränderung heute in Prozent; die Kurse laufen im Takt von 5 Sekunden mit (BR-0117), die Veränderung heute ist gerechnet wie im Depot (BR-0118).
+5. Die Kundin wählt einen Treffer und öffnet sein Wertpapierdetail (PK-192).
 
 ## Alternativabläufe
 
@@ -29,7 +29,7 @@
 **Auslöser:** Im Suchfeld stehen weniger als zwei Zeichen. (Schritt 2).  
 **Ablauf:**
 
-1. System zeigt keinen Treffer und den Hinweis „Bitte geben Sie mindestens zwei Zeichen ein.“; die Seite fragt die Schnittstelle nicht ab.
+1. Das System zeigt keinen Treffer und den Hinweis „Bitte geben Sie mindestens zwei Zeichen ein.“; die Seite fragt die Schnittstelle nicht ab.
 
 **Danach:** weiter mit Schritt 2
 
@@ -38,7 +38,7 @@
 **Auslöser:** Der Suchbegriff passt auf kein Wertpapier des festen Angebots. (Schritt 4).  
 **Ablauf:**
 
-1. System zeigt keinen Treffer und den Hinweis „Kein Wertpapier gefunden.“
+1. Das System zeigt keinen Treffer und den Hinweis „Kein Wertpapier gefunden.“
 
 **Danach:** weiter mit Schritt 2
 
@@ -47,27 +47,28 @@
 **Auslöser:** Es besteht keine gültige Sitzung, etwa weil sie abgelaufen ist. (Schritt 1).  
 **Ablauf:**
 
-1. System antwortet auf GET /api/wertpapiere mit 401; die Seite leitet auf die Anmeldeseite um.
+1. Der Dienst antwortet auf GET /api/wertpapiere mit 401; die Seite leitet auf die Anmeldeseite um.
 
 **Danach:** weiter mit Schritt 1
 
 ## Sequenzdiagramm
 
 ```mermaid
-actor kundin as Privatkundin
-participant ob as Online-Banking
-kundin->>ob: öffnet die Maske Wertpapiersuche
-kundin->>ob: gibt mindestens zwei Zeichen ein
-ob->>ob: GET /api/wertpapiere?q=<Suchbegriff>
-ob-->>kundin: Treffer nach Name sortiert, je Treffer Name, Art, WKN, ISIN, Kurs und Veränderung heute in Prozent
-alt weniger als zwei Zeichen
-  ob-->>kundin: Hinweis „Bitte geben Sie mindestens zwei Zeichen ein.“
-else kein Treffer
-  ob-->>kundin: Hinweis „Kein Wertpapier gefunden.“
-else keine gültige Sitzung
-  ob-->>kundin: 401, die Seite leitet auf die Anmeldeseite um
-end
-kundin->>ob: wählt einen Treffer und öffnet das Wertpapierdetail
+sequenceDiagram
+    actor kundin as Privatkundin
+    participant ob as Online-Banking
+    kundin->>ob: öffnet die Maske Wertpapiersuche
+    kundin->>ob: gibt mindestens zwei Zeichen ein
+    ob->>ob: GET /api/wertpapiere?q=<Suchbegriff>
+    ob-->>kundin: Treffer nach Name sortiert, je Treffer Name, Art, WKN, ISIN, Kurs und Veränderung heute in Prozent
+    alt weniger als zwei Zeichen
+        ob-->>kundin: Hinweis „Bitte geben Sie mindestens zwei Zeichen ein.“
+    else kein Treffer
+        ob-->>kundin: Hinweis „Kein Wertpapier gefunden.“
+    else keine gültige Sitzung
+        ob-->>kundin: 401, die Seite leitet auf die Anmeldeseite um
+    end
+    kundin->>ob: wählt einen Treffer und öffnet das Wertpapierdetail
 ```
 
 ## Nachbedingungen
