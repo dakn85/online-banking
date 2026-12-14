@@ -5,7 +5,7 @@
 Tags: UC-002, PK-53
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und Ausführungstag "in 5 Tagen" und wählt „Weiter“
 * Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung vorgemerkt."
@@ -16,7 +16,7 @@ Tags: UC-002, PK-53
 Tags: UC-002, PK-53, BR-0079
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und Ausführungstag "heute" und wählt „Weiter“
 * Die Überweisung zeigt die Meldung "Der Ausführungstag muss zwischen morgen und 365 Tagen ab heute liegen."
@@ -27,7 +27,7 @@ Tags: UC-002, PK-53, BR-0079
 Tags: UC-002, PK-53, BR-0079
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und Ausführungstag "in 365 Tagen" und wählt „Weiter“
 * Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung vorgemerkt."
@@ -37,7 +37,7 @@ Tags: UC-002, PK-53, BR-0079
 Tags: UC-002, PK-53, BR-0005
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und Ausführungstag "in 5 Tagen" und wählt „Weiter“
 * Die Kundin bestätigt die Überweisung "2" Mal und sieht die Meldung "Überweisung vorgemerkt."
@@ -50,7 +50,7 @@ Tags: UC-002, PK-53, BR-0005
 Tags: UC-002, PK-53, BR-0003
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die angemeldete Kundin ruft "POST /api/terminueberweisungen" mit den Angaben auf und erhält den Status "400"
 | feld            | wert                        |
 |-----------------|-----------------------------|
@@ -68,7 +68,7 @@ Tags: UC-002, PK-53
 Tags: UC-002, PK-53, BR-0007
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die angemeldete Kundin ruft "POST /api/terminueberweisungen" mit den Angaben auf und erhält den Status "403"
 | feld             | wert                        |
 |------------------|-----------------------------|
@@ -80,7 +80,7 @@ Tags: UC-002, PK-53, BR-0007
 Tags: UC-002, PK-53, BR-0004
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die angemeldete Kundin ruft "POST /api/terminueberweisungen" mit den Angaben auf und erhält den Status "422"
 | feld            | wert       |
 |-----------------|------------|
@@ -92,7 +92,7 @@ Tags: UC-002, PK-53, BR-0004
 Tags: UC-002, PK-53, BR-0079
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die angemeldete Kundin ruft "POST /api/terminueberweisungen" mit den Angaben auf und erhält den Status "422"
 | feld            | wert  |
 |-----------------|-------|
@@ -103,7 +103,7 @@ Tags: UC-002, PK-53, BR-0079
 Tags: UC-002, PK-53, BR-0079
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die angemeldete Kundin ruft "POST /api/terminueberweisungen" mit den Angaben auf und erhält den Status "201"
 | feld            | wert   |
 |-----------------|--------|
@@ -114,7 +114,7 @@ Tags: UC-002, PK-53, BR-0079
 Tags: UC-002, PK-53
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die angemeldete Kundin ruft "POST /api/terminueberweisungen" mit den Angaben auf und erhält den Status "400"
 | feld            | wert       |
 |-----------------|------------|
@@ -125,7 +125,7 @@ Tags: UC-002, PK-53
 Tags: UC-002, PK-53, BR-0005
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die angemeldete Kundin ruft "POST /api/terminueberweisungen" mit den Angaben auf und erhält den Status "201"
 | feld            | wert         |
 |-----------------|--------------|
@@ -144,7 +144,7 @@ Tags: UC-002, PK-53, BR-0005
 Tags: UC-002, PK-53, BR-0079
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die angemeldete Kundin ruft "POST /api/terminueberweisungen" mit den Angaben auf und erhält den Status "422"
 | feld            | wert         |
 |-----------------|--------------|
@@ -155,7 +155,7 @@ Tags: UC-002, PK-53, BR-0079
 Tags: UC-002, PK-53, BR-0070
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Tageslimit
 * Die Kundin setzt das Tageslimit auf "0,00 €"
 * Die Kundin öffnet die Überweisung vom Girokonto
@@ -167,7 +167,7 @@ Tags: UC-002, PK-53, BR-0070
 Tags: UC-002, PK-53
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Umsätze des Kontos "Girokonto"
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und Ausführungstag "in 5 Tagen" und wählt „Weiter“
@@ -180,7 +180,7 @@ Tags: UC-002, PK-53
 Tags: UC-002, PK-53
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und Ausführungstag "in 5 Tagen" und wählt „Weiter“
 * Die Zusammenfassung zeigt die Zeile "Ausführungstag" mit dem Wert "in 5 Tagen" im Format TT.MM.JJJJ
@@ -190,7 +190,7 @@ Tags: UC-002, PK-53
 Tags: UC-002, PK-53, BR-0005
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die angemeldete Kundin ruft "POST /api/terminueberweisungen" mit den Angaben auf und erhält den Status "201"
 | feld            | wert         |
 |-----------------|--------------|
