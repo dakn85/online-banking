@@ -22,6 +22,7 @@ erDiagram
     Wertpapierdepot |o--|| Konto : "verrechnet über"
     Depotposition }o--|| Wertpapierdepot : "gehört zu"
     Depotposition }o--|| Wertpapier : "bezieht sich auf"
+    Kursverlaufspunkt }o--|| Wertpapier : "bezieht sich auf"
 ```
 
 ## Entitäten
@@ -256,9 +257,15 @@ Ein Wertpapier des festen Angebots handelbarer Aktien und ETFs, das der Dienst a
 | name | Name des Wertpapiers, etwa „Quantis Software SE“ | String | 1..70 | Pflicht; Länge 1..70; Beispiel Quantis Software SE |
 | art | Art des Wertpapiers | String |  | Pflicht; Werte Aktie, ETF; Beispiel Aktie |
 | kurs | Aktueller Kurs in Euro; der Dienst bewegt ihn im Takt von 5 Sekunden und der Test-Reset setzt ihn auf den festen Ausgangsstand | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 176.30; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 176,30 € |
-| vortagesschluss | Schlusskurs des Vortags in Euro; Bezug für die Veränderung heute | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 173.85; höchstens zwei Nachkommastellen |
+| vortagesschluss | Schlusskurs des Vortags in Euro; Bezug für die Veränderung heute (BR-0118). Im Demo-Betrieb ist es der Kurs zu Beginn des Handelstags (0 Uhr in Frankfurt), den der Dienst aus der Zeit rechnet und nicht speichert (BR-0125) | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 173.85; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 173,85 € |
+| veraenderungHeuteProzent | Veränderung heute in Prozent: aktueller Kurs minus Vortagesschluss, bezogen auf den Vortagesschluss; der Dienst rechnet sie zu jedem Takt (BR-0118) und speichert sie nicht | Decimal |  | Pflicht; Beispiel 1.41; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Prozentzeichen, z. B. +1,41 % |
+| veraenderungHeuteEuro | Veränderung heute in Euro: aktueller Kurs minus Vortagesschluss (BR-0118); nicht gespeichert | Decimal |  | Pflicht; Beispiel 2.45; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Euro-Zeichen, z. B. +2,45 € |
+| geldkurs | Geldkurs in Euro: Kurs minus halbe Spanne, mindestens 0,01 € (BR-0125); nicht gespeichert | Decimal |  | Pflicht; Wertebereich mindestens 0.01; höchstens Briefkurs; Beispiel 176.21; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 176,21 € |
+| briefkurs | Briefkurs in Euro: Kurs plus halbe Spanne (BR-0125); nicht gespeichert | Decimal |  | Pflicht; Wertebereich größer 0; mindestens Geldkurs; Beispiel 176.39; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 176,39 € |
+| tageshoch | Höchster Kurs seit Beginn des Handelstags (0 Uhr in Frankfurt) in Euro (BR-0125); nicht gespeichert | Decimal |  | Pflicht; Wertebereich größer 0; mindestens aktueller Kurs; Beispiel 177.98; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 177,98 € |
+| tagestief | Niedrigster Kurs seit Beginn des Handelstags (0 Uhr in Frankfurt) in Euro (BR-0125); nicht gespeichert | Decimal |  | Pflicht; Wertebereich größer 0; höchstens aktueller Kurs; Beispiel 173.29; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 173,29 € |
 
-**Einschränkungen:** Der Dienst führt das feste Angebot handelbarer Aktien und ETFs mit festen Ausgangskursen als Demo-Daten (C-001). Die Kurse rechnet der Dienst zu jedem Takt aus der Zeit (BR-0117); gespeichert werden sie nicht.
+**Einschränkungen:** Der Dienst führt das feste Angebot handelbarer Aktien und ETFs mit festen Ausgangskursen als Demo-Daten (C-001). Die Kurse rechnet der Dienst zu jedem Takt aus der Zeit (BR-0117); gespeichert werden sie nicht. Geldkurs, Briefkurs, Tageshoch und Tagestief leitet er aus demselben simulierten Kursverlauf ab; gespeichert werden auch sie nicht.
 
 ### Wertpapierdepot
 
@@ -293,3 +300,14 @@ Eine Position im Wertpapierdepot der Kundin: ein Wertpapier mit Stück und Einst
 | gewinnVerlustProzent | Gewinn/Verlust in Prozent, bezogen auf den Einstandswert der Position, also Stück mal Einstandskurs | Decimal |  | Pflicht; Beispiel 23.46; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Prozentzeichen, z. B. +23,46 % |
 
 **Einschränkungen:** Je Depot und Wertpapier gibt es höchstens eine Position. Die Positionen stehen in der Reihenfolge, in der sie im Depot angelegt sind, und wechseln bei Kursänderungen nicht. Kurswert, Veränderung heute und Gewinn/Verlust werden bei jedem Abruf aus Stück, Einstandskurs und aktuellem Kurs neu berechnet.
+
+### Kursverlaufspunkt
+
+**Bereich:** Depot  
+
+Ein Punkt des Kursverlaufs eines Wertpapiers in einem Zeitraum 1T, 1W, 1M oder 1J (BR-0124): Zeitpunkt und Kurs. Auch Kurse vor dem Handelstag, bis 52 Wochen zurück, rechnet der Dienst mit derselben Kursbewegung aus der Zeit wie den aktuellen Kurs. Der Dienst rechnet die Punkte aus der Zeit wie die Kurse (BR-0117); gespeichert werden sie nicht.
+
+| Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
+|---|---|---|---|---|
+| zeit | Zeitpunkt des Punktes (Marktzeit) | DateTime |  | Pflicht; ISO-8601 mit Zeitzone; Beispiel 2026-12-16T13:00:00.000Z |
+| kurs | Kurs des Wertpapiers zu diesem Zeitpunkt in Euro | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 171.20; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 171,20 € |
