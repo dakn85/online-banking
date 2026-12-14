@@ -16,13 +16,13 @@ Alle Zugänge sind öffentliche Testdaten, es gibt noch kein Kernbanksystem.
 
 | Kennung | PIN | Wofür |
 |---|---|---|
-| `lena.hoffmann` | `24680` | Demo und Akzeptanztests: Girokonto, Kreditkarte, Demo-Umsätze |
-| `jonas.weber` | `13579` | Demo und Akzeptanztests: eigene Kopie von Lenas Konten (eigene IBANs), 50 Empfängervorlagen |
-| `lasttest-001` … `lasttest-300` | `LASTTEST_PIN`, Vorgabe `97531` | Lasttests, nur mit `TEST_MODE=1`: je ein Girokonto mit 10.000 € und Dispositionsrahmen 1.000 €, ohne Umsätze |
+| `lena.hoffmann` | `24680` | Demo und Akzeptanztests: Girokonto, Kreditkarte, Demo-Umsätze, Depot mit vier Positionen |
+| `jonas.weber` | `13579` | Demo und Akzeptanztests: eigene Kopie von Lenas Konten (eigene IBANs), 50 Empfängervorlagen, leeres Depot |
+| `lasttest-001` … `lasttest-300` | `LASTTEST_PIN`, Vorgabe `97531` | Lasttests, nur mit `TEST_MODE=1`: je ein Girokonto mit 10.000 € und Dispositionsrahmen 1.000 €, ohne Umsätze, im Depot dieselben Positionen wie Lena |
 
 Die Vorgabe-PIN der Lastkunden ist öffentlich und nur für die Testumgebung gedacht; wer sie dort ändern will, setzt `LASTTEST_PIN`. Ohne `TEST_MODE=1` gibt es die Lastkunden nicht.
 
-Im Testbetrieb setzt `POST /api/test/reset` nur die Demo-Kundinnen zurück (Akzeptanztests) und `POST /api/test/lasttest/reset` nur die Lastkunden (vor und nach einem Lastlauf); beide antworten mit 204 und lassen die andere Gruppe stehen. Für Lastkunden hält der Dienst je Konto die jüngsten 200 Umsätze und je Kundin die jüngsten 200 Auftrags-Kennungen. Sitzungen laufen nicht ab: Ein Lastskript meldet sich je virtuellem Nutzer einmal an (`POST /api/anmeldung`, Cookie `aventa_sitzung`), nicht je Iteration. Einzelheiten in `docs/architecture.md` unter „Testbetrieb und Daten je Kundin“.
+Im Testbetrieb setzt `POST /api/test/reset` nur die Demo-Kundinnen zurück (Akzeptanztests) und hält die Wertpapierkurse 15 Minuten auf ihrem Ausgangsstand (UC-027) und `POST /api/test/lasttest/reset` nur die Lastkunden (vor und nach einem Lastlauf); beide antworten mit 204 und lassen die andere Gruppe stehen. Für Lastkunden hält der Dienst je Konto die jüngsten 200 Umsätze und je Kundin die jüngsten 200 Auftrags-Kennungen. Sitzungen laufen nicht ab: Ein Lastskript meldet sich je virtuellem Nutzer einmal an (`POST /api/anmeldung`, Cookie `aventa_sitzung`), nicht je Iteration. Einzelheiten in `docs/architecture.md` unter „Testbetrieb und Daten je Kundin“.
 
 ## Datenbank
 

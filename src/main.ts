@@ -15,6 +15,7 @@ import * as debitkarte from './debitkarte';
 import * as nachrichten from './nachrichten';
 import * as kundendaten from './kundendaten';
 import { angemeldeterKunde, anlegen, beenden, nurAngemeldet } from './sitzung';
+import { depotVon } from './depot';
 import { demoZuruecksetzen, lastdatenZuruecksetzen, lastkundenAnlegen } from './testdaten';
 import { beenden as datenbankBeenden, DatenbankNichtErreichbar, mitDatenbank, UngueltigerWert, vorbereiten } from './datenbank';
 
@@ -59,6 +60,11 @@ app.post('/api/abmeldung', (req, res) => {
 app.get('/api/sitzung', nurAngemeldet('api'), asynchron(async (_req, res) => {
   const k = res.locals.kunde;
   res.json({ vorname: k.vorname, nachname: k.nachname, kundennummer: k.kundennummer });
+}));
+
+// UC-027: Wertpapierdepot der angemeldeten Kundin mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und Positionen (BR-0116, BR-0118).
+app.get('/api/depot', nurAngemeldet('api'), asynchron(async (_req, res) => {
+  res.json(await depotVon(res.locals.kunde.kennung));
 }));
 
 // UC-001: Finanzstatus der angemeldeten Kundin, nur ihre Konten
@@ -358,7 +364,7 @@ app.get('/anmelden', asynchron(async (req, res) => {
   res.sendFile(join(oeffentlich, 'anmelden.html'));
 }));
 app.get('/', (_req, res) => res.redirect('/finanzstatus'));
-for (const seite of ['/finanzstatus', '/ueberweisung', '/umsaetze', '/empfaengervorlagen', '/tageslimit', '/dauerauftraege', '/umbuchung', '/vorgemerkte-ueberweisungen', '/debitkarte', '/ausgabenanalyse', '/postfach', '/kontoauszug', '/persoenliche-daten']) {
+for (const seite of ['/finanzstatus', '/ueberweisung', '/umsaetze', '/empfaengervorlagen', '/tageslimit', '/dauerauftraege', '/umbuchung', '/vorgemerkte-ueberweisungen', '/debitkarte', '/ausgabenanalyse', '/postfach', '/kontoauszug', '/persoenliche-daten', '/depot']) {
   app.get(seite, nurAngemeldet('seite'), (_req, res) => res.sendFile(join(oeffentlich, 'app.html')));
 }
 

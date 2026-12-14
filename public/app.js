@@ -33,6 +33,7 @@
     giro: 'M3 7h14v9H3zM3 10h14',
     tagesgeld: 'M4 14l4-4 3 3 5-6M12 7h4v4',
     leer: 'M3.5 11.5 6 4.5h8l2.5 7v4h-13zM3.5 11.5h4l1 2h3l1-2h4',
+    depot: 'M3.5 16.5h13M5.5 13.5V10M9 13.5V7.5M12.5 13.5V9M16 13.5V5M4.5 8.5 8.5 5l3.5 2.5 4-4',
   };
   const symbol = (name, groesse = 20) => `<svg class="symbol" width="${groesse}" height="${groesse}" viewBox="0 0 20 20" aria-hidden="true"><path d="${SYMBOLE[name] || ''}"/></svg>`;
 
