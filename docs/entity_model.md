@@ -22,6 +22,7 @@ erDiagram
     Wertpapierdepot |o--|| Konto : "verrechnet über"
     Depotposition }o--|| Wertpapierdepot : "gehört zu"
     Depotposition }o--|| Wertpapier : "bezieht sich auf"
+    Kursverlaufspunkt }o--|| Wertpapier : "bezieht sich auf"
 ```
 
 ## Entitäten
@@ -258,8 +259,12 @@ Ein Wertpapier des festen Angebots handelbarer Aktien und ETFs, das der Dienst a
 | kurs | Aktueller Kurs in Euro; der Dienst bewegt ihn im Takt von 5 Sekunden und der Test-Reset setzt ihn auf den festen Ausgangsstand | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 176.30; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 176,30 € |
 | vortagesschluss | Schlusskurs des Vortags in Euro; Bezug für die Veränderung heute | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 173.85; höchstens zwei Nachkommastellen |
 | veraenderungHeuteProzent | Veränderung heute in Prozent: aktueller Kurs minus Vortagesschluss, bezogen auf den Vortagesschluss; der Dienst rechnet sie zu jedem Takt (BR-0118) und speichert sie nicht | Decimal |  | Pflicht; Beispiel 1.41; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Prozentzeichen, z. B. +1,41 % |
+| geldkurs | Geldkurs in Euro; der Dienst leitet ihn aus dem simulierten Kursverlauf ab | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 176.10; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 176,10 € |
+| briefkurs | Briefkurs in Euro; der Dienst leitet ihn aus dem simulierten Kursverlauf ab | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 176.50; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 176,50 € |
+| tageshoch | Höchster Kurs des laufenden Kalendertags in Euro | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 177.40; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 177,40 € |
+| tagstief | Niedrigster Kurs des laufenden Kalendertags in Euro | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 173.10; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 173,10 € |
 
-**Einschränkungen:** Der Dienst führt das feste Angebot handelbarer Aktien und ETFs mit festen Ausgangskursen als Demo-Daten (C-001). Die Kurse rechnet der Dienst zu jedem Takt aus der Zeit (BR-0117); gespeichert werden sie nicht.
+**Einschränkungen:** Der Dienst führt das feste Angebot handelbarer Aktien und ETFs mit festen Ausgangskursen als Demo-Daten (C-001). Die Kurse rechnet der Dienst zu jedem Takt aus der Zeit (BR-0117); gespeichert werden sie nicht. Geldkurs, Briefkurs, Tageshoch und Tagestief leitet er aus demselben simulierten Kursverlauf ab; gespeichert werden auch sie nicht.
 
 ### Wertpapierdepot
 
@@ -294,3 +299,15 @@ Eine Position im Wertpapierdepot der Kundin: ein Wertpapier mit Stück und Einst
 | gewinnVerlustProzent | Gewinn/Verlust in Prozent, bezogen auf den Einstandswert der Position, also Stück mal Einstandskurs | Decimal |  | Pflicht; Beispiel 23.46; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Prozentzeichen, z. B. +23,46 % |
 
 **Einschränkungen:** Je Depot und Wertpapier gibt es höchstens eine Position. Die Positionen stehen in der Reihenfolge, in der sie im Depot angelegt sind, und wechseln bei Kursänderungen nicht. Kurswert, Veränderung heute und Gewinn/Verlust werden bei jedem Abruf aus Stück, Einstandskurs und aktuellem Kurs neu berechnet.
+
+### Kursverlaufspunkt
+
+**Bereich:** Depot  
+
+Ein Punkt des Kursverlaufs eines Wertpapiers in einem Zeitraum: Zeitpunkt und Kurs. Der Dienst rechnet die Punkte aus der Zeit wie die Kurse (BR-0117); gespeichert werden sie nicht.
+
+| Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
+|---|---|---|---|---|
+| zeitraum | Zeitraum, zu dem der Punkt gehört | String |  | Pflicht; Werte TAG, WOCHE, MONAT, JAHR; Beispiel TAG |
+| zeitpunkt | Zeitpunkt des Punktes | DateTime |  | Pflicht |
+| kurs | Kurs des Wertpapiers zu diesem Zeitpunkt in Euro | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 171.20; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 171,20 € |

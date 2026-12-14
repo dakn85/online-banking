@@ -1611,6 +1611,37 @@ paths:
                 $ref: '#/components/schemas/Fehler'
       x-use-cases:
         - UC-028
+  /api/wertpapiere/{wkn}:
+    get:
+      tags:
+        - Depot
+      operationId: getWertpapierdetail
+      summary: Wertpapier des festen Angebots mit Kurs, Veränderung heute, Geld- und Briefkurs, Tageshoch und Tagestief, Kursverlauf und eigenem Bestand
+      description: Liefert das Wertpapierdetail der angemeldeten Kundin. Der Kursverlauf enthält für die Zeiträume TAG, WOCHE, MONAT und JAHR je einen Punkt in der Auflösung der Regel Auflösung des Kursverlaufs je Zeitraum. bestand fehlt, wenn die Kundin das Wertpapier nicht im Depot hat.
+      parameters:
+        - name: wkn
+          in: path
+          required: true
+          description: WKN des Wertpapiers
+          example: QSW420
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Wertpapierdetail der angemeldeten Kundin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wertpapierdetail'
+        "404":
+          description: Wertpapier nicht im festen Angebot
+          x-rules:
+            - BR-0120
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+      x-use-cases: [ UC-030 ]
 components:
   schemas:
     Anmeldedaten:
@@ -2586,3 +2617,35 @@ components:
         - art
         - kurs
         - veraenderungHeuteProzent
+    Wertpapierdetail:
+      type: object
+      required:
+        - wertpapier
+        - kursverlauf
+      properties:
+        wertpapier:
+          $ref: '#/components/schemas/Wertpapier'
+        kursverlauf:
+          type: array
+          description: Punkte des Kursverlaufs für die Zeiträume TAG, WOCHE, MONAT und JAHR
+          items:
+            $ref: '#/components/schemas/Kursverlaufspunkt'
+        bestand:
+          $ref: '#/components/schemas/Depotposition'
+    Kursverlaufspunkt:
+      type: object
+      x-entity: Kursverlaufspunkt
+      properties:
+        zeitraum:
+          type: string
+          enum:
+            - TAG
+            - WOCHE
+            - MONAT
+            - JAHR
+        zeitpunkt:
+          type: string
+          format: date-time
+        kurs:
+          type: number
+      required: [ zeitraum, zeitpunkt, kurs ]
