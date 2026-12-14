@@ -55,7 +55,16 @@
 
 **Danach:** Abbruch
 
-### A4: Keine gültige Sitzung
+### A4: Kursverlauf nicht abrufbar
+
+**Auslöser:** Der Abruf des Kursverlaufs schlägt fehl, etwa weil der Dienst kurz nicht erreichbar ist (Schritt 5).  
+**Ablauf:**
+
+1. Die Seite zeigt den zuletzt gezeigten Verlauf weiter, beim ersten Abruf eine leere Fläche, und fragt im nächsten Takt erneut ab; die übrigen Werte bleiben sichtbar.
+
+**Danach:** weiter mit Schritt 6
+
+### A5: Keine gültige Sitzung
 
 **Auslöser:** Es besteht keine gültige Sitzung, etwa weil sie abgelaufen ist (Schritt 1).  
 **Ablauf:**
@@ -101,11 +110,11 @@ Der Dienst liefert Wertpapierdetail und Kursverlauf nur zu einer ISIN des festen
 
 ### BR-0124: Auflösung des Kursverlaufs je Zeitraum
 
-Der Kursverlauf eines Zeitraums ist eine Folge von Punkten aus Zeit und Kurs, ältester Punkt zuerst; der letzte Punkt ist immer der aktuelle Takt mit dem aktuellen Kurs. 1T: ein Punkt alle 15 Minuten seit Beginn des Handelstags (0 Uhr in Frankfurt). 1W: ein Punkt zu jeder vollen Stunde der letzten 7 Tage. 1M: der Kurs zu Beginn jedes der letzten 30 Handelstage. 1J: der Kurs zu Beginn jedes siebten Handelstags der letzten 52 Wochen. Ohne Angabe gilt 1T. Die Punkte rechnet der Dienst aus der Zeit wie die Kurse (BR-0117); gespeichert werden sie nicht.
+Der Kursverlauf eines Zeitraums ist eine Folge von Punkten aus Zeit und Kurs, ältester Punkt zuerst; der letzte Punkt ist immer der aktuelle Takt mit dem aktuellen Kurs. 1T: ein Punkt alle 15 Minuten seit Beginn des heutigen Tags (0 Uhr in Frankfurt), nicht die letzten 24 Stunden. 1W: ein Punkt zu jeder vollen Stunde der letzten 7 Tage. 1M: der Kurs zu Beginn jedes der letzten 30 Tage und des heutigen Tags. 1J: der Kurs zu Beginn jedes siebten Tags der letzten 52 Wochen. Ohne Angabe gilt 1T. Ein Tag beginnt um 0 Uhr in Frankfurt; gezählt werden Kalendertage, denn die Demo-Kurse bewegen sich an jedem Tag und einen Börsenkalender gibt es nicht (C-001). Die Punkte, auch die vor dem heutigen Tag, rechnet der Dienst mit derselben Kursbewegung aus der Zeit wie den aktuellen Kurs (BR-0117); gespeichert werden sie nicht.
 
 ### BR-0125: Geldkurs, Briefkurs, Tageshoch und Tagestief
 
-Geld- und Briefkurs liegen symmetrisch um den Kurs: Die halbe Spanne beträgt bei Aktien 0,05 % und bei ETFs 0,025 % des Kurses, kaufmännisch auf Cent gerundet und mindestens 0,01 €; der Geldkurs ist der Kurs minus die halbe Spanne, der Briefkurs der Kurs plus die halbe Spanne. Tageshoch und Tagestief sind der höchste und der niedrigste Kurs aller Takte seit Beginn des Handelstags (0 Uhr in Frankfurt), der Kurs zu Beginn des Handelstags eingeschlossen; sie umschließen damit den aktuellen Kurs. Der Vortagesschluss ist der Kurs zu Beginn des Handelstags (BR-0118).
+Geld- und Briefkurs liegen symmetrisch um den Kurs: Die halbe Spanne beträgt bei Aktien 0,05 % und bei ETFs 0,025 % des Kurses, kaufmännisch auf Cent gerundet und mindestens 0,01 €; der Geldkurs ist der Kurs minus die halbe Spanne, mindestens aber 0,01 €, der Briefkurs der Kurs plus die halbe Spanne. Tageshoch und Tagestief sind der höchste und der niedrigste Kurs aller Takte seit Beginn des Handelstags (0 Uhr in Frankfurt), der Kurs zu Beginn des Handelstags eingeschlossen; sie umschließen damit den aktuellen Kurs. Der Vortagesschluss ist der Kurs zu Beginn des Handelstags (BR-0118).
 
 ## Notizen
 

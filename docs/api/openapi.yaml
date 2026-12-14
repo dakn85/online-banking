@@ -1626,6 +1626,9 @@ paths:
           example: DE000QSW4204
           schema:
             type: string
+            minLength: 12
+            maxLength: 12
+          x-attribute: Wertpapier.isin
       responses:
         "200":
           description: Wertpapierdetail der angemeldeten Kundin
@@ -1664,6 +1667,9 @@ paths:
           example: DE000QSW4204
           schema:
             type: string
+            minLength: 12
+            maxLength: 12
+          x-attribute: Wertpapier.isin
         - name: zeitraum
           in: query
           required: false

@@ -128,7 +128,7 @@
         verlauf = punkte;
         zeichnen();
       };
-      await verlaufLaden();
+      await verlaufLaden().catch(() => {}); // UC-030 A4: leere Fläche, der nächste Takt fragt erneut ab
       flaeche.querySelector('.segmente').addEventListener('change', e => { zeitraum = e.target.value; verlaufLaden().catch(() => {}); });
       let breite = chartOrt.clientWidth;
       window.addEventListener('resize', () => { if (Math.abs(chartOrt.clientWidth - breite) > 8) { breite = chartOrt.clientWidth; zeichnen(); } });

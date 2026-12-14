@@ -197,7 +197,7 @@ const HALBE_SPANNE: Record<Wertpapierart, number> = { Aktie: 0.0005, ETF: 0.0002
 /** Geld- und Briefkurs um den Kurs: halbe Spanne auf Cent gerundet, mindestens 1 Cent. */
 export function geldBrief(kurs: number, art: Wertpapierart): { geld: number; brief: number } {
   const halb = Math.max(0.01, runden(kurs * HALBE_SPANNE[art]));
-  return { geld: runden(kurs - halb), brief: runden(kurs + halb) };
+  return { geld: Math.max(0.01, runden(kurs - halb)), brief: runden(kurs + halb) };
 }
 
 /** Höchster und niedrigster Kurs des Handelstags je Wertpapier, fortgeschrieben bis zum zuletzt gerechneten Takt. */
