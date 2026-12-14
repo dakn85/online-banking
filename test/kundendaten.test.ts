@@ -5,41 +5,41 @@ import { aeltesteZuerst, zuruecksetzen as nachrichtenZuruecksetzen } from '../sr
 
 const LENA = 'lena.hoffmann';
 const JONAS = 'jonas.weber';
-const auftrag = (aenderung: Record<string, string> = {}) => ({ ...lesen(LENA), tan: '123456', ...aenderung });
-const alles = () => { zuruecksetzen(); nachrichtenZuruecksetzen(); };
-const abgelehnt = (a: unknown, status: number, meldung: string) =>
-  assert.throws(() => aendern(LENA, a), (e: unknown) => e instanceof Kundendatenfehler && e.status === status && e.message === meldung);
+const auftrag = async (aenderung: Record<string, string> = {}) => ({ ...(await lesen(LENA)), tan: '123456', ...aenderung });
+const alles = async () => { await zuruecksetzen(); await nachrichtenZuruecksetzen(); };
+const abgelehnt = async (a: unknown, status: number, meldung: string) =>
+  await assert.rejects(() => aendern(LENA, a), (e: unknown) => e instanceof Kundendatenfehler && e.status === status && e.message === meldung);
 
-test('UC-023: Ausgangsstand der Demo-Kundinnen und der Lastkunden', () => {
-  alles();
-  assert.deepEqual(lesen(LENA), { strasse: 'Lindenallee 12', postleitzahl: '50667', ort: 'Köln', email: 'lena.hoffmann@example.org', telefonnummer: '+49 221 1234567' });
-  assert.equal(lesen(JONAS).ort, 'München');
-  assert.equal(lesen('lasttest-007').email, 'lasttest-007@example.org');
+test('UC-023: Ausgangsstand der Demo-Kundinnen und der Lastkunden', async () => {
+  await alles();
+  assert.deepEqual(await lesen(LENA), { strasse: 'Lindenallee 12', postleitzahl: '50667', ort: 'Köln', email: 'lena.hoffmann@example.org', telefonnummer: '+49 221 1234567' });
+  assert.equal((await lesen(JONAS)).ort, 'München');
+  assert.equal((await lesen('lasttest-007')).email, 'lasttest-007@example.org');
 });
 
-test('BR-0096: falsche TAN ergibt 422, nichts wird gespeichert, keine Nachricht', () => {
-  alles();
-  abgelehnt(auftrag({ email: 'neu@example.org', tan: '000000' }), 422, TAN_FALSCH);
-  assert.equal(lesen(LENA).email, 'lena.hoffmann@example.org');
-  assert.equal(aeltesteZuerst(LENA).length, 3);
+test('BR-0096: falsche TAN ergibt 422, nichts wird gespeichert, keine Nachricht', async () => {
+  await alles();
+  await abgelehnt(await auftrag({ email: 'neu@example.org', tan: '000000' }), 422, TAN_FALSCH);
+  assert.equal((await lesen(LENA)).email, 'lena.hoffmann@example.org');
+  assert.equal((await aeltesteZuerst(LENA)).length, 3);
 });
 
-test('BR-0096: ein ungültiges Feld ergibt 400, die TAN wird erst danach geprüft', () => {
-  alles();
-  abgelehnt(auftrag({ postleitzahl: '5066', tan: '000000' }), 400, 'Die Postleitzahl muss aus 5 Ziffern bestehen.');
-  abgelehnt(auftrag({ tan: '12345' }), 400, 'Die TAN muss aus 6 Ziffern bestehen.');
-  abgelehnt(auftrag({ strasse: '   ' }), 400, 'Bitte geben Sie Straße und Hausnummer an.');
-  abgelehnt(auftrag({ ort: 'x'.repeat(61) }), 400, 'Der Ort darf höchstens 60 Zeichen lang sein.');
-  abgelehnt(auftrag({ email: 'kein-at' }), 400, 'Die E-Mail-Adresse ist ungültig.');
-  abgelehnt(auftrag({ telefonnummer: 'abc123' }), 400, 'Die Telefonnummer ist ungültig.');
-  abgelehnt(null, 400, 'Bitte geben Sie Straße und Hausnummer an.');
+test('BR-0096: ein ungültiges Feld ergibt 400, die TAN wird erst danach geprüft', async () => {
+  await alles();
+  await abgelehnt(await auftrag({ postleitzahl: '5066', tan: '000000' }), 400, 'Die Postleitzahl muss aus 5 Ziffern bestehen.');
+  await abgelehnt(await auftrag({ tan: '12345' }), 400, 'Die TAN muss aus 6 Ziffern bestehen.');
+  await abgelehnt(await auftrag({ strasse: '   ' }), 400, 'Bitte geben Sie Straße und Hausnummer an.');
+  await abgelehnt(await auftrag({ ort: 'x'.repeat(61) }), 400, 'Der Ort darf höchstens 60 Zeichen lang sein.');
+  await abgelehnt(await auftrag({ email: 'kein-at' }), 400, 'Die E-Mail-Adresse ist ungültig.');
+  await abgelehnt(await auftrag({ telefonnummer: 'abc123' }), 400, 'Die Telefonnummer ist ungültig.');
+  await abgelehnt(null, 400, 'Bitte geben Sie Straße und Hausnummer an.');
 });
 
-test('BR-0097: Änderung der Anschrift und der Telefonnummer ergibt genau eine Nachricht in fester Reihenfolge, ohne Werte', () => {
-  alles();
-  const neu = aendern(LENA, auftrag({ strasse: '  Rosenweg 3 ', telefonnummer: '+49 30 7654321' }));
+test('BR-0097: Änderung der Anschrift und der Telefonnummer ergibt genau eine Nachricht in fester Reihenfolge, ohne Werte', async () => {
+  await alles();
+  const neu = await aendern(LENA, await auftrag({ strasse: '  Rosenweg 3 ', telefonnummer: '+49 30 7654321' }));
   assert.equal(neu.strasse, 'Rosenweg 3');
-  const alle = aeltesteZuerst(LENA);
+  const alle = await aeltesteZuerst(LENA);
   assert.equal(alle.length, 4);
   const nachricht = alle[3];
   assert.equal(nachricht.absender, 'Aventa Bank');
@@ -47,17 +47,17 @@ test('BR-0097: Änderung der Anschrift und der Telefonnummer ergibt genau eine N
   assert.equal(nachricht.text, 'Ihre Anschrift wurde geändert. Ihre Telefonnummer wurde geändert.');
   assert.equal(nachricht.gelesen, false);
   assert.equal(nachricht.versendetAm, new Date().toISOString().slice(0, 10));
-  assert.equal(aeltesteZuerst(JONAS).length, 1);
+  assert.equal((await aeltesteZuerst(JONAS)).length, 1);
 });
 
-test('BR-0097: unveränderte Angaben legen keine Nachricht an, Randleerzeichen zählen nicht als Änderung', () => {
-  alles();
-  aendern(LENA, auftrag({ telefonnummer: ' +49 221 1234567 ' }));
-  assert.equal(aeltesteZuerst(LENA).length, 3);
+test('BR-0097: unveränderte Angaben legen keine Nachricht an, Randleerzeichen zählen nicht als Änderung', async () => {
+  await alles();
+  await aendern(LENA, await auftrag({ telefonnummer: ' +49 221 1234567 ' }));
+  assert.equal((await aeltesteZuerst(LENA)).length, 3);
 });
 
-test('BR-0097: eine reine Schreibweisenänderung der E-Mail-Adresse ist eine Änderung', () => {
-  alles();
-  aendern(LENA, auftrag({ email: 'Lena.Hoffmann@example.org' }));
-  assert.equal(aeltesteZuerst(LENA)[3].text, 'Ihre E-Mail-Adresse wurde geändert.');
+test('BR-0097: eine reine Schreibweisenänderung der E-Mail-Adresse ist eine Änderung', async () => {
+  await alles();
+  await aendern(LENA, await auftrag({ email: 'Lena.Hoffmann@example.org' }));
+  assert.equal((await aeltesteZuerst(LENA))[3].text, 'Ihre E-Mail-Adresse wurde geändert.');
 });
