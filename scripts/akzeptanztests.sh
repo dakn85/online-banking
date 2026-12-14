@@ -12,6 +12,8 @@ scripts/testumgebung.sh
 
 cd acceptance
 [ -d node_modules ] || npm ci --no-audit --no-fund
+# Die PINs der Testdaten stehen lokal in password.properties (nicht im Repo); ohne sie scheitert jede Anmeldung.
+[ -f env/default/password.properties ] || echo "Hinweis: acceptance/env/default/password.properties fehlt. Vorlage: password.properties.example, PINs siehe README „Zugänge“." >&2
 npx --no-install playwright install chromium >/dev/null
 rm -rf reports
 status=0
