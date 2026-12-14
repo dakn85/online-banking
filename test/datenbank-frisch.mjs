@@ -10,7 +10,7 @@ if (!url) {
 }
 process.env.DATABASE_URL = url;
 
-const TABELLEN = ['nachricht', 'dauerauftrag', 'empfaengervorlage', 'tageslimit', 'tagesausgang', 'umbuchung', 'terminueberweisung', 'ueberweisung',
+const TABELLEN = ['depotposition', 'nachricht', 'dauerauftrag', 'empfaengervorlage', 'tageslimit', 'tagesausgang', 'umbuchung', 'terminueberweisung', 'ueberweisung',
   'debitkarte', 'umsatz', 'konto', 'kunde'];
 const client = new pg.Client({ connectionString: url });
 await client.connect();
