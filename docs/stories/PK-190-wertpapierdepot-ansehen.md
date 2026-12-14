@@ -1,6 +1,6 @@
-# PK-190: Als Privatkundin möchte ich im Online-Banking mein Wertpapierdepot ansehen und Wertpapiere suchen
+# PK-190: Wertpapierdepot ansehen
 
-**Art:** Änderung · **Priorität:** Mittel · **Systeme:** Online-Banking
+**Art:** Neu · **Priorität:** Mittel · **Systeme:** Online-Banking
 
 ## Story
 
@@ -10,3 +10,12 @@ Als Privatkundin möchte ich im Online-Banking mein Wertpapierdepot ansehen und 
 
 - [ ] Fehlende Steps der Akzeptanztests mit Tag PK-190 implementieren
 - [ ] Alle Akzeptanztests mit Tag PK-190 grün
+
+## Entscheidungen
+
+- Welche Demo-Kundin hat im Ausgangsstand Positionen im Depot, sodass auch der leere Fall vorkommt?
+  **Antwort:** lena.hoffmann hat Positionen, jonas.weber hat ein leeres Depot; der Hinweis mit Weg zur Suche ist damit im Ausgangsstand prüfbar. Die Lastkunden haben je dieselben Positionen wie lena.hoffmann, damit ein Lasttest volle Depots abruft.
+  _→ noch nicht in der Spezifikation_
+- Wie oft und wodurch bewegen sich die simulierten Kurse, solange die Seite offen ist?
+  **Antwort:** Der Dienst bewegt alle Kurse in festem Takt von 5 Sekunden; jede offene Seite fragt im selben Takt ab und sieht denselben Kurs wie alle anderen. Im Testbetrieb setzt der Test-Reset (POST /api/test/reset) die Kurse auf ihren festen Ausgangsstand und hält sie an; ohne weiteren Reset bewegen sie sich nach 15 Minuten wieder.
+  _→ noch nicht in der Spezifikation_
