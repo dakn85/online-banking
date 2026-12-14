@@ -20,10 +20,10 @@
 1. Die Kundin wählt im Finanzstatus in der Zeile eines Kontos „Umsätze“.
 2. Das System liest die Umsätze des Kontos (Demo-Daten, C-001).
 3. Das System ordnet die Umsätze mit dem neuesten Buchungstag zuerst (BR-0008).
-4. Das System zeigt Kontoname und IBAN des Kontos sowie die Felder für die Textsuche und die Filter nach Zeitraum, Ein-/Ausgang, Betrag von, Betrag bis und Kategorie.
+4. Das System zeigt Kontoname und IBAN des Kontos sowie die Felder für die Textsuche und die Filter nach Zeitraum, Ein-/Ausgang, Betrag von, Betrag bis und Kategorie; sobald mindestens ein Filterfeld belegt ist, zeigt es am Filter die Anzahl der belegten Filterfelder (BR-0115).
 5. Das System zeigt die Umsätze in einer Tabelle mit Buchungstag, Gegenpartei, Verwendungszweck, Kategorie, Betrag in Euro, Saldo danach in Euro und Rückgabe; bei einer SEPA-Lastschrift steht dort „Zurückgeben“, bei einer zurückgegebenen „Zurückgegeben“ (UC-022).
 6. Die Kundin gibt einen Suchtext ein und wählt einen Zeitraum, eine Richtung, Betrag von und Betrag bis sowie eine Kategorie.
-7. Das System zeigt nur die Umsätze, deren Gegenpartei oder Verwendungszweck den Suchtext enthält, deren Buchungstag im Zeitraum liegt, deren Betrag zur gewählten Richtung passt, deren Betragshöhe zwischen Betrag von und Betrag bis liegt und deren Kategorie der gewählten entspricht (BR-0009, BR-0010, BR-0104).
+7. Das System zeigt nur die Umsätze, deren Gegenpartei oder Verwendungszweck den Suchtext enthält, deren Buchungstag im Zeitraum liegt, deren Betrag zur gewählten Richtung passt, deren Betragshöhe zwischen Betrag von und Betrag bis liegt und deren Kategorie der gewählten entspricht (BR-0009, BR-0010, BR-0104); die Anzahl der belegten Filterfelder am Filter berechnet es dabei neu und zeigt sie aktualisiert (BR-0115).
 8. Die Kundin blättert mit „Seite vor“ und „Seite zurück“; das System zeigt die Treffer seitenweise mit 20 Umsätzen je Seite, nennt die Gesamtzahl der Treffer und behält die Reihenfolge nach BR-0008 über alle Seiten bei (BR-0105).
 9. Die Kundin wählt „Als CSV exportieren“.
 10. Das System liefert die Umsätze, die zu den eingestellten Werten für Suchtext, Zeitraum, Ein-/Ausgang, Betrag von und Betrag bis sowie Kategorie passen, über alle Seiten und ohne Seitenparameter, mit derselben Reihenfolge und demselben Saldo danach als CSV-Datei, die der Browser herunterlädt; es speichert die Datei nicht (BR-0075, BR-0104).
@@ -247,6 +247,10 @@ Die Notiz zu einem Umsatz speichert, liefert, überschreibt und löscht der Dien
 ### BR-0107: Löschen nur einer vorhandenen Notiz
 
 „Notiz löschen“ entfernt die Notiz erst nach der Bestätigung in der Rückfrage; wählt die Kundin „Abbrechen“, bleibt die Notiz unverändert. Trägt der Umsatz keine Notiz, antwortet der Dienst mit 404 und dem Feld fehler „Die Notiz wurde nicht gefunden.“ und löscht nichts; die Umsätze zeigen diese Meldung und lassen die Zeile ohne Notiz.
+
+### BR-0115: Anzahl aktiver Filter der Umsatzliste
+
+Der Filter der Umsatzliste zeigt die Anzahl der belegten Filterfelder als eine Zahl. Jedes belegte Filterfeld zählt eins: die Textsuche mit einem Suchtext, Zeitraum von und Zeitraum bis mit je einem Datum, Ein-/Ausgang mit Eingang oder Ausgang, Betrag von und Betrag bis mit je einem Betrag sowie die Kategorie mit einer Kategorie der Werteliste von Umsatz.kategorie. Ein Feld, dessen Wert nach dem Entfernen der Randleerzeichen leer ist, ist nicht belegt; die Standardwerte der Auswahlfelder, also die nicht einschränkende Auswahl „Alle“ für Ein-/Ausgang und Kategorie, zählen nicht. Trägt kein Filterfeld einen Wert, entfällt die Anzeige der Zahl vollständig. Die Zahl zählt allein die Maske aus den Feldern des Filters; sie ist kein Wert des Dienstes, und GET /api/konten/{iban}/umsaetze bleibt unverändert. Nach dem Anwenden der Filter berechnet die Maske die Zahl neu und zeigt sie aktualisiert. Weist der Dienst die Filter ab (A4, A9), bleibt die Zahl am Filter sichtbar, weil sie nur die belegten Felder zählt; statt der Tabelle erscheint die Meldung.
 
 ## Notizen
 

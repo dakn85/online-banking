@@ -724,3 +724,84 @@ Tags: UC-003, PK-78, BR-0106
 |----------|------------------|
 | umsatzId | U-9999           |
 | text     | Rückfrage Termin |
+
+## Ohne belegtes Filterfeld zeigt der Filter keine Anzahl
+
+Tags: UC-003, PK-121, BR-0115
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Umsätze des Kontos "Girokonto"
+* Die Umsätze zeigen am Filter keine Anzahl
+
+## Der Filter zählt jedes belegte Filterfeld mit eins
+
+Tags: UC-003, PK-121, BR-0115
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Umsätze des Kontos "Girokonto"
+* Die Kundin filtert die Umsätze mit den Einträgen
+| Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie    |
+|----------|--------------|--------------|--------------|------------|------------|--------------|
+| Bäckerei |              |              | Ausgang      | 10,00      |            | Lebensmittel |
+* Die Umsätze zeigen am Filter die Anzahl der belegten Filterfelder "4"
+
+## Standardwerte zählen nicht als belegtes Filterfeld
+
+Tags: UC-003, PK-121, BR-0115
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Umsätze des Kontos "Girokonto"
+* Die Kundin filtert die Umsätze mit den Einträgen
+| Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
+|----------|--------------|--------------|--------------|------------|------------|-----------|
+| Bäckerei |              |              | Alle         |            |            | Alle      |
+* Die Umsätze zeigen am Filter die Anzahl der belegten Filterfelder "1"
+
+## Reine Leerzeichen zählen nicht als belegtes Filterfeld
+
+Tags: UC-003, PK-121, BR-0115
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Umsätze des Kontos "Girokonto"
+* Die Kundin filtert die Umsätze mit den Einträgen
+| Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
+|----------|--------------|--------------|--------------|------------|------------|-----------|
+| Bäckerei |              |              | Alle         |            |            | Alle      |
+* Die Kundin belegt im Filter das Feld "Suche" mit " " und wendet die Filter an
+* Die Umsätze zeigen am Filter keine Anzahl
+
+## Nach dem Anwenden der Filter zeigt der Filter die neue Anzahl
+
+Tags: UC-003, PK-121, BR-0115
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Umsätze des Kontos "Girokonto"
+* Die Kundin filtert die Umsätze mit den Einträgen
+| Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
+|----------|--------------|--------------|--------------|------------|------------|-----------|
+| Bäckerei |              |              | Alle         |            |            | Alle      |
+* Die Umsätze zeigen am Filter die Anzahl der belegten Filterfelder "1"
+* Die Kundin filtert die Umsätze mit den Einträgen
+| Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie    |
+|----------|--------------|--------------|--------------|------------|------------|--------------|
+| Bäckerei |              |              | Alle         | 10,00      |            | Lebensmittel |
+* Die Umsätze zeigen am Filter die Anzahl der belegten Filterfelder "3"
+
+## Bei abgewiesenem Betragsbereich bleibt die Anzahl am Filter sichtbar
+
+Tags: UC-003, PK-121, BR-0115
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Umsätze des Kontos "Girokonto"
+* Die Kundin filtert die Umsätze mit den Einträgen
+| Suchtext | Zeitraum von | Zeitraum bis | Ein-/Ausgang | Betrag von | Betrag bis | Kategorie |
+|----------|--------------|--------------|--------------|------------|------------|-----------|
+|          |              |              | Alle         | 100,00     | 20,00      | Alle      |
+* Die Umsätze zeigen die Meldung "Der Betragsbereich ist ungültig: von liegt über bis."
+* Die Umsätze zeigen am Filter die Anzahl der belegten Filterfelder "2"
