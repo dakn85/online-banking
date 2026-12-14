@@ -6,111 +6,120 @@
 **Name:** Wertpapierorder erfassen und bestätigen  
 **Bereich:** Depot  
 **Primärakteur:** Privatkundin  
-**Ziel:** Die Privatkundin erfasst zu einem Wertpapier des festen Angebots eine Kauf- oder Verkaufsorder mit Stück, Orderart Market oder Limit, Gültigkeit und Handelsplatz, sieht vor dem Bestätigen Kurswert, Kosten und Gesamtbetrag und bestätigt die Order, die der Dienst ausführt oder offen anlegt.  
+**Ziel:** Die Privatkundin erfasst zu einem Wertpapier des festen Angebots eine Kauf- oder Verkaufsorder mit Stück, Orderart Market oder Limit, Gültigkeit und Handelsplatz, sieht vor dem Bestätigen Kurswert, Kosten und Gesamtbetrag und bestätigt die Order, die der Dienst sofort ausführt oder offen anlegt und später ausführt.  
 **Ziele:** Z-21  
 **Anforderungen:** NFR-001, NFR-011, C-001
 
 ## Vorbedingungen
 
 - Die Kundin ist angemeldet; es besteht eine gültige Sitzung (NFR-001).
-- Die Kundin hat im Wertpapierdetail (UC-030) das Wertpapier des festen Angebots geöffnet und „Kaufen“ oder „Verkaufen“ gewählt.
+- Die Kundin hat im Wertpapierdetail (UC-030) ein Wertpapier des festen Angebots geöffnet und „Kaufen“ oder „Verkaufen“ gewählt; „Verkaufen“ ist nur mit eigenem Bestand wählbar.
 
 ## Standardablauf
 
-1. Das System öffnet die Seite /wertpapierorder mit Name, ISIN, aktuellem Kurs, Geldkurs und Briefkurs des Wertpapiers (BR-0125), dem Bestand der Kundin an diesem Wertpapier (BR-0118) und dem verfügbaren Betrag ihres Girokontos (BR-0002); die Seite ist mit Kauf oder Verkauf vorbelegt.
-2. Die Kundin wählt Orderart Market oder Limit, gibt Stück ein, wählt Gültigkeit und Handelsplatz und bei Orderart Limit den Limitpreis (A1).
-3. Die Kundin wählt „Vorschau“.
-4. Der Dienst rechnet mit dem Briefkurs beim Kauf und dem Geldkurs beim Verkauf Kurswert, Kosten und Gesamtbetrag (BR-0126) und prüft die Deckung beim Kauf (BR-0127) und Bestand und Erlös beim Verkauf (BR-0128); er legt dabei keine Order an (A2, A3, A4).
-5. Das System zeigt Kurswert, Kosten und Gesamtbetrag; solange die Seite offen ist, fragt sie die Vorschau im Takt von 5 Sekunden neu ab (BR-0117).
+1. Das System öffnet die Seite /wertpapierorder zum Wertpapier, mit Kauf oder Verkauf vorbelegt, und zeigt Name und ISIN, Geldkurs und Briefkurs im Takt von 5 Sekunden (BR-0117, BR-0125), die Stücke der Kundin im Depot, den verfügbaren Betrag und das Verrechnungskonto, ihr Girokonto (BR-0116).
+2. Die Kundin wählt Richtung, Orderart und Handelsplatz, gibt Stück ein und bei Orderart Limit das Limit in Euro und die Gültigkeit „Heute“ oder „Bis Datum“ mit dem letzten Tag (A1); die Seite zeigt dabei voraussichtlich Kurswert, Kosten und Gesamtbetrag (BR-0126).
+3. Die Kundin wählt „Weiter“.
+4. Der Dienst prüft die Angaben (Feldregeln der Entität Wertpapierorder), rechnet Kurswert, Kosten und Gesamtbetrag mit dem Kurs des aktuellen Takts (BR-0126) und prüft beim Kauf die Deckung (BR-0127), beim Verkauf den verkaufbaren Bestand und den Erlös (BR-0128); er legt dabei keine Order an (A1, A2, A3, A4).
+5. Das System zeigt die Zusammenfassung mit Wertpapier, Richtung, Stück, Orderart, bei Limit Limit und Gültigkeit, Handelsplatz, Kurs, Kurswert, Orderprovision, Handelsplatzentgelt, Kosten, Gesamtbetrag und Verrechnungskonto (A5, A6).
 6. Die Kundin wählt „Bestätigen“.
-7. Der Dienst prüft die Angaben mit dem Kurs des Augenblicks der Bestätigung erneut (BR-0126, BR-0127, BR-0128), erfasst die Order genau einmal (BR-0131) und führt sie aus oder legt sie offen an (BR-0129); bei Ausführung bucht er Depot und Girokonto (BR-0130).
-8. Das System zeigt das Wertpapierdetail (UC-030) mit dem neuen Bestand und der Meldung „Order ausgeführt.“, bei offener Order die Meldung „Die Order ist offen und noch nicht ausgeführt.“ (A9).
+7. Der Dienst prüft die Angaben mit dem Kurs des aktuellen Takts erneut (BR-0126, BR-0127, BR-0128), erfasst die Order genau einmal (BR-0131) und führt sie aus (BR-0129); bei der Ausführung bucht er Depot und Girokonto (BR-0130) und einen Umsatz (BR-0132) (A7, A8, A9).
+8. Das System zeigt „Order ausgeführt.“ mit Ausführungskurs und Gesamtbetrag und die Knöpfe „Zum Wertpapier“ und „Zum Depot“.
 
 ## Alternativabläufe
 
 ### A1: Angaben verletzen die Feldregeln
 
-**Auslöser:** Eine Angabe verletzt die Feldregeln der Entität Wertpapierorder im Datenmodell, etwa Stück keine ganze Zahl größer 0 oder bei Orderart Limit ein fehlender Limitpreis (Schritt 2).  
+**Auslöser:** Eine Angabe verletzt die Feldregeln der Entität Wertpapierorder, etwa Stück keine ganze Zahl von 1 bis 10.000, bei Orderart Limit ein Limit nicht größer 0 oder mit mehr als zwei Nachkommastellen, oder ein Gültigkeitstag vor heute oder mehr als 90 Tage nach heute (Schritt 2 oder 4).  
 **Ablauf:**
 
-1. Der Dienst antwortet auf die Vorschau mit 400 und im Feld fehler mit der Meldung zum verletzten Feld.
-2. Das System zeigt dieselbe Meldung am Feld und keine Vorschau Kurswert, Kosten und Gesamtbetrag.
+1. Die Seite prüft die Feldregeln schon vor dem Aufruf; sonst antwortet der Dienst mit 400, im Feld fehler mit der Meldung und im Feld feld mit dem Namen des Felds.
+2. Das System zeigt die Meldung am Feld und bleibt bei den Angaben.
 
 **Danach:** weiter mit Schritt 2
 
 ### A2: Deckung des Kaufbetrags reicht nicht
 
-**Auslöser:** Der Gesamtbetrag des Kaufs übersteigt den verfügbaren Betrag des Girokontos der Kundin (Schritt 4).  
+**Auslöser:** Der Gesamtbetrag des Kaufs übersteigt den verfügbaren Betrag des Girokontos der Kundin (Schritt 4 oder 7).  
 **Ablauf:**
 
-1. Der Dienst antwortet mit 422 und im Feld fehler mit „Der Gesamtbetrag übersteigt den verfügbaren Betrag Ihres Girokontos.“ (BR-0127).
-2. Das System zeigt die Meldung und keine Vorschau.
+1. Der Dienst antwortet mit 422 und im Feld fehler mit „Der Gesamtbetrag übersteigt den verfügbaren Betrag des Verrechnungskontos.“ (BR-0127); er legt keine Order an und bucht nichts.
+2. Das System zeigt die Meldung am Feld Stück und bleibt bei den Angaben.
 
 **Danach:** weiter mit Schritt 2
 
-### A3: Bestand beim Verkauf reicht nicht
+### A3: Verkaufbarer Bestand oder Erlös reicht nicht
 
-**Auslöser:** Die Stück des Verkaufs übersteigen die Stück der Depotposition, oder der Kurswert deckt die Kosten nicht (Schritt 4).  
+**Auslöser:** Die Stück des Verkaufs übersteigen den verkaufbaren Bestand, oder der Kurswert des Verkaufs deckt die Kosten nicht (Schritt 4 oder 7).  
 **Ablauf:**
 
-1. Der Dienst antwortet mit 422 und im Feld fehler mit „Sie besitzen nur 3 Stück dieses Wertpapiers.“ (BR-0128) oder mit „Der Verkaufserlös deckt die Kosten nicht.“
-2. Das System zeigt die Meldung und keine Vorschau.
+1. Der Dienst antwortet mit 422 und im Feld fehler mit „Die Stückzahl übersteigt Ihren verkaufbaren Bestand.“ oder „Der Verkaufserlös deckt die Kosten nicht.“ (BR-0128); er legt keine Order an und bucht nichts.
+2. Das System zeigt die Meldung am Feld Stück und bleibt bei den Angaben.
 
 **Danach:** weiter mit Schritt 2
 
 ### A4: Wertpapier nicht im festen Angebot
 
-**Auslöser:** Die ISIN der Seite gehört nicht zum festen Angebot handelbarer Aktien und ETFs (Schritt 4).  
+**Auslöser:** Die ISIN der Seite gehört nicht zum festen Angebot (Schritt 1 oder 4).  
 **Ablauf:**
 
 1. Der Dienst antwortet mit 404 und im Feld fehler mit „Das Wertpapier gehört nicht zum festen Angebot.“ (BR-0123).
 2. Die Seite zeigt die Meldung und den Knopf „Wertpapiere suchen“, der zur Wertpapiersuche (UC-028) führt.
 
-**Danach:** Abbruch
+**Danach:** Ende
 
-### A5: Order abgebrochen
+### A5: Angaben ändern
 
-**Auslöser:** Die Kundin wählt „Abbrechen“ (Schritt 3).  
+**Auslöser:** Die Kundin wählt in der Zusammenfassung „Ändern“ (Schritt 5).  
+**Ablauf:**
+
+1. Das System zeigt wieder die Angaben der Order mit den bisherigen Werten; es entsteht keine Order.
+
+**Danach:** weiter mit Schritt 2
+
+### A6: Order abgebrochen
+
+**Auslöser:** Die Kundin wählt „Abbrechen“ (Schritt 2 oder 5).  
 **Ablauf:**
 
 1. Das System kehrt zum Wertpapierdetail (UC-030) zurück; es entsteht keine Order.
 
-**Danach:** Abbruch
+**Danach:** Ende
 
-### A6: Bestätigung wiederholt
+### A7: Limit beim Bestätigen nicht erreicht
 
-**Auslöser:** Die Seite schickt die Bestätigung mit derselben orderId ein zweites Mal ein, etwa nach einem Neuversuch (Schritt 6).  
+**Auslöser:** Orderart Limit, und der Kurs des aktuellen Takts erreicht das Limit nicht (Schritt 7).  
 **Ablauf:**
 
-1. Der Dienst antwortet mit 200 und der bereits erfassten Order, ohne Depot und Girokonto erneut zu buchen (BR-0131).
+1. Der Dienst legt die Order mit Status offen an und bucht nichts; er führt sie in einem späteren Kurstakt aus, sobald der Kurs das Limit erreicht, oder setzt sie auf abgelaufen oder abgelehnt (BR-0129).
+2. Das System zeigt „Order angenommen.“ mit Stück, Limit und dem letzten Tag der Gültigkeit.
+
+**Danach:** Ende
+
+### A8: Bestätigung wiederholt
+
+**Auslöser:** Die Seite schickt die Bestätigung mit derselben auftragsId ein zweites Mal, etwa nach einem Neuversuch (Schritt 7).  
+**Ablauf:**
+
+1. Der Dienst antwortet mit 200 und der bereits erfassten Order, ohne erneut zu buchen (BR-0131).
 
 **Danach:** weiter mit Schritt 8
 
-### A7: Keine gültige Sitzung
+### A9: Vorschau oder Anlegen scheitern technisch
 
-**Auslöser:** Es besteht keine gültige Sitzung, etwa weil sie abgelaufen ist (Schritt 1).  
+**Auslöser:** Vorschau oder Anlegen scheitern aus einem anderen Grund als 400, 401, 404 oder 422, etwa mit 500 oder ohne Antwort (Schritt 4 oder 7).  
 **Ablauf:**
 
-1. Die Seite /wertpapierorder leitet auf die Anmeldeseite um; die Aufrufe antworten mit 401 (NFR-001).
-
-**Danach:** Abbruch
-
-### A8: Bestätigung scheitert technisch
-
-**Auslöser:** Der Aufruf des Anlegens scheitert aus einem anderen Grund als 400, 401, 404 oder 422, etwa mit 500 (Schritt 7).  
-**Ablauf:**
-
-1. Das System zeigt „Die Order konnte nicht erfasst werden.“ und bleibt bei den Angaben der Order; die Kundin kann erneut bestätigen.
+1. Das System zeigt „Die Order konnte nicht angelegt werden. Bitte versuchen Sie es erneut.“ und bleibt bei den Angaben der Order.
 
 **Danach:** weiter mit Schritt 2
 
-### A9: Limitpreis nicht erreicht
+### A10: Keine gültige Sitzung
 
-**Auslöser:** Orderart Limit und der Limitpreis ist mit dem Kurs des Augenblicks der Bestätigung nicht erreicht (Schritt 7).  
+**Auslöser:** Es besteht keine gültige Sitzung, etwa weil sie abgelaufen ist (Schritt 1, 4 oder 7).  
 **Ablauf:**
 
-1. Der Dienst legt die Order mit Status offen an, führt sie nicht aus und bucht weder Depot noch Girokonto (BR-0129).
-2. Die Seite zeigt das Wertpapierdetail (UC-030) mit der Meldung „Die Order ist offen und noch nicht ausgeführt.“
+1. Die Seite /wertpapierorder leitet auf die Anmeldeseite um; Vorschau und Anlegen antworten mit 401 (NFR-001).
 
 **Danach:** Ende
 
@@ -119,25 +128,27 @@
 ```mermaid
 sequenceDiagram
     actor k as Privatkundin
-    participant sys as Online-Banking
-    k->>sys: „Kaufen“ oder „Verkaufen“ im Wertpapierdetail
-    sys->>sys: GET /api/wertpapiere/{isin} und GET /api/depot für Kurs und Bestand
-    sys-->>k: Seite /wertpapierorder mit Kurs, Bestand und verfügbarem Betrag
-    k->>sys: Angaben der Order und „Vorschau“
-    sys->>sys: POST /api/wertpapierorders/vorschau
-    sys-->>k: Kurswert, Kosten, Gesamtbetrag
-    k->>sys: „Bestätigen“
-    sys->>sys: POST /api/wertpapierorders
-    sys->>sys: Order ausgeführt, Depotposition und Saldo des Girokontos gebucht
-    sys-->>k: Wertpapierdetail mit neuem Bestand und Meldung „Order ausgeführt.“
+    participant s as Seite /wertpapierorder
+    participant d as Online-Banking-Dienst
+    k->>s: „Kaufen“ oder „Verkaufen“ im Wertpapierdetail
+    s->>d: GET /api/wertpapiere/{isin}, GET /api/konten
+    d-->>s: Geld- und Briefkurs, Bestand, Girokonto
+    k->>s: Angaben der Order, „Weiter“
+    s->>d: POST /api/wertpapierorders/vorschau
+    d-->>s: 200 Kurswert, Kosten, Gesamtbetrag
+    s-->>k: Zusammenfassung
+    k->>s: „Bestätigen“
+    s->>d: POST /api/wertpapierorders mit auftragsId
+    d->>d: erfassen, ausführen, Depot, Girokonto und Umsatz buchen
+    d-->>s: 201 Order ausgeführt oder offen
+    s-->>k: „Order ausgeführt.“ oder „Order angenommen.“
 ```
 
 ## Nachbedingungen
 
 ### Erfolg
 
-- Die Order ist mit Status ausgeführt erfasst und genau einmal gebucht (BR-0131); Depotposition und Saldo des Girokontos sind nach BR-0130 geändert, das Wertpapierdetail zeigt den neuen Bestand und „Order ausgeführt.“.
-- Bei nicht erreichtem Limitpreis (A9) gilt stattdessen: Die Order ist mit Status offen erfasst, Depot und Girokonto sind unverändert, die Seite zeigt „Die Order ist offen und noch nicht ausgeführt.“.
+- Die Order ist genau einmal erfasst (BR-0131). Ausgeführt: Depotposition und Saldo des Girokontos sind nach BR-0130 geändert, ein Umsatz ist gebucht (BR-0132). Offen (A7): nichts ist gebucht, bis der Dienst sie ausführt oder ablaufen lässt (BR-0129).
 
 ### Fehlschlag
 
@@ -145,30 +156,34 @@ sequenceDiagram
 
 ## Geschäftsregeln
 
-### BR-0126: Umsatz einer ausgeführten Wertpapierorder
+### BR-0126: Kurswert, Kosten und Gesamtbetrag der Order
 
-Führt der Dienst eine Wertpapierorder aus, bucht er beim Ausführen genau einen Umsatz auf dem Girokonto der Kundin, auch wenn er eine offene Limit-Order erst später ausführt (BR-0129). Buchungstag ist der Tag der Ausführung, gebuchtAm der Ausführungszeitpunkt in UTC, Gegenpartei „Wertpapierkauf“ beim Kauf und „Wertpapierverkauf“ beim Verkauf, Verwendungszweck der Name des Wertpapiers, die Stück und der Ausführungskurs in der Form „Quantis Software SE, 10 Stück zu 176,39 €“, Betrag der Gesamtbetrag der Order (beim Kauf negativ, beim Verkauf positiv), Kategorie „Sonstiges“ und Saldo danach der nach BR-0130 geänderte Saldo des Girokontos. Ein zweiter Umsatz für dieselbe Order entsteht nicht (BR-0131); eine Order mit Status offen, abgelaufen oder abgelehnt erzeugt keinen Umsatz.
+Der Kurs einer Order ist bei Orderart Market beim Kauf der Briefkurs und beim Verkauf der Geldkurs des aktuellen Takts (BR-0125), bei Orderart Limit das Limit. Der Kurswert ist Stück mal Kurs. Die Kosten sind die Orderprovision von 0,25 % des Kurswerts, mindestens 4,90 € und höchstens 29,90 €, plus das Handelsplatzentgelt: Börse 1,50 €, Direkthandel 0,00 €. Der Gesamtbetrag ist beim Kauf Kurswert plus Kosten, beim Verkauf Kurswert minus Kosten. Alle Beträge sind kaufmännisch auf Cent gerundet. Die Vorschau rechnet mit dem Kurs des Takts ihres Aufrufs, das Anlegen mit dem Kurs des Takts der Bestätigung; bei der Ausführung gelten Kurswert, Kosten und Gesamtbetrag zum Ausführungskurs (BR-0129). Beispiel: Kauf Market von 10 Stück zum Briefkurs 176,39 €: Kurswert 1.763,90 €, Orderprovision 4,90 €, Handelsplatzentgelt Börse 1,50 €, Kosten 6,40 €, Gesamtbetrag 1.770,30 €.
 
 ### BR-0127: Deckung des Kaufbetrags
 
-Der Gesamtbetrag eines Kaufs übersteigt den verfügbaren Betrag des Girokontos der Kundin (BR-0002) nicht. Sonst legt der Dienst keine Order an, bucht nichts und antwortet auf Vorschau und Anlegen mit 422 und im Feld fehler mit „Der Gesamtbetrag übersteigt den verfügbaren Betrag Ihres Girokontos.“. Auch für einen offen angelegten Kauf (BR-0129) prüft der Dienst die Deckung.
+Der Gesamtbetrag eines Kaufs übersteigt den verfügbaren Betrag des Girokontos der Kundin, ihres Verrechnungskontos (Saldo plus Dispositionsrahmen, BR-0002), nicht; ein Betrag genau in Höhe des verfügbaren Betrags ist zulässig. Sonst antwortet der Dienst auf Vorschau und Anlegen mit 422, im Feld fehler mit „Der Gesamtbetrag übersteigt den verfügbaren Betrag des Verrechnungskontos.“ und im Feld feld mit stueck, und er legt keine Order an. Offene Kauforders reservieren nichts; bei ihrer Ausführung prüft der Dienst die Deckung erneut (BR-0129).
 
-### BR-0128: Bestand und Erlös beim Verkauf
+### BR-0128: Verkaufbarer Bestand und Erlös
 
-Die Stück eines Verkaufs übersteigen die Stück der Depotposition der Kundin an diesem Wertpapier nicht; hat sie das Wertpapier nicht im Depot, sind es 0 Stück. Außerdem ist der Gesamtbetrag des Verkaufs größer als 0, der Kurswert deckt also die Kosten. Sonst legt der Dienst keine Order an, bucht nichts und antwortet auf Vorschau und Anlegen mit 422 und im Feld fehler mit „Sie besitzen nur 3 Stück dieses Wertpapiers.“, mit der Zahl der vorhandenen Stück, oder mit „Der Verkaufserlös deckt die Kosten nicht.“.
+Die Stück eines Verkaufs übersteigen den verkaufbaren Bestand nicht: die Stück der Depotposition der Kundin an diesem Wertpapier abzüglich der Stück ihrer offenen Verkaufsorders zu diesem Wertpapier; ohne Position sind es 0 Stück. Sonst antwortet der Dienst mit 422 und im Feld fehler mit „Die Stückzahl übersteigt Ihren verkaufbaren Bestand.“. Außerdem ist der Gesamtbetrag eines Verkaufs größer als 0 € (der Kurswert deckt die Kosten); sonst antwortet der Dienst mit 422 und im Feld fehler mit „Der Verkaufserlös deckt die Kosten nicht.“. In beiden Fällen nennt das Feld feld stueck, und es entsteht keine Order. Der Bestand wird vor dem Erlös geprüft.
 
-### BR-0129: Ausführung der Order
+### BR-0129: Ausführung und offene Orders
 
-Bei Orderart Market führt der Dienst die Order im Augenblick der Bestätigung ganz aus, beim Kauf zum Briefkurs und beim Verkauf zum Geldkurs. Bei Orderart Limit führt er sie ganz aus, wenn der Limitpreis den Kurs erreicht, beim Kauf also der Briefkurs den Limitpreis nicht übersteigt, beim Verkauf der Geldkurs ihn nicht unterschreitet, und zwar wieder zum Briefkurs beim Kauf und zum Geldkurs beim Verkauf; sonst legt er die Order mit Status offen an. Teilausführungen gibt es nicht. Eine offene Order führt keine Stelle aus; sie zu listen und zu streichen ist nicht Teil dieses Use Case.
+Eine Market-Order führt der Dienst beim Bestätigen ganz aus, beim Kauf zum Briefkurs, beim Verkauf zum Geldkurs des aktuellen Takts; sie gilt nur sofort, ihr Gültigkeitstag ist der heutige Tag. Eine Limit-Kauforder ist ausführbar, sobald der Briefkurs das Limit erreicht oder unterschreitet, eine Limit-Verkaufsorder, sobald der Geldkurs das Limit erreicht oder überschreitet; ausgeführt wird zum dann geltenden Brief- oder Geldkurs, nicht zum Limit. Ist sie beim Bestätigen ausführbar, führt der Dienst sie sofort aus, sonst legt er sie mit Status offen an. Offene Orders prüft der Dienst in jedem Kurstakt (5 Sekunden, BR-0117) in der Reihenfolge ihrer Erfassung: Ist der Gültigkeitstag (Frankfurter Zeit) vorbei, setzt er sie auf abgelaufen; ist sie ausführbar, prüft er Deckung (BR-0127) oder Bestand und Erlös (BR-0128) zum Ausführungskurs und führt sie aus, sonst setzt er sie auf abgelehnt. Abgelaufene und abgelehnte Orders buchen nichts. Teilausführungen gibt es nicht; das Listen und Streichen offener Orders ist nicht Teil dieses Use Case.
 
 ### BR-0130: Depot und Girokonto nach der Ausführung
 
-Ein ausgeführter Kauf erhöht die Stück der Depotposition um die Stück der Order und legt die Position an, wenn es sie noch nicht gibt; der Einstandskurs der Position ist danach der gewichtete Mittelwert aus bisherigen Stück mal bisherigem Einstandskurs und dem Kurswert der Order, geteilt durch die neuen Stück, kaufmännisch auf Cent gerundet. Ein ausgeführter Verkauf mindert die Stück der Position; bei 0 Stück entfällt die Position; der Einstandskurs bleibt unverändert. Der Saldo des Girokontos mindert sich beim Kauf um den Gesamtbetrag und erhöht sich beim Verkauf um den Gesamtbetrag; das Gesamtvermögen des Finanzstatus folgt daraus nach BR-0001. Kurswert, Kosten, Gesamtbetrag und Kurs der Order bleiben danach unverändert gespeichert.
+Ein ausgeführter Kauf erhöht die Stück der Depotposition um die Stück der Order und legt die Position an, wenn es sie noch nicht gibt; ihr Einstandskurs ist danach der nach Stück gewichtete Mittelwert aus bisherigem Einstandskurs und Ausführungskurs, ohne Kosten, kaufmännisch auf Cent gerundet. Ein ausgeführter Verkauf mindert die Stück der Position, der Einstandskurs bleibt; bei 0 Stück entfällt die Position. Der Saldo des Girokontos mindert sich beim Kauf um den Gesamtbetrag und erhöht sich beim Verkauf um den Gesamtbetrag; Depotwert (BR-0118) und Gesamtvermögen des Finanzstatus (BR-0001) folgen daraus.
 
-### BR-0131: Genau einmalige Ausführung der Order
+### BR-0131: Genau einmalige Erfassung der Order
 
-Die Seite vergibt je Order eine orderId (1 bis 36 Zeichen) und schickt sie mit der Bestätigung. Eine Order wird genau einmal ausgeführt oder offen angelegt. Trifft die Bestätigung mit einer schon erfassten orderId erneut ein, antwortet der Dienst mit 200 und der bereits erfassten Order und bucht weder Depot noch Girokonto erneut; eine andere Order mit derselben orderId legt er nicht an.
+Die Seite vergibt je Order eine Auftrags-Kennung auftragsId (1 bis 64 Zeichen) und schickt sie mit der Bestätigung; ohne sie antwortet der Dienst mit 400 und „Die Auftrags-Kennung fehlt.“. Eine Order wird genau einmal erfasst und höchstens einmal ausgeführt. Trifft die Bestätigung mit einer auftragsId ein, die die Kundin schon verwendet hat, antwortet der Dienst mit 200 und der bereits erfassten Order und bucht nichts erneut. Die auftragsId gilt je Kundin.
+
+### BR-0132: Umsatz einer ausgeführten Wertpapierorder
+
+Bei der Ausführung einer Order bucht der Dienst genau einen Umsatz auf dem Girokonto der Kundin, auch wenn er eine offene Limit-Order erst später ausführt (BR-0129): Buchungstag der Tag der Ausführung, gebuchtAm der Ausführungszeitpunkt, Gegenpartei „Wertpapierkauf“ oder „Wertpapierverkauf“, Verwendungszweck Name des Wertpapiers, Stück und Ausführungskurs in der Form „Quantis Software SE, 10 Stück zu 176,39 €“, Betrag der Gesamtbetrag (beim Kauf negativ, beim Verkauf positiv), Kategorie Sonstiges und Saldo danach der Saldo nach BR-0130. Offene, abgelaufene und abgelehnte Orders erzeugen keinen Umsatz.
 
 ## Notizen
 
-Einstieg aus dem Wertpapierdetail (UC-030). Orderbuch, Streichen offener Orders, Stop-Orders, Sparpläne, Teilausführungen und Bruchstücke sind nicht Teil dieses Use Case. Akzeptanztests entstehen in eigenen Test-Stories. Aus dem Bestand CardDemo (Mainframe) ist keine Regelstelle übernommen: der Bestand kennt Karten, Konten und Kunden, kein Wertpapiergeschäft.
+Einstieg aus dem Wertpapierdetail (UC-030). Die Seite schätzt Kurswert, Kosten und Gesamtbetrag schon während der Eingabe; maßgeblich sind Vorschau und Anlegen des Dienstes. Orderbuch, Streichen offener Orders, Stop-Orders, Sparpläne, Teilausführungen und Bruchstücke sind nicht Teil dieses Use Case. Akzeptanztests und Lastprofil entstehen in eigenen Test-Stories.

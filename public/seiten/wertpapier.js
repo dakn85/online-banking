@@ -1,5 +1,5 @@
 /* PK-192 Wertpapierdetail: Kopf mit Kurs und Veränderung heute als kräftige Karte, Kennzahlen, Kursverlauf je Zeitraum,
-   eigener Bestand und die Knöpfe „Kaufen“ und „Verkaufen“ (PK-193); die Kurse laufen im Takt von 5 Sekunden mit (UC-030).
+   eigener Bestand und die Knöpfe „Kaufen“ und „Verkaufen“ (UC-031); die Kurse laufen im Takt von 5 Sekunden mit (UC-030).
    Maske: docs/ui/wertpapier.html (Inhalt und Namen; Anordnung nach .claude/skills/oberflaeche/SKILL.md). */
 (function () {
   const { html, symbol } = Aventa;

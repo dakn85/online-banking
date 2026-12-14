@@ -1,4 +1,4 @@
-/* Wertpapierorder erfassen (PK-193): Prüfung mit Kostenvorschau, Anlegen genau einmal je Auftrags-Kennung, Ausführung einer
+/* Wertpapierorder erfassen (UC-031, BR-0126 bis BR-0132): Prüfung mit Kostenvorschau, Anlegen genau einmal je Auftrags-Kennung, Ausführung einer
    Market-Order sofort und einer Limit-Order, sobald der Kurs das Limit erreicht; Buchung im Girokonto und im Depot.
    Orders mit Datenbank in der Tabelle wertpapierorder, sonst im Speicher. Kennt kein HTTP. */
 import { abfrage, mitDatenbank, transaktion } from './datenbank';

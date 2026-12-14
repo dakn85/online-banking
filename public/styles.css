@@ -649,7 +649,7 @@ dialog::backdrop { background: rgba(10, 30, 26, .38); backdrop-filter: blur(2px)
   .detail__kennzahlen > div:nth-child(even), .detail__bestand > div:nth-child(even) { border-left: 1px solid var(--linie); }
   .abschnitt__kopf:has(.segmente) { flex-wrap: wrap; gap: 8px; }
 }
-/* Wertpapierorder (PK-193): Kaufen/Verkaufen im Detail, Ordermaske mit Seitenkarte, Schätzung und Ergebnis */
+/* Wertpapierorder (UC-031): Kaufen/Verkaufen im Detail, Ordermaske mit Seitenkarte, Schätzung und Ergebnis */
 .detailkarte__aktionen { display: flex; gap: 10px; }
 .detailkarte__aktionen .knopf { min-width: 132px; min-height: 48px; font-size: 16px; }
 .orderseite [hidden] { display: none !important; }

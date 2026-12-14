@@ -94,7 +94,7 @@ app.get('/api/wertpapiere/:isin/kursverlauf', nurAngemeldet('api'), (req, res) =
   res.json(punkte);
 });
 
-// PK-193: Wertpapierorder prüfen (Vorschau mit Kurswert, Kosten und Gesamtbetrag) und bestätigen (genau einmal je auftragsId).
+// UC-031: Wertpapierorder prüfen (Vorschau mit Kurswert, Kosten und Gesamtbetrag) und bestätigen (genau einmal je auftragsId).
 const orderfehler = (res: express.Response, fehler: unknown) => {
   if (!(fehler instanceof Orderfehler)) throw fehler;
   res.status(fehler.status).json(fehler.feld ? { fehler: fehler.message, feld: fehler.feld } : { fehler: fehler.message });
@@ -432,7 +432,7 @@ async function starten(): Promise<void> {
   if (testbetrieb) await lastkundenAnlegen(process.env.LASTTEST_PIN || undefined);
   // Ohne Testbetrieb gibt es keine Lastkunden; stammt die Datenbank aus einem Testbetrieb, fallen sie hier weg.
   else if (mitDatenbank) await lastdatenZuruecksetzen();
-  // PK-193: offene Limit-Orders je Kurstakt nachziehen (ausführen, ablaufen lassen oder ablehnen).
+  // UC-031 BR-0129: offene Limit-Orders je Kurstakt nachziehen (ausführen, ablaufen lassen oder ablehnen).
   let nachziehenLaeuft = false;
   setInterval(() => {
     if (nachziehenLaeuft) return;

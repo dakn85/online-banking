@@ -1716,35 +1716,34 @@ paths:
       operationId: ordervorschauRechnen
       tags:
         - Depot
-      summary: Kurswert, Kosten und Gesamtbetrag einer geplanten Wertpapierorder
-      description: Rechnet zu den Angaben einer Order Kurswert, Kosten und Gesamtbetrag nach BR-0126 und prüft die Deckung beim Kauf (BR-0127) und Bestand und Erlös beim Verkauf (BR-0128). Bei Orderart Market rechnet sie mit dem Kurs des aktuellen Takts (BR-0125), bei Orderart Limit mit dem Limitpreis. Legt keine Order an und bucht weder Depot noch Girokonto. Die Seite fragt im Takt von 5 Sekunden neu ab (BR-0117). Angaben, die die Feldregeln der Entität Wertpapierorder verletzen, beantwortet der Dienst mit 400, eine ISIN außerhalb des festen Angebots mit 404, fehlende Deckung oder fehlenden Bestand mit 422. Ohne gültige Sitzung antwortet er mit 401.
+      summary: Kurswert, Kosten und Gesamtbetrag einer Wertpapierorder vor dem Bestätigen
+      description: "„Weiter“ der Seite /wertpapierorder. Prüft die Angaben (Feldregeln der Entität Wertpapierorder), rechnet Kurs, Kurswert, Orderprovision, Handelsplatzentgelt, Kosten und Gesamtbetrag mit dem Kurs des aktuellen Takts (BR-0126) und prüft beim Kauf die Deckung (BR-0127), beim Verkauf den verkaufbaren Bestand und den Erlös (BR-0128). Legt keine Order an und bucht nichts. Prüfreihenfolge: Wertpapier (404), Richtung, Orderart und Handelsplatz, Stück, Limit, Gültigkeit (400), Deckung oder Bestand, dann Erlös (422). Ohne gültige Sitzung 401. Beträge in Euro."
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/OrdervorschauAnfrage'
+              $ref: '#/components/schemas/Ordereingabe'
       responses:
         "200":
-          description: Kurswert, Kosten und Gesamtbetrag der Order
+          description: Vorschau der Order zum Kurs des aktuellen Takts
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Ordervorschau'
         "400":
-          description: Angabe verletzt die Feldregeln der Entität Wertpapierorder
+          description: "Angabe verletzt eine Feldregel der Entität Wertpapierorder: „Bitte geben Sie eine ganze Stückzahl von 1 bis 10.000 ein.“ (feld stueck), „Bitte geben Sie ein Limit größer 0 mit höchstens zwei Nachkommastellen ein.“ (feld limit), „Die Gültigkeit muss zwischen heute und 90 Tagen ab heute liegen.“ (feld gueltigBis) oder „Bitte prüfen Sie Richtung, Orderart und Handelsplatz.“ (ohne feld)"
           x-rules:
-            - Wertpapierorder.isin
-            - Wertpapierorder.seite
+            - Wertpapierorder.richtung
             - Wertpapierorder.orderart
             - Wertpapierorder.stueck
-            - Wertpapierorder.limitpreis
-            - Wertpapierorder.gueltigkeit
+            - Wertpapierorder.limit
+            - Wertpapierorder.gueltigBis
             - Wertpapierorder.handelsplatz
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Fehler'
+                $ref: '#/components/schemas/Orderfehler'
         "401":
           description: Keine gültige Sitzung
           content:
@@ -1752,22 +1751,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/Fehler'
         "404":
-          description: Wertpapier nicht im festen Angebot, fehler „Das Wertpapier gehört nicht zum festen Angebot.“
+          description: "„Das Wertpapier gehört nicht zum festen Angebot.“ (feld isin)"
           x-rules:
             - BR-0123
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Fehler'
+                $ref: '#/components/schemas/Orderfehler'
         "422":
-          description: Kaufbetrag nicht gedeckt oder Bestand beim Verkauf zu klein
+          description: "„Der Gesamtbetrag übersteigt den verfügbaren Betrag des Verrechnungskontos.“ (BR-0127), „Die Stückzahl übersteigt Ihren verkaufbaren Bestand.“ oder „Der Verkaufserlös deckt die Kosten nicht.“ (BR-0128); jeweils feld stueck"
           x-rules:
             - BR-0127
             - BR-0128
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Fehler'
+                $ref: '#/components/schemas/Orderfehler'
       x-use-cases:
         - UC-031
   /api/wertpapierorders:
@@ -1775,17 +1774,17 @@ paths:
       operationId: wertpapierorderAnlegen
       tags:
         - Depot
-      summary: Wertpapierorder bestätigen und anlegen
-      description: Erfasst die Order genau einmal (BR-0131), führt sie mit dem Kurs des Augenblicks der Bestätigung ganz aus oder legt sie offen an (BR-0129) und bucht bei Ausführung Depotposition, Saldo des Girokontos und einen Umsatz auf dem Girokonto (BR-0130, BR-0126). Deckung und Bestand prüft der Dienst erneut (BR-0127, BR-0128); Angaben, die die Feldregeln der Entität Wertpapierorder verletzen, beantwortet er mit 400, eine ISIN außerhalb des festen Angebots mit 404. Ohne gültige Sitzung antwortet er mit 401.
+      summary: Wertpapierorder bestätigen, genau einmal erfassen und ausführen oder offen anlegen
+      description: "„Bestätigen“ der Seite /wertpapierorder. Prüft wie die Vorschau erneut mit dem Kurs des aktuellen Takts (BR-0126, BR-0127, BR-0128), erfasst die Order genau einmal (BR-0131) und führt sie aus oder legt sie offen an (BR-0129). Bei der Ausführung bucht der Dienst Depotposition und Saldo des Girokontos (BR-0130) und einen Umsatz (BR-0132). Eine offene Order führt der Dienst in einem späteren Kurstakt aus oder setzt sie auf abgelaufen oder abgelehnt (BR-0129). Ohne gültige Sitzung 401. Beträge in Euro."
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/WertpapierorderAuftrag'
+              $ref: '#/components/schemas/Orderauftrag'
       responses:
         "200":
-          description: Order mit dieser orderId war bereits erfasst; die erfasste Order, ohne erneute Buchung (BR-0131)
+          description: Die auftragsId hat die Kundin schon verwendet; die bereits erfasste Order, nichts erneut gebucht (BR-0131)
           x-rules:
             - BR-0131
           content:
@@ -1793,26 +1792,25 @@ paths:
               schema:
                 $ref: '#/components/schemas/Wertpapierorder'
         "201":
-          description: Order erfasst, ausgeführt oder offen (BR-0129); bei Ausführung Depotposition, Saldo des Girokontos und ein Umsatz gebucht (BR-0130, BR-0126)
+          description: Order erfasst; status ausgeführt mit ausfuehrungskurs, Depot, Girokonto und Umsatz gebucht (BR-0130, BR-0132), oder status offen (BR-0129)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Wertpapierorder'
         "400":
-          description: Angabe verletzt die Feldregeln der Entität Wertpapierorder
+          description: "Wie bei der Vorschau, dazu „Die Auftrags-Kennung fehlt.“ (feld auftragsId), wenn auftragsId fehlt, leer oder länger als 64 Zeichen ist (BR-0131)"
           x-rules:
-            - Wertpapierorder.orderId
-            - Wertpapierorder.isin
-            - Wertpapierorder.seite
+            - Wertpapierorder.auftragsId
+            - Wertpapierorder.richtung
             - Wertpapierorder.orderart
             - Wertpapierorder.stueck
-            - Wertpapierorder.limitpreis
-            - Wertpapierorder.gueltigkeit
+            - Wertpapierorder.limit
+            - Wertpapierorder.gueltigBis
             - Wertpapierorder.handelsplatz
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Fehler'
+                $ref: '#/components/schemas/Orderfehler'
         "401":
           description: Keine gültige Sitzung
           content:
@@ -1820,22 +1818,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/Fehler'
         "404":
-          description: Wertpapier nicht im festen Angebot, fehler „Das Wertpapier gehört nicht zum festen Angebot.“
+          description: "„Das Wertpapier gehört nicht zum festen Angebot.“ (feld isin)"
           x-rules:
             - BR-0123
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Fehler'
+                $ref: '#/components/schemas/Orderfehler'
         "422":
-          description: Kaufbetrag nicht gedeckt oder Bestand beim Verkauf zu klein
+          description: Wie bei der Vorschau (BR-0127, BR-0128); es entsteht keine Order
           x-rules:
             - BR-0127
             - BR-0128
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Fehler'
+                $ref: '#/components/schemas/Orderfehler'
       x-use-cases:
         - UC-031
 components:
@@ -2886,13 +2884,13 @@ components:
           format: date-time
         kurs:
           type: number
-    OrdervorschauAnfrage:
+    Ordereingabe:
       type: object
       required:
         - isin
-        - seite
-        - orderart
+        - richtung
         - stueck
+        - orderart
         - handelsplatz
       properties:
         isin:
@@ -2900,229 +2898,121 @@ components:
           minLength: 12
           maxLength: 12
           example: DE000QSW4204
-          x-attribute: Wertpapier.isin
-          description: ISIN des Wertpapiers; Groß- und Kleinschreibung zählen nicht (BR-0123)
-        seite:
+          x-attribute: Wertpapierorder.isin
+          description: ISIN aus dem festen Angebot; Groß- und Kleinschreibung zählen nicht (BR-0123)
+        richtung:
           type: string
-          enum:
-            - Kauf
-            - Verkauf
-          example: Kauf
-        orderart:
-          type: string
-          enum:
-            - Market
-            - Limit
-          example: Limit
+          enum: [ Kauf, Verkauf ]
+          x-attribute: Wertpapierorder.richtung
         stueck:
           type: integer
           minimum: 1
+          maximum: 10000
           example: 10
-          description: ganze Zahl größer 0; Bruchstücke gibt es nicht
-        limitpreis:
-          type: number
-          exclusiveMinimum: true
-          minimum: 0
-          multipleOf: 0.01
-          example: 176.3
-          description: Pflicht bei Orderart Limit, sonst leer; größer 0; höchstens zwei Nachkommastellen; Anzeige in Euro mit Komma
-        gueltigkeit:
-          type: string
-          format: date
-          example: "2026-12-31"
-          description: Pflicht bei Orderart Limit, sonst leer; Tag, bis zu dessen Ende in Frankfurter Zeit die Order gilt; ab dem Tag der Eingabe bis 90 Kalendertage danach (BR-0129)
-        handelsplatz:
-          type: string
-          enum:
-            - Börse
-            - Direkthandel
-          default: Börse
-          example: Börse
-          description: Handelsplatz der Order; Börse mit Entgelt 1,50 €, Direkthandel mit 0,00 € (BR-0126)
-    Ordervorschau:
-      type: object
-      required:
-        - isin
-        - seite
-        - orderart
-        - stueck
-        - kurs
-        - kurswert
-        - kosten
-        - gesamtbetrag
-      properties:
-        isin:
-          type: string
-          minLength: 12
-          maxLength: 12
-        seite:
-          type: string
-          enum:
-            - Kauf
-            - Verkauf
+          x-attribute: Wertpapierorder.stueck
         orderart:
           type: string
-          enum:
-            - Market
-            - Limit
-        stueck:
-          type: integer
-          minimum: 1
-        limitpreis:
+          enum: [ Market, Limit ]
+          x-attribute: Wertpapierorder.orderart
+        limit:
           type: number
           nullable: true
-        kurs:
-          type: number
-          minimum: 0.01
-          description: "Kurs, mit dem gerechnet ist: Briefkurs beim Kauf und Geldkurs beim Verkauf, bei Orderart Limit der Limitpreis (BR-0125, BR-0126)"
-        kurswert:
-          type: number
-          minimum: 0.01
-          description: Stück mal Kurs (BR-0126)
-        kosten:
-          type: number
-          minimum: 0
-          description: Provision plus Handelsplatzentgelt (BR-0126)
-        gesamtbetrag:
-          type: number
-          description: Kurswert plus Kosten beim Kauf, Kurswert minus Kosten beim Verkauf (BR-0126)
-    WertpapierorderAuftrag:
-      type: object
-      required:
-        - orderId
-        - isin
-        - seite
-        - orderart
-        - stueck
-        - handelsplatz
-      properties:
-        orderId:
-          type: string
-          minLength: 1
-          maxLength: 36
-          example: OW-2026-00001
-          description: Kennung der Order, von der Seite je Order vergeben; wiederholte Bestätigung mit derselben Kennung führt nicht erneut aus (BR-0131)
-        isin:
-          type: string
-          minLength: 12
-          maxLength: 12
-          example: DE000QSW4204
-          x-attribute: Wertpapier.isin
-          description: ISIN des Wertpapiers; Groß- und Kleinschreibung zählen nicht (BR-0123)
-        seite:
-          type: string
-          enum:
-            - Kauf
-            - Verkauf
-          example: Kauf
-        orderart:
-          type: string
-          enum:
-            - Market
-            - Limit
-          example: Limit
-        stueck:
-          type: integer
-          minimum: 1
-          example: 10
-          description: ganze Zahl größer 0; Bruchstücke gibt es nicht
-        limitpreis:
-          type: number
           exclusiveMinimum: true
           minimum: 0
           multipleOf: 0.01
-          example: 176.3
-          description: Pflicht bei Orderart Limit, sonst leer; größer 0; höchstens zwei Nachkommastellen; Anzeige in Euro mit Komma
-        gueltigkeit:
+          example: 150.00
+          x-attribute: Wertpapierorder.limit
+          description: Pflicht bei orderart Limit, sonst ohne Bedeutung
+        gueltigBis:
           type: string
           format: date
+          nullable: true
           example: "2026-12-31"
-          description: Pflicht bei Orderart Limit, sonst leer; Tag, bis zu dessen Ende in Frankfurter Zeit die Order gilt; ab dem Tag der Eingabe bis 90 Kalendertage danach (BR-0129)
+          x-attribute: Wertpapierorder.gueltigBis
+          description: Nur bei orderart Limit; fehlt er, gilt die Order heute. Von heute bis 90 Kalendertage nach heute, Frankfurter Zeit
         handelsplatz:
           type: string
-          enum:
-            - Börse
-            - Direkthandel
-          default: Börse
-          example: Börse
-          description: Handelsplatz der Order; Börse mit Entgelt 1,50 €, Direkthandel mit 0,00 € (BR-0126)
-    Wertpapierorder:
+          enum: [ Börse, Direkthandel ]
+          x-attribute: Wertpapierorder.handelsplatz
+    Orderauftrag:
+      allOf:
+        - $ref: '#/components/schemas/Ordereingabe'
+        - type: object
+          required:
+            - auftragsId
+          properties:
+            auftragsId:
+              type: string
+              minLength: 1
+              maxLength: 64
+              example: 3f6c2a91d0b84e17a5c9e2f04b7d1c68
+              x-attribute: Wertpapierorder.auftragsId
+              description: Auftrags-Kennung, von der Seite je Order vergeben (BR-0131)
+    Ordervorschau:
       type: object
       x-entity: Wertpapierorder
       required:
-        - orderId
-        - isin
-        - seite
-        - orderart
+        - wertpapier
+        - richtung
         - stueck
+        - orderart
+        - limit
+        - gueltigBis
         - handelsplatz
         - kurs
         - kurswert
+        - provision
+        - handelsplatzentgelt
         - kosten
         - gesamtbetrag
-        - status
-        - erfasstAm
+        - verrechnungskonto
       properties:
-        orderId:
+        wertpapier:
+          type: object
+          required: [ name, wkn, isin, art ]
+          properties:
+            name: { type: string }
+            wkn: { type: string, minLength: 6, maxLength: 6 }
+            isin: { type: string, minLength: 12, maxLength: 12 }
+            art: { type: string, enum: [ Aktie, ETF ] }
+        richtung: { type: string, enum: [ Kauf, Verkauf ] }
+        stueck: { type: integer, minimum: 1, maximum: 10000 }
+        orderart: { type: string, enum: [ Market, Limit ] }
+        limit: { type: number, nullable: true, description: bei Market null }
+        gueltigBis: { type: string, format: date, description: "letzter Tag der Gültigkeit; bei Market und bei Limit „Heute“ der heutige Tag" }
+        handelsplatz: { type: string, enum: [ Börse, Direkthandel ] }
+        kurs: { type: number, description: "Briefkurs (Kauf) oder Geldkurs (Verkauf) des Takts bei Market, das Limit bei Limit (BR-0126)" }
+        kurswert: { type: number, description: Stück mal Kurs (BR-0126) }
+        provision: { type: number, description: "0,25 % des Kurswerts, mindestens 4,90, höchstens 29,90 (BR-0126)" }
+        handelsplatzentgelt: { type: number, description: "Börse 1,50, Direkthandel 0,00 (BR-0126)" }
+        kosten: { type: number, description: Provision plus Handelsplatzentgelt (BR-0126) }
+        gesamtbetrag: { type: number, description: "Kauf Kurswert plus Kosten, Verkauf Kurswert minus Kosten (BR-0126)" }
+        verrechnungskonto: { type: string, description: IBAN des Girokontos der Kundin (BR-0116) }
+    Wertpapierorder:
+      x-entity: Wertpapierorder
+      allOf:
+        - $ref: '#/components/schemas/Ordervorschau'
+        - type: object
+          required:
+            - auftragsId
+            - status
+            - ausfuehrungskurs
+            - erfasstAm
+            - ausgefuehrtAm
+          properties:
+            auftragsId: { type: string, minLength: 1, maxLength: 64 }
+            status: { type: string, enum: [ ausgeführt, offen, abgelaufen, abgelehnt ], description: BR-0129 }
+            ausfuehrungskurs: { type: number, nullable: true, description: "nur bei status ausgeführt; Kurswert, Kosten und Gesamtbetrag gelten dann zu diesem Kurs" }
+            erfasstAm: { type: string, format: date-time }
+            ausgefuehrtAm: { type: string, format: date-time, nullable: true }
+    Orderfehler:
+      type: object
+      required:
+        - fehler
+      properties:
+        fehler:
           type: string
-          minLength: 1
-          maxLength: 36
-        isin:
+          description: Meldung für die Kundin
+        feld:
           type: string
-          minLength: 12
-          maxLength: 12
-        seite:
-          type: string
-          enum:
-            - Kauf
-            - Verkauf
-        orderart:
-          type: string
-          enum:
-            - Market
-            - Limit
-        stueck:
-          type: integer
-          minimum: 1
-        limitpreis:
-          type: number
-          nullable: true
-          exclusiveMinimum: true
-          minimum: 0
-          multipleOf: 0.01
-        gueltigkeit:
-          type: string
-          format: date
-          nullable: true
-          description: Tag, bis zu dessen Ende in Frankfurter Zeit die Order gilt; leer bei Orderart Market
-        handelsplatz:
-          type: string
-          enum:
-            - Börse
-            - Direkthandel
-        kurs:
-          type: number
-          minimum: 0.01
-          description: "Kurs, mit dem Kurswert, Kosten und Gesamtbetrag gerechnet sind (BR-0126): Briefkurs beim Kauf und Geldkurs beim Verkauf, bei Orderart Limit der Limitpreis, bei einer später ausgeführten Limit-Order der Ausführungskurs (BR-0129)"
-        kurswert:
-          type: number
-          minimum: 0.01
-          description: Stück mal Kurs (BR-0126)
-        kosten:
-          type: number
-          minimum: 0
-          description: Provision des Kurswerts, mindestens 4,90 €, höchstens 29,90 €, plus Handelsplatzentgelt, kaufmännisch auf Cent gerundet (BR-0126)
-        gesamtbetrag:
-          type: number
-          description: Kurswert plus Kosten beim Kauf, Kurswert minus Kosten beim Verkauf (BR-0126)
-        status:
-          type: string
-          enum:
-            - ausgeführt
-            - offen
-            - abgelaufen
-            - abgelehnt
-          description: offen heißt, die Order ist angelegt und nicht ausgeführt; abgelaufen nach Ablauf des Gültigkeitstags, abgelehnt bei fehlender Deckung oder fehlendem Bestand zur Ausführung (BR-0129)
-        erfasstAm:
-          type: string
-          format: date-time
+          description: Name des Felds, an dem die Seite die Meldung zeigt (stueck, limit, gueltigBis, isin, auftragsId); fehlt bei Richtung, Orderart oder Handelsplatz

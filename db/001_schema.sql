@@ -180,7 +180,7 @@ CREATE TABLE IF NOT EXISTS depotposition (
   UNIQUE (kennung, isin)
 );
 
--- PK-193: Wertpapierorders der Kundin, genau eine je Auftrags-Kennung; offene Limit-Orders zieht der Dienst je Kurstakt nach.
+-- UC-031: Wertpapierorders der Kundin, genau eine je Auftrags-Kennung; offene Limit-Orders zieht der Dienst je Kurstakt nach.
 CREATE TABLE IF NOT EXISTS wertpapierorder (
   id                   bigserial PRIMARY KEY,
   kennung              text NOT NULL REFERENCES kunde (kennung) ON DELETE CASCADE,

@@ -1,4 +1,4 @@
-/* PK-193 Wertpapierorder erfassen: Order angeben, Zusammenfassung mit Kosten bestätigen, Ergebnis sehen.
+/* UC-031 Wertpapierorder erfassen und bestätigen: Order angeben, Zusammenfassung mit Kosten bestätigen, Ergebnis sehen.
    Maske: docs/ui/wertpapierorder.html (Inhalt und Namen; Anordnung nach .claude/skills/oberflaeche/SKILL.md).
    Die Seite prüft vorab und schätzt die Kosten (ADR-004), maßgeblich ist der Dienst. */
 (function () {
