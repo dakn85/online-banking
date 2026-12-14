@@ -20,7 +20,7 @@
 2. Das System ruft GET /api/wertpapiere/{isin} auf.
 3. Das System zeigt Name, Art, WKN, ISIN, den aktuellen Kurs und die Veränderung heute in Euro und Prozent gegenüber dem Vortagesschluss (BR-0118).
 4. Das System zeigt Geldkurs, Briefkurs, Tageshoch, Tagestief und Vortagesschluss (BR-0125).
-5. Das System ruft GET /api/wertpapiere/{isin}/kursverlauf für den Zeitraum 1T auf und zeigt den Kursverlauf seit Beginn des Handelstags (BR-0124).
+5. Das System ruft GET /api/wertpapiere/{isin}/kursverlauf für den Zeitraum 1T auf und zeigt den Kursverlauf der letzten 24 Stunden mit dem Vortagesschluss als Bezugslinie (BR-0124).
 6. Die Kundin wählt einen anderen Zeitraum (1T, 1W, 1M oder 1J), und das System zeigt den Kursverlauf dieses Zeitraums (BR-0124).
 7. Das System zeigt den Bestand der Kundin an diesem Wertpapier mit Stück, Einstandskurs, Kurswert und Gewinn/Verlust in Euro und Prozent, gerechnet wie im Depot (BR-0118).
 8. Solange die Seite offen ist, fragt sie Kurs, Kennzahlen, Bestand und den Kursverlauf des gewählten Zeitraums im Takt von 5 Sekunden neu ab (BR-0117).
@@ -44,7 +44,7 @@
 
 1. Der Dienst liefert den Bestand als null, und die Seite zeigt anstelle des Bestands den Hinweis „Sie haben dieses Wertpapier nicht im Depot.“
 
-**Danach:** Ende
+**Danach:** weiter mit Schritt 8
 
 ### A3: Ungültiger Zeitraum
 
@@ -57,7 +57,7 @@
 
 ### A4: Kursverlauf nicht abrufbar
 
-**Auslöser:** Der Abruf des Kursverlaufs schlägt fehl, etwa weil der Dienst kurz nicht erreichbar ist (Schritt 5).  
+**Auslöser:** Der Abruf des Kursverlaufs scheitert technisch, etwa weil der Dienst kurz nicht erreichbar ist; ein 404 kommt hier nicht vor, weil das Wertpapier in Schritt 2 gefunden wurde (Schritt 5).  
 **Ablauf:**
 
 1. Die Seite zeigt den zuletzt gezeigten Verlauf weiter, beim ersten Abruf eine leere Fläche, und fragt im nächsten Takt erneut ab; die übrigen Werte bleiben sichtbar.
@@ -110,7 +110,7 @@ Der Dienst liefert Wertpapierdetail und Kursverlauf nur zu einer ISIN des festen
 
 ### BR-0124: Auflösung des Kursverlaufs je Zeitraum
 
-Der Kursverlauf eines Zeitraums ist eine Folge von Punkten aus Zeit und Kurs, ältester Punkt zuerst; der letzte Punkt ist immer der aktuelle Takt mit dem aktuellen Kurs. 1T: ein Punkt alle 15 Minuten seit Beginn des heutigen Tags (0 Uhr in Frankfurt), nicht die letzten 24 Stunden. 1W: ein Punkt zu jeder vollen Stunde der letzten 7 Tage. 1M: der Kurs zu Beginn jedes der letzten 30 Tage und des heutigen Tags. 1J: der Kurs zu Beginn jedes siebten Tags der letzten 52 Wochen. Ohne Angabe gilt 1T; einen anderen Zeitraum beantwortet der Dienst mit 400 und im Feld fehler mit „Der Zeitraum muss 1T, 1W, 1M oder 1J sein.“ Ein Tag beginnt um 0 Uhr in Frankfurt; gezählt werden Kalendertage, denn die Demo-Kurse bewegen sich an jedem Tag und einen Börsenkalender gibt es nicht (C-001). Die Punkte, auch die vor dem heutigen Tag, rechnet der Dienst mit derselben Kursbewegung aus der Zeit wie den aktuellen Kurs (BR-0117); gespeichert werden sie nicht.
+Der Kursverlauf eines Zeitraums ist eine Folge von Punkten aus Zeit und Kurs, ältester Punkt zuerst; der letzte Punkt ist immer der aktuelle Takt mit dem aktuellen Kurs. Jeder Zeitraum deckt genau seine Länge ab und endet mit dem aktuellen Kurs. 1T: ein Punkt alle 15 Minuten der letzten 24 Stunden. 1W: ein Punkt zu jeder vollen Stunde der letzten 7 Tage. 1M: der Kurs zu Beginn jedes der letzten 30 Tage und des heutigen Tags. 1J: der Kurs zu Beginn jedes siebten Tags der letzten 52 Wochen. Ohne Angabe gilt 1T; einen anderen Zeitraum beantwortet der Dienst mit 400 und im Feld fehler mit „Der Zeitraum muss 1T, 1W, 1M oder 1J sein.“ Ein Tag beginnt um 0 Uhr in Frankfurt; gezählt werden Kalendertage, denn die Demo-Kurse bewegen sich an jedem Tag und einen Börsenkalender gibt es nicht (C-001). Die Punkte, auch die vor dem heutigen Tag, rechnet der Dienst mit derselben Kursbewegung aus der Zeit wie den aktuellen Kurs (BR-0117); gespeichert werden sie nicht.
 
 ### BR-0125: Geldkurs, Briefkurs, Tageshoch und Tagestief
 

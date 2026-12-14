@@ -241,7 +241,7 @@ const tagVorher = (tag: number, k: number) => tagesbeginn(tag - k * TAG_MS + 3 *
 
 /**
  * Kursverlauf eines Zeitraums, ältester Punkt zuerst, der aktuelle Kurs als letzter Punkt:
- * 1T alle 15 Minuten seit Tagesbeginn, 1W jede volle Stunde der letzten 7 Tage,
+ * 1T alle 15 Minuten der letzten 24 Stunden, 1W jede volle Stunde der letzten 7 Tage,
  * 1M der Kurs zu Beginn jedes der letzten 30 Handelstage, 1J der Kurs zu Beginn jedes siebten Handelstags der letzten 52 Wochen.
  */
 export function kursverlauf(isin: string, zeitraum: Zeitraum, jetzt = Date.now()): Kurspunkt[] | undefined {
@@ -251,7 +251,7 @@ export function kursverlauf(isin: string, zeitraum: Zeitraum, jetzt = Date.now()
   const heute = tagesbeginn(takt);
   const zeiten: number[] = [];
   if (zeitraum === '1T') {
-    for (let t = heute; t < takt; t += 900_000) zeiten.push(t);
+    for (let t = Math.ceil((takt - TAG_MS) / 900_000) * 900_000; t < takt; t += 900_000) zeiten.push(t);
   } else if (zeitraum === '1W') {
     for (let t = Math.ceil((takt - 7 * TAG_MS) / STUNDE_MS) * STUNDE_MS; t < takt; t += STUNDE_MS) zeiten.push(t);
   } else if (zeitraum === '1M') {

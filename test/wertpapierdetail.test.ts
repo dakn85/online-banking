@@ -52,7 +52,7 @@ test('Kursverlauf: Raster je Zeitraum, ältester Punkt zuerst, der aktuelle Kurs
   angehalten();
   const zaehlen = (z: '1T' | '1W' | '1M' | '1J') => verlaufVon('DE000QSW4204', z, JETZT)!;
   const tag = zaehlen('1T');
-  assert.equal(tag.length, 57, '00:00 bis 13:45 Uhr alle 15 Minuten und der Kurs von 14:00 Uhr');
+  assert.equal(tag.length, 97, 'die letzten 24 Stunden alle 15 Minuten (gestern 14:00 bis heute 13:45 Uhr) und der Kurs von 14:00 Uhr');
   assert.equal(tag.at(-1)!.kurs, 176.30);
   assert.equal(tag.at(-1)!.zeit, new Date(JETZT).toISOString());
   assert.ok(tag.every((p, i) => i === 0 || p.zeit > tag[i - 1].zeit), 'aufsteigend');
