@@ -6,7 +6,7 @@
 **Name:** Wertpapierdepot ansehen  
 **Bereich:** Depot  
 **Primärakteur:** Privatkundin  
-**Ziel:** Die Kundin sieht über den Menüpunkt „Depot“ den Wert ihres Wertpapierdepots mit Depotwert, Veränderung heute in Euro und Prozent, Gewinn/Verlust gesamt in Euro und Prozent gegenüber dem Einstandswert und je Position Wertpapier (Name, WKN, ISIN), Stück, Einstandskurs, aktuellen Kurs, Kurswert, Veränderung heute in Prozent und Gewinn/Verlust in Euro und Prozent; die Kurse aktualisieren sich, solange die Seite offen ist, und ein leeres Depot zeigt einen Hinweis mit dem Weg zur Wertpapiersuche.  
+**Ziel:** Die Kundin sieht über den Menüpunkt „Depot“ den Wert ihres Wertpapierdepots mit Depotwert, Veränderung heute in Euro und Prozent, Gewinn/Verlust gesamt in Euro und Prozent gegenüber dem Einstandswert und je Position Wertpapier (Name, Art, WKN, ISIN), Stück, Einstandskurs, aktuellen Kurs, Kurswert, Veränderung heute in Prozent und Gewinn/Verlust in Euro und Prozent; die Kurse aktualisieren sich, solange die Seite offen ist, und ein leeres Depot zeigt einen Hinweis mit dem Weg zur Wertpapiersuche.  
 **Ziele:** Z-18  
 **Anforderungen:** NFR-001, NFR-010, C-001
 
@@ -21,7 +21,7 @@
 2. Das System ruft GET /api/depot ab und liest damit das Wertpapierdepot der angemeldeten Kundin mit seinen Positionen und den aktuellen Kursen (Demo-Daten, C-001, BR-0116).
 3. Das System berechnet Depotwert, Veränderung heute in Euro und Prozent und Gewinn/Verlust gesamt in Euro und Prozent aus den Positionen und den Kursen (BR-0118).
 4. Das System zeigt oben den Depotwert in Euro, die Veränderung heute in Euro und in Prozent und den Gewinn/Verlust gesamt in Euro und in Prozent gegenüber dem Einstandswert.
-5. Das System zeigt darunter die Positionen in einer Tabelle mit Wertpapier (Name, WKN, ISIN), Stück, Einstandskurs, aktuellem Kurs, Kurswert, Veränderung heute in Prozent und Gewinn/Verlust in Euro und in Prozent.
+5. Das System zeigt darunter die Positionen in einer Tabelle mit Wertpapier (Name, Art, WKN, ISIN), Stück, Einstandskurs, aktuellem Kurs, Kurswert, Veränderung heute in Prozent und Gewinn/Verlust in Euro und in Prozent.
 6. Die Kundin liest Depotwert, Veränderung heute und Gewinn/Verlust ab.
 7. Solange die Seite offen ist, ruft das System GET /api/depot im Takt von 5 Sekunden erneut ab und zeigt mit den neuen Kursen die neu berechneten Werte (BR-0117).
 

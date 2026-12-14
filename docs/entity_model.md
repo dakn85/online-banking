@@ -258,7 +258,7 @@ Ein Wertpapier des festen Angebots handelbarer Aktien und ETFs, das der Dienst a
 | kurs | Aktueller Kurs in Euro; der Dienst bewegt ihn im Takt von 5 Sekunden und der Test-Reset setzt ihn auf den festen Ausgangsstand | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 176.30; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 176,30 € |
 | vortagesschluss | Schlusskurs des Vortags in Euro; Bezug für die Veränderung heute | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 173.85; höchstens zwei Nachkommastellen |
 
-**Einschränkungen:** Der Dienst führt das feste Angebot handelbarer Aktien und ETFs mit festen Ausgangskursen als Demo-Daten (C-001). Die Kurse liegen nur im Speicher (ADR-002).
+**Einschränkungen:** Der Dienst führt das feste Angebot handelbarer Aktien und ETFs mit festen Ausgangskursen als Demo-Daten (C-001). Die Kurse rechnet der Dienst zu jedem Takt aus der Zeit (BR-0117); gespeichert werden sie nicht.
 
 ### Wertpapierdepot
 
@@ -275,7 +275,7 @@ Das Wertpapierdepot der Kundin, wie es die Maske Depot mit Depotwert, Veränderu
 | gewinnVerlustGesamtEuro | Gewinn/Verlust gesamt in Euro gegenüber dem Einstandswert: Summe der Gewinn/Verluste der Positionen | Decimal |  | Pflicht; Beispiel 1198.95; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Tausenderpunkt, Komma und Euro-Zeichen, z. B. +1.198,95 € |
 | gewinnVerlustGesamtProzent | Gewinn/Verlust gesamt in Prozent, bezogen auf den Einstandswert aller Positionen | Decimal |  | Pflicht; Beispiel 9.87; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Prozentzeichen, z. B. +9,87 % |
 
-**Einschränkungen:** Jede Kundin hat genau ein Wertpapierdepot, und sein Verrechnungskonto ist das Girokonto der Kundin. Ein Depot ohne Position hat den Depotwert 0,00 €, die Veränderung heute 0,00 € und 0,00 % und den Gewinn/Verlust gesamt 0,00 € und 0,00 %. Im Ausgangsstand hat lena.hoffmann Positionen im Depot, jonas.weber ein leeres Depot; die Lastkunden haben je dieselben Positionen wie lena.hoffmann, damit ein Lasttest volle Depots abruft (PK-190 E1). Depot und Positionen liegen dort, wo der Dienst die Konten führt (ADR-002), und gehören zum Ausgangsstand des Test-Resets.
+**Einschränkungen:** Jede Kundin hat genau ein Wertpapierdepot, und sein Verrechnungskonto ist das Girokonto der Kundin. Das Depot besteht aus den Positionen der Kundin und braucht keinen eigenen Datensatz: Kundinnen, die es vor dieser Story schon gab, haben damit von Anfang an ein leeres Depot, ohne dass vorhandene Daten übernommen werden. Ein Depot ohne Position hat den Depotwert 0,00 €, die Veränderung heute 0,00 € und 0,00 % und den Gewinn/Verlust gesamt 0,00 € und 0,00 %. Im Ausgangsstand hat lena.hoffmann Positionen im Depot, jonas.weber ein leeres Depot; die Lastkunden haben je dieselben Positionen wie lena.hoffmann, damit ein Lasttest volle Depots abruft (PK-190 E1). Depot und Positionen liegen dort, wo der Dienst die Konten führt (ADR-002), und gehören zum Ausgangsstand des Test-Resets.
 
 ### Depotposition
 
