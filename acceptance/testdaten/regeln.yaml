@@ -114,3 +114,7 @@ regeln:
     finden:
       abfrage: debitkarte_lena
       liste: "$.kartennummerMaskiert"
+  KUNDE_PROBE:
+    wie: KUNDE_LENA
+    mit:
+      KUNDE_LENA_PIN: KUNDE_PROBE_PIN
