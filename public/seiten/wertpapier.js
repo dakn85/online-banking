@@ -29,7 +29,7 @@
 
   function darstellen(flaeche, d, zeitraum) {
     const w = d.wertpapier;
-    const orderLink = r => `/order?isin=${encodeURIComponent(w.isin)}&richtung=${r}`;
+    const orderLink = r => `/wertpapierorder?isin=${encodeURIComponent(w.isin)}&richtung=${r}`;
     flaeche.innerHTML = `<a class="zurueck" href="/wertpapiere">${symbol('zurueck', 16)}Wertpapiersuche</a>
       <div class="seite detail">
         <section class="depotkarte detailkarte" aria-label="Kurs">

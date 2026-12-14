@@ -109,7 +109,7 @@
 
   const BEREICH = {
     '/umsaetze': '/finanzstatus', '/ausgabenanalyse': '/finanzstatus', '/debitkarte': '/finanzstatus', '/kontoauszug': '/finanzstatus',
-    '/vorgemerkte-ueberweisungen': '/ueberweisung', '/wertpapier': '/wertpapiere', '/order': '/wertpapiere',
+    '/vorgemerkte-ueberweisungen': '/ueberweisung', '/wertpapier': '/wertpapiere', '/wertpapierorder': '/wertpapiere',
   };
 
   function tageszeit() {

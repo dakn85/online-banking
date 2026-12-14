@@ -64,6 +64,7 @@ export const LIMIT_FEHLER = 'Bitte geben Sie ein Limit größer 0 mit höchstens
 export const GUELTIGKEIT_FEHLER = 'Die Gültigkeit muss zwischen heute und 90 Tagen ab heute liegen.';
 export const DECKUNG_FEHLER = 'Der Gesamtbetrag übersteigt den verfügbaren Betrag des Verrechnungskontos.';
 export const BESTAND_FEHLER = 'Die Stückzahl übersteigt Ihren verkaufbaren Bestand.';
+export const ERLOES_FEHLER = 'Der Verkaufserlös deckt die Kosten nicht.';
 export const ANGEBOT_FEHLER = 'Das Wertpapier gehört nicht zum festen Angebot.';
 export const ANGABE_FEHLER = 'Bitte prüfen Sie Richtung, Orderart und Handelsplatz.';
 
@@ -212,7 +213,7 @@ function betraege(richtung: Richtung, stueck: number, kurs: number, handelsplatz
   return { kurswert, ...k, gesamtbetrag: runden(richtung === 'Kauf' ? kurswert + k.kosten : kurswert - k.kosten) };
 }
 
-/** Deckung (Kauf) oder Bestand (Verkauf) zum Gesamtbetrag; `ohne` lässt eine offene Order selbst aus der Bindung. */
+/** Deckung (Kauf) oder Bestand und Erlös (Verkauf) zum Gesamtbetrag; `ohne` lässt eine offene Order selbst aus der Bindung. */
 async function deckungPruefen(kennung: string, richtung: Richtung, isin: string, stueck: number, gesamtbetrag: number, ohne = 0) {
   if (richtung === 'Kauf') {
     const konto = await verrechnungskonto(kennung);
@@ -221,6 +222,8 @@ async function deckungPruefen(kennung: string, richtung: Richtung, isin: string,
   }
   const im = (await bestandVon(kennung)).find(b => b.isin === isin)?.stueck ?? 0;
   if (stueck > Number(im) - (await gebundeneStuecke(kennung, isin)) + ohne) throw new Orderfehler(422, BESTAND_FEHLER, 'stueck');
+  // Ein Verkauf bringt eine Gutschrift: deckt der Kurswert die Kosten nicht, würde er das Girokonto belasten.
+  if (gesamtbetrag <= 0) throw new Orderfehler(422, ERLOES_FEHLER, 'stueck');
 }
 
 /** „Weiter“: prüft die Angaben und rechnet Kurswert, Kosten und Gesamtbetrag zum aktuellen Kurs. */

@@ -4,7 +4,7 @@ import { depotVon } from '../src/depot';
 import { finanzstatus } from '../src/konten';
 import { kundeMitKennung } from '../src/kunden';
 import {
-  BESTAND_FEHLER, DECKUNG_FEHLER, GUELTIGKEIT_FEHLER, LIMIT_FEHLER, Ordereingabe, Orderfehler, STUECK_FEHLER,
+  BESTAND_FEHLER, DECKUNG_FEHLER, ERLOES_FEHLER, GUELTIGKEIT_FEHLER, LIMIT_FEHLER, Ordereingabe, Orderfehler, STUECK_FEHLER,
   bestaetigen, kostenVon, offeneNachziehen, ordersVon, pruefen,
 } from '../src/order';
 import { demoZuruecksetzen } from '../src/testdaten';
@@ -71,6 +71,15 @@ test('Deckung und Bestand: Kauf bis zum verfügbaren Betrag, Verkauf bis zum Bes
   await abgelehnt(pruefen(LENA, kaufen(10_000, { isin: 'DE000HPH3100' }), JETZT), 422, DECKUNG_FEHLER);
   await abgelehnt(pruefen(LENA, verkaufen(13), JETZT), 422, BESTAND_FEHLER);
   await abgelehnt(pruefen('jonas.weber', verkaufen(1), JETZT), 422, BESTAND_FEHLER);
+
+});
+
+test('Verkauf, dessen Kurswert die Kosten nicht deckt: abgelehnt, nichts gebucht', async () => {
+  await ausgangsstand();
+  // 1 Stück mit Limit 5,00 €: Kurswert 5,00 € gegen Kosten 4,90 € + 1,50 € an der Börse
+  await abgelehnt(pruefen(LENA, verkaufen(1, { orderart: 'Limit', limit: 5 }), JETZT), 422, ERLOES_FEHLER);
+  // im Direkthandel ohne Entgelt bleibt eine Gutschrift von 0,10 €
+  assert.equal((await pruefen(LENA, verkaufen(1, { orderart: 'Limit', limit: 5, handelsplatz: 'Direkthandel' }), JETZT)).gesamtbetrag, 0.1);
 });
 
 test('Bestätigen Kauf Market: ausgeführt zum Briefkurs, Girokonto belastet, Position gewichtet zugekauft, Umsatz gebucht', async () => {

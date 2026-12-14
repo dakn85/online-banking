@@ -1,5 +1,5 @@
 /* PK-193 Wertpapierorder erfassen: Order angeben, Zusammenfassung mit Kosten bestätigen, Ergebnis sehen.
-   Maske: docs/ui/order.html (Inhalt und Namen; Anordnung nach .claude/skills/oberflaeche/SKILL.md).
+   Maske: docs/ui/wertpapierorder.html (Inhalt und Namen; Anordnung nach .claude/skills/oberflaeche/SKILL.md).
    Die Seite prüft vorab und schätzt die Kosten (ADR-004), maßgeblich ist der Dienst. */
 (function () {
   const { html, symbol } = Aventa;
@@ -34,7 +34,7 @@
   const segmente = (name, werte, gewaehlt, gesperrt = []) => `<div class="segmente" role="radiogroup" aria-label="${html(name)}">${werte.map(([wert, text]) =>
     `<label><input type="radio" name="${name}" value="${html(wert)}"${wert === gewaehlt ? ' checked' : ''}${gesperrt.includes(wert) ? ' disabled' : ''}>${html(text)}</label>`).join('')}</div>`;
 
-  Aventa.seite('/order', {
+  Aventa.seite('/wertpapierorder', {
     titel: 'Wertpapierorder',
     async zeigen(flaeche, _kunde, parameter) {
       const isin = String((parameter && parameter.get('isin')) || '').toUpperCase();
