@@ -1711,6 +1711,133 @@ paths:
                 $ref: '#/components/schemas/Fehler'
       x-use-cases:
         - UC-030
+  /api/wertpapierorders/vorschau:
+    post:
+      operationId: ordervorschauRechnen
+      tags:
+        - Depot
+      summary: Kurswert, Kosten und Gesamtbetrag einer geplanten Wertpapierorder
+      description: Rechnet zu den Angaben einer Order Kurswert, Kosten und Gesamtbetrag mit dem Kurs des aktuellen Takts (BR-0126, BR-0125) und prüft die Deckung beim Kauf (BR-0127) und Bestand und Erlös beim Verkauf (BR-0128). Legt keine Order an und bucht weder Depot noch Girokonto. Die Seite fragt im Takt von 5 Sekunden neu ab (BR-0117). Angaben, die die Feldregeln der Entität Wertpapierorder verletzen, beantwortet der Dienst mit 400, eine ISIN außerhalb des festen Angebots mit 404, fehlende Deckung oder fehlenden Bestand mit 422. Ohne gültige Sitzung antwortet er mit 401.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrdervorschauAnfrage'
+      responses:
+        "200":
+          description: Kurswert, Kosten und Gesamtbetrag der Order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ordervorschau'
+        "400":
+          description: Angabe verletzt die Feldregeln der Entität Wertpapierorder
+          x-rules:
+            - Wertpapierorder.isin
+            - Wertpapierorder.seite
+            - Wertpapierorder.orderart
+            - Wertpapierorder.stueck
+            - Wertpapierorder.limitpreis
+            - Wertpapierorder.gueltigkeit
+            - Wertpapierorder.handelsplatz
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "404":
+          description: Wertpapier nicht im festen Angebot, fehler „Das Wertpapier gehört nicht zum festen Angebot.“
+          x-rules:
+            - BR-0123
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "422":
+          description: Kaufbetrag nicht gedeckt oder Bestand beim Verkauf zu klein
+          x-rules:
+            - BR-0127
+            - BR-0128
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+      x-use-cases:
+        - UC-031
+  /api/wertpapierorders:
+    post:
+      operationId: wertpapierorderAnlegen
+      tags:
+        - Depot
+      summary: Wertpapierorder bestätigen und anlegen
+      description: Erfasst die Order genau einmal (BR-0131), führt sie mit dem Kurs des Augenblicks der Bestätigung ganz aus oder legt sie offen an (BR-0129) und bucht bei Ausführung Depotposition und Saldo des Girokontos (BR-0130). Deckung und Bestand prüft der Dienst erneut (BR-0127, BR-0128); Angaben, die die Feldregeln der Entität Wertpapierorder verletzen, beantwortet er mit 400, eine ISIN außerhalb des festen Angebots mit 404. Ohne gültige Sitzung antwortet er mit 401.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WertpapierorderAuftrag'
+      responses:
+        "200":
+          description: Order mit dieser orderId war bereits erfasst; die erfasste Order, ohne erneute Buchung (BR-0131)
+          x-rules:
+            - BR-0131
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wertpapierorder'
+        "201":
+          description: Order erfasst, ausgeführt oder offen (BR-0129); bei Ausführung Depot und Girokonto gebucht (BR-0130)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wertpapierorder'
+        "400":
+          description: Angabe verletzt die Feldregeln der Entität Wertpapierorder
+          x-rules:
+            - Wertpapierorder.orderId
+            - Wertpapierorder.isin
+            - Wertpapierorder.seite
+            - Wertpapierorder.orderart
+            - Wertpapierorder.stueck
+            - Wertpapierorder.limitpreis
+            - Wertpapierorder.gueltigkeit
+            - Wertpapierorder.handelsplatz
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "404":
+          description: Wertpapier nicht im festen Angebot, fehler „Das Wertpapier gehört nicht zum festen Angebot.“
+          x-rules:
+            - BR-0123
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "422":
+          description: Kaufbetrag nicht gedeckt oder Bestand beim Verkauf zu klein
+          x-rules:
+            - BR-0127
+            - BR-0128
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+      x-use-cases:
+        - UC-031
 components:
   schemas:
     Anmeldedaten:
@@ -2759,3 +2886,233 @@ components:
           format: date-time
         kurs:
           type: number
+    OrdervorschauAnfrage:
+      type: object
+      required:
+        - isin
+        - seite
+        - orderart
+        - stueck
+        - gueltigkeit
+        - handelsplatz
+      properties:
+        isin:
+          type: string
+          minLength: 12
+          maxLength: 12
+          example: DE000QSW4204
+          x-attribute: Wertpapier.isin
+          description: ISIN des Wertpapiers; Groß- und Kleinschreibung zählen nicht (BR-0123)
+        seite:
+          type: string
+          enum:
+            - Kauf
+            - Verkauf
+          example: Kauf
+        orderart:
+          type: string
+          enum:
+            - Market
+            - Limit
+          example: Limit
+        stueck:
+          type: integer
+          minimum: 1
+          example: 10
+          description: ganze Zahl größer 0; Bruchstücke gibt es nicht
+        limitpreis:
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+          multipleOf: 0.01
+          example: 176.3
+          description: Pflicht bei Orderart Limit, sonst leer; größer 0; höchstens zwei Nachkommastellen; Anzeige in Euro mit Komma
+        gueltigkeit:
+          type: string
+          enum:
+            - tagesgültig
+          default: tagesgültig
+        handelsplatz:
+          type: string
+          enum:
+            - XETRA
+          default: XETRA
+    Ordervorschau:
+      type: object
+      required:
+        - isin
+        - seite
+        - orderart
+        - stueck
+        - kurs
+        - kurswert
+        - kosten
+        - gesamtbetrag
+      properties:
+        isin:
+          type: string
+          minLength: 12
+          maxLength: 12
+        seite:
+          type: string
+          enum:
+            - Kauf
+            - Verkauf
+        orderart:
+          type: string
+          enum:
+            - Market
+            - Limit
+        stueck:
+          type: integer
+          minimum: 1
+        limitpreis:
+          type: number
+          nullable: true
+        kurs:
+          type: number
+          minimum: 0.01
+          description: Briefkurs beim Kauf, Geldkurs beim Verkauf (BR-0125)
+        kurswert:
+          type: number
+          minimum: 0.01
+          description: Stück mal Kurs (BR-0126)
+        kosten:
+          type: number
+          minimum: 0
+          description: Provision je Order (BR-0126)
+        gesamtbetrag:
+          type: number
+          description: Kurswert plus Kosten beim Kauf, Kurswert minus Kosten beim Verkauf (BR-0126)
+    WertpapierorderAuftrag:
+      type: object
+      required:
+        - orderId
+        - isin
+        - seite
+        - orderart
+        - stueck
+        - gueltigkeit
+        - handelsplatz
+      properties:
+        orderId:
+          type: string
+          minLength: 1
+          maxLength: 36
+          example: OW-2026-00001
+          description: Kennung der Order, von der Seite je Order vergeben; wiederholte Bestätigung mit derselben Kennung führt nicht erneut aus (BR-0131)
+        isin:
+          type: string
+          minLength: 12
+          maxLength: 12
+          example: DE000QSW4204
+          x-attribute: Wertpapier.isin
+          description: ISIN des Wertpapiers; Groß- und Kleinschreibung zählen nicht (BR-0123)
+        seite:
+          type: string
+          enum:
+            - Kauf
+            - Verkauf
+          example: Kauf
+        orderart:
+          type: string
+          enum:
+            - Market
+            - Limit
+          example: Limit
+        stueck:
+          type: integer
+          minimum: 1
+          example: 10
+          description: ganze Zahl größer 0; Bruchstücke gibt es nicht
+        limitpreis:
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+          multipleOf: 0.01
+          example: 176.3
+          description: Pflicht bei Orderart Limit, sonst leer; größer 0; höchstens zwei Nachkommastellen; Anzeige in Euro mit Komma
+        gueltigkeit:
+          type: string
+          enum:
+            - tagesgültig
+          default: tagesgültig
+        handelsplatz:
+          type: string
+          enum:
+            - XETRA
+          default: XETRA
+    Wertpapierorder:
+      type: object
+      x-entity: Wertpapierorder
+      required:
+        - orderId
+        - isin
+        - seite
+        - orderart
+        - stueck
+        - gueltigkeit
+        - handelsplatz
+        - kurs
+        - kurswert
+        - kosten
+        - gesamtbetrag
+        - status
+        - erfasstAm
+      properties:
+        orderId:
+          type: string
+          minLength: 1
+          maxLength: 36
+        isin:
+          type: string
+          minLength: 12
+          maxLength: 12
+        seite:
+          type: string
+          enum:
+            - Kauf
+            - Verkauf
+        orderart:
+          type: string
+          enum:
+            - Market
+            - Limit
+        stueck:
+          type: integer
+          minimum: 1
+        limitpreis:
+          type: number
+          nullable: true
+          exclusiveMinimum: true
+          minimum: 0
+          multipleOf: 0.01
+        gueltigkeit:
+          type: string
+          enum:
+            - tagesgültig
+        handelsplatz:
+          type: string
+          enum:
+            - XETRA
+        kurs:
+          type: number
+          minimum: 0.01
+          description: Briefkurs beim Kauf, Geldkurs beim Verkauf (BR-0125)
+        kurswert:
+          type: number
+          minimum: 0.01
+        kosten:
+          type: number
+          minimum: 0
+        gesamtbetrag:
+          type: number
+        status:
+          type: string
+          enum:
+            - ausgeführt
+            - offen
+          description: offen heißt, die Order ist nicht ausgeführt (BR-0129)
+        erfasstAm:
+          type: string
+          format: date-time

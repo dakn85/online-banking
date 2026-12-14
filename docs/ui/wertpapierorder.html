@@ -1,0 +1,67 @@
+<!-- maske: {
+  "title": "Wertpapierorder",
+  "useCases": ["UC-031"],
+  "fields": [
+    {"name":"wertpapier","label":"Wertpapier","kind":"anzeige","attribute":"Wertpapier.name"},
+    {"name":"isin","label":"ISIN","kind":"anzeige","attribute":"Wertpapier.isin"},
+    {"name":"aktuellerKurs","label":"Aktueller Kurs","kind":"anzeige","attribute":"Wertpapier.kurs"},
+    {"name":"geldkurs","label":"Geldkurs","kind":"anzeige","attribute":"Wertpapier.geldkurs"},
+    {"name":"briefkurs","label":"Briefkurs","kind":"anzeige","attribute":"Wertpapier.briefkurs"},
+    {"name":"bestand","label":"Bestand","kind":"anzeige","attribute":"Depotposition.stueck"},
+    {"name":"verfuegbarerBetrag","label":"Verfügbarer Betrag","kind":"anzeige","attribute":"Konto.verfuegbarerBetrag"},
+    {"name":"seite","label":"Seite","kind":"auswahl","attribute":"Wertpapierorder.seite"},
+    {"name":"orderart","label":"Orderart","kind":"auswahl","attribute":"Wertpapierorder.orderart"},
+    {"name":"stueck","label":"Stück","kind":"zahl","attribute":"Wertpapierorder.stueck","rules":{"required":true,"min":"1"}},
+    {"name":"limitpreis","label":"Limitpreis in Euro","kind":"betrag","attribute":"Wertpapierorder.limitpreis","rules":{"min":"0.01"}},
+    {"name":"gueltigkeit","label":"Gültigkeit","kind":"auswahl","attribute":"Wertpapierorder.gueltigkeit"},
+    {"name":"handelsplatz","label":"Handelsplatz","kind":"auswahl","attribute":"Wertpapierorder.handelsplatz"},
+    {"name":"kurswert","label":"Kurswert","kind":"anzeige","attribute":"Wertpapierorder.kurswert"},
+    {"name":"kosten","label":"Kosten","kind":"anzeige","attribute":"Wertpapierorder.kosten"},
+    {"name":"gesamtbetrag","label":"Gesamtbetrag","kind":"anzeige","attribute":"Wertpapierorder.gesamtbetrag"}
+  ],
+  "actions": [
+    {"label":"Abbrechen","screen":"wertpapier"},
+    {"label":"Vorschau","useCase":"UC-031","operation":"POST /api/wertpapierorders/vorschau"},
+    {"label":"Bestätigen","useCase":"UC-031","operation":"POST /api/wertpapierorders","screen":"wertpapier"}
+  ]
+} -->
+<header data-wf="kopf">
+  <h1>Wertpapierorder</h1>
+  <p>Kurse live, Stand 14:00:00 Uhr</p>
+</header>
+<dl data-wf="werte">
+  <div><dt>Wertpapier</dt><dd>Quantis Software SE</dd></div>
+  <div><dt>ISIN</dt><dd>DE000QSW4204</dd></div>
+</dl>
+<div data-wf="hauptwert">
+  <p>Briefkurs</p>
+  <strong>176,39 €</strong>
+</div>
+<dl data-wf="kennzahl">
+  <div><dt>Aktueller Kurs</dt><dd>176,30 €</dd></div>
+  <div><dt>Geldkurs</dt><dd>176,21 €</dd></div>
+  <div><dt>Bestand</dt><dd>12 Stück</dd></div>
+  <div><dt>Verfügbarer Betrag</dt><dd>3.250,00 €</dd></div>
+</dl>
+<form data-wf="formular">
+  <h2>Angaben zur Order</h2>
+  <label data-wf="feld"><span>Seite</span><select name="seite"><option>Kauf</option><option>Verkauf</option></select></label>
+  <label data-wf="feld"><span>Orderart</span><select name="orderart"><option>Market</option><option>Limit</option></select></label>
+  <label data-wf="feld"><span>Stück</span><input type="number" min="1" step="1" required placeholder="10"></label>
+  <label data-wf="feld"><span>Limitpreis in Euro</span><input type="number" min="0,01" step="0,01" placeholder="176,30"></label>
+  <label data-wf="feld"><span>Gültigkeit</span><select name="gueltigkeit"><option>tagesgültig</option></select></label>
+  <label data-wf="feld"><span>Handelsplatz</span><select name="handelsplatz"><option>XETRA</option></select></label>
+  <div data-wf="aktionen"><button>Abbrechen</button><button data-wf="primaer">Vorschau</button></div>
+</form>
+<section data-wf="gruppe" data-merkmal="Vorschau">
+  <h2>Vorschau</h2>
+  <dl data-wf="werte">
+    <div><dt>Kurswert</dt><dd>1.763,90 €</dd></div>
+    <div><dt>Kosten</dt><dd>4,90 €</dd></div>
+    <div><dt>Gesamtbetrag</dt><dd>1.768,80 €</dd></div>
+  </dl>
+  <div data-wf="aktionen"><button data-wf="primaer">Bestätigen</button></div>
+</section>
+<div data-wf="meldung" role="alert">
+  <p>Der Gesamtbetrag übersteigt den verfügbaren Betrag Ihres Girokontos.</p>
+</div>

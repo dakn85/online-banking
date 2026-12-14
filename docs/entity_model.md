@@ -23,6 +23,7 @@ erDiagram
     Depotposition }o--|| Wertpapierdepot : "gehört zu"
     Depotposition }o--|| Wertpapier : "bezieht sich auf"
     Kursverlaufspunkt }o--|| Wertpapier : "bezieht sich auf"
+    Wertpapierorder }o--|| Wertpapier : "bezieht sich auf"
 ```
 
 ## Entitäten
@@ -311,3 +312,28 @@ Ein Punkt des Kursverlaufs eines Wertpapiers in einem Zeitraum 1T, 1W, 1M oder 1
 |---|---|---|---|---|
 | zeit | Zeitpunkt des Punktes (Marktzeit) | DateTime |  | Pflicht; ISO-8601 mit Zeitzone; Beispiel 2026-12-16T13:00:00.000Z |
 | kurs | Kurs des Wertpapiers zu diesem Zeitpunkt in Euro | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 171.20; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 171,20 € |
+
+### Wertpapierorder
+
+**Bereich:** Depot  
+
+Eine Kauf- oder Verkaufsorder der angemeldeten Privatkundin zu einem Wertpapier des festen Angebots, mit Kurswert, Kosten, Gesamtbetrag und Status. Der Dienst führt sie aus oder legt sie offen an.
+
+| Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
+|---|---|---|---|---|
+| orderId | Kennung der Order, von der Seite je Order vergeben; wiederholte Bestätigung mit derselben Kennung führt nicht erneut aus (BR-0131) | String | 1..36 | Pflicht; eindeutig; Beispiel OW-2026-00001 |
+| isin | ISIN des Wertpapiers aus dem festen Angebot; Groß- und Kleinschreibung zählen nicht (BR-0123) | String | 12..12 | Pflicht; Beispiel DE000QSW4204 |
+| seite | Richtung der Order | String |  | Pflicht; Werte: Kauf, Verkauf |
+| orderart | Orderart; Limit verlangt einen Limitpreis | String |  | Pflicht; Werte: Market, Limit |
+| stueck | Stück des Wertpapiers; Bruchstücke gibt es nicht | Integer |  | Pflicht; ganzzahlig; Wertebereich größer 0; Beispiel 10 |
+| limitpreis | Limitpreis in Euro, Anzeige mit Komma und Euro-Zeichen | Decimal |  | Pflicht bei Orderart Limit, sonst leer; Wertebereich größer 0; höchstens zwei Nachkommastellen; Beispiel 176,30 |
+| gueltigkeit | Gültigkeit der Order | String |  | Pflicht; Werte: tagesgültig; Standard tagesgültig |
+| handelsplatz | Handelsplatz der Order | String |  | Pflicht; Werte: XETRA; Standard XETRA |
+| kurs | Kurs, mit dem die Order gerechnet ist: beim Kauf der Briefkurs, beim Verkauf der Geldkurs (BR-0125, BR-0126) | Decimal |  | Pflicht; größer 0; Beispiel 176,39 |
+| kurswert | Stück mal Kurs (BR-0126) | Decimal |  | Pflicht; Beispiel 1763,90 |
+| kosten | Provision je Order (BR-0126) | Decimal |  | Pflicht; Beispiel 4,90 |
+| gesamtbetrag | Kurswert plus Kosten beim Kauf, Kurswert minus Kosten beim Verkauf (BR-0126) | Decimal |  | Pflicht; Beispiel 1768,80 |
+| status | Stand der Order; eine offene Order ist nicht ausgeführt (BR-0129) | String |  | Pflicht; Werte: ausgeführt, offen |
+| erfasstAm | Zeitpunkt der Bestätigung | DateTime |  | Pflicht |
+
+**Einschränkungen:** Orders gehören zu der angemeldeten Kundin und ihrem Depot (BR-0116). Sie liegen im Speicher des Dienstes wie Konten und Depot (ADR-002); der Test-Reset (POST /api/test/reset) entfernt die Orders und stellt Depot und Girokonto auf den Ausgangsstand zurück. Für den Benutzer ist die Order nur über die Bestätigung zugänglich; eine Liste der Orders gehört nicht zu dieser Entität und diesem Use Case.
