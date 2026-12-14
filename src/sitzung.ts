@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { trace } from '@opentelemetry/api';
 import type { NextFunction, Request, Response } from 'express';
 import { Auswahl, istDemokunde, Kunde, kundeMitKennung } from './kunden';
 
@@ -41,7 +42,13 @@ export async function angemeldeterKunde(req: Request): Promise<Kunde | undefined
 export function nurAngemeldet(art: 'seite' | 'api') {
   return (req: Request, res: Response, next: NextFunction) => {
     angemeldeterKunde(req).then(kunde => {
-      if (kunde) { res.locals.kunde = kunde; return next(); }
+      if (kunde) {
+        res.locals.kunde = kunde;
+        // OpenTelemetry-Konvention enduser.id: Der Betrieb zählt so, wie viele Kundinnen ein Fehler trifft.
+        // Ohne OpenTelemetry-SDK im Prozess tut das nichts.
+        trace.getActiveSpan()?.setAttribute('enduser.id', kunde.kennung);
+        return next();
+      }
       if (art === 'seite') return res.redirect('/anmelden');
       res.status(401).json({ fehler: 'Bitte melden Sie sich an.' });
     }, next);

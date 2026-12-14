@@ -1515,6 +1515,53 @@ paths:
         - Finanzstatus
       x-use-cases:
         - UC-001
+  /api/nachrichten/{nachrichtId}/ungelesen:
+    patch:
+      summary: Nachricht wieder als ungelesen markieren
+      description: Setzt den Lesestatus einer Nachricht der angemeldeten Kundin wieder auf ungelesen und liefert die Nachricht. Der Aufruf braucht keinen Inhalt; der Text der Nachricht bleibt unverändert. Eine Kennung außerhalb der Länge 1 bis 36 beantwortet der Dienst mit 400, eine wohlgeformte unbekannte Kennung oder eine Nachricht einer anderen Kundin mit 404, ohne gültige Sitzung mit 401.
+      operationId: nachrichtUngelesenMarkieren
+      tags:
+        - Postfach
+      parameters:
+        - name: nachrichtId
+          in: path
+          required: true
+          description: Kennung der Nachricht
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 36
+      responses:
+        "200":
+          description: Nachricht mit Lesestatus ungelesen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Nachricht'
+        "400":
+          description: Kennung verletzt die Feldregeln
+          x-rules:
+            - Nachricht.nachrichtId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "404":
+          description: Keine Nachricht der Kundin mit dieser Kennung
+          x-rules:
+            - BR-0085
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+      x-use-cases:
+        - UC-020
 components:
   schemas:
     Anmeldedaten:
