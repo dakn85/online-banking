@@ -28,6 +28,7 @@ Als Privatkundin möchte ich beim CSV-Export gefilterter Umsätze die Spalten au
 
 ## Akzeptanztests
 
+- `acceptance/specs/csv-export-ohne-spaltenvorgabe.spec`: Der vollständige Name der Gegenpartei Bäckerei Krause liefert genau ihre Buchung im Standardexport
 - `acceptance/specs/csv-export-ohne-spaltenvorgabe.spec`: Die Suche nach Bäckerei filtert die Zeilen und erhält alle fünf CSV-Spalten
 - `acceptance/specs/csv-export-ohne-spaltenvorgabe.spec`: Zwei aufeinanderfolgende Standardexporte behalten alle fünf Spalten und das CSV-Format
 - `acceptance/specs/umsaetze.spec`: Das Abwählen der letzten Spalte zeigt den Hinweis und sperrt den Export
