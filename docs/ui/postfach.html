@@ -13,6 +13,7 @@
   ],
   "actions": [
     {"label":"Öffnen","useCase":"UC-020#3","operation":"PATCH /api/nachrichten/{nachrichtId}","screen":"postfach"},
+    {"label":"Als ungelesen markieren","useCase":"UC-020","operation":"PATCH /api/nachrichten/{nachrichtId}/ungelesen","screen":"postfach"},
     {"label":"Löschen","useCase":"UC-020","screen":"postfach"},
     {"label":"Ja","useCase":"UC-020","operation":"DELETE /api/nachrichten/{nachrichtId}","screen":"postfach"},
     {"label":"Nein","useCase":"UC-020","screen":"postfach"}
@@ -20,7 +21,7 @@
 } -->
 <header data-wf="kopf" data-erscheinen="einblenden">
   <h1>Postfach</h1>
-  <p>Nachrichten der Bank lesen und löschen. Die Navigation zeigt „Postfach (n)“ erst ab 1 ungelesenen Nachricht, sonst nur „Postfach“.</p>
+  <p>Nachrichten der Bank lesen, wieder als ungelesen markieren und löschen. Die Navigation zeigt „Postfach (n)“ erst ab 1 ungelesenen Nachricht, sonst nur „Postfach“.</p>
 </header>
 <section data-wf="gruppe" data-erscheinen="aufsteigen">
   <h2>Ihre Nachrichten</h2>
@@ -33,16 +34,22 @@
       <li><strong title="Betreff">Neue Sicherheitshinweise zum Online-Banking</strong><span title="Absender">Aventa Bank</span><small title="Datum">12.11.2026</small><small title="Status">ungelesen</small><button data-symbol="muell">Löschen</button></li>
       <li><strong title="Betreff">Ihr Kontoauszug für Oktober</strong><span title="Absender">Aventa Bank</span><small title="Datum">02.11.2026</small><small title="Status">gelesen</small><button data-symbol="muell">Löschen</button></li>
     </ul>
-    <section data-wf="flaeche">
-      <h3>Nachricht lesen</h3>
-      <form data-wf="formular">
-        <label data-wf="feld"><span>Nachricht zum Öffnen</span><select name="nachrichtOeffnen"><option>Ihre Kreditkartenabrechnung liegt vor</option><option>Neue Sicherheitshinweise zum Online-Banking</option></select></label>
-        <div data-wf="aktionen"><button data-wf="primaer">Öffnen</button></div>
-      </form>
-      <dl data-wf="werte">
-        <div><dt>Text</dt><dd>Bitte geben Sie Ihre PIN niemals an Dritte weiter.</dd></div>
-      </dl>
-    </section>
+    <div data-wf="stapel">
+      <section data-wf="flaeche">
+        <h3>Nachricht öffnen</h3>
+        <form data-wf="formular">
+          <label data-wf="feld"><span>Nachricht zum Öffnen</span><select name="nachrichtOeffnen"><option>Ihre Kreditkartenabrechnung liegt vor</option><option>Neue Sicherheitshinweise zum Online-Banking</option><option>Ihr Kontoauszug für Oktober</option></select></label>
+          <div data-wf="aktionen"><button data-wf="primaer">Öffnen</button></div>
+        </form>
+      </section>
+      <section data-wf="flaeche">
+        <h3>Geöffnete Nachricht</h3>
+        <dl data-wf="werte">
+          <div><dt>Text</dt><dd>Bitte geben Sie Ihre PIN niemals an Dritte weiter.</dd></div>
+        </dl>
+        <div data-wf="aktionen"><button>Als ungelesen markieren</button></div>
+      </section>
+    </div>
   </div>
   <div data-wf="leer"><p>Keine Nachrichten.</p></div>
 </section>
