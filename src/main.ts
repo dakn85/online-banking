@@ -308,6 +308,9 @@ app.get('/api/nachrichten', nurAngemeldet('api'), asynchron(async (_req, res) =>
 app.patch('/api/nachrichten/:nachrichtId', nurAngemeldet('api'), asynchron(async (req, res) => {
   try { res.json(await nachrichten.oeffnen(res.locals.kunde.kennung, req.params.nachrichtId)); } catch (fehler) { nachrichtenfehler(res, fehler); }
 }));
+app.patch('/api/nachrichten/:nachrichtId/ungelesen', nurAngemeldet('api'), asynchron(async (req, res) => {
+  try { res.json(await nachrichten.ungelesenMarkieren(res.locals.kunde.kennung, req.params.nachrichtId)); } catch (fehler) { nachrichtenfehler(res, fehler); }
+}));
 app.delete('/api/nachrichten/:nachrichtId', nurAngemeldet('api'), asynchron(async (req, res) => {
   try { await nachrichten.loeschen(res.locals.kunde.kennung, req.params.nachrichtId); res.status(204).end(); } catch (fehler) { nachrichtenfehler(res, fehler); }
 }));
