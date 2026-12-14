@@ -179,3 +179,30 @@ CREATE TABLE IF NOT EXISTS depotposition (
   einstandskurs  numeric(14, 2) NOT NULL CHECK (einstandskurs > 0),
   UNIQUE (kennung, isin)
 );
+
+-- PK-193: Wertpapierorders der Kundin, genau eine je Auftrags-Kennung; offene Limit-Orders zieht der Dienst je Kurstakt nach.
+CREATE TABLE IF NOT EXISTS wertpapierorder (
+  id                   bigserial PRIMARY KEY,
+  kennung              text NOT NULL REFERENCES kunde (kennung) ON DELETE CASCADE,
+  auftrags_id          text NOT NULL,
+  isin                 text NOT NULL,
+  richtung             text NOT NULL CHECK (richtung IN ('Kauf', 'Verkauf')),
+  stueck               integer NOT NULL CHECK (stueck BETWEEN 1 AND 10000),
+  orderart             text NOT NULL CHECK (orderart IN ('Market', 'Limit')),
+  limit_kurs           numeric(14, 2) CHECK (limit_kurs > 0),
+  gueltig_bis          date NOT NULL,
+  handelsplatz         text NOT NULL CHECK (handelsplatz IN ('Börse', 'Direkthandel')),
+  kurs                 numeric(14, 2) NOT NULL,
+  kurswert             numeric(14, 2) NOT NULL,
+  provision            numeric(14, 2) NOT NULL,
+  handelsplatzentgelt  numeric(14, 2) NOT NULL,
+  kosten               numeric(14, 2) NOT NULL,
+  gesamtbetrag         numeric(14, 2) NOT NULL,
+  verrechnungskonto    text NOT NULL,
+  status               text NOT NULL CHECK (status IN ('ausgeführt', 'offen', 'abgelaufen', 'abgelehnt')),
+  ausfuehrungskurs     numeric(14, 2),
+  erfasst_am           timestamptz NOT NULL,
+  ausgefuehrt_am       timestamptz,
+  UNIQUE (kennung, auftrags_id)
+);
+CREATE INDEX IF NOT EXISTS wertpapierorder_offen ON wertpapierorder (kennung) WHERE status = 'offen';

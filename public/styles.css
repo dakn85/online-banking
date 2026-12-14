@@ -649,6 +649,38 @@ dialog::backdrop { background: rgba(10, 30, 26, .38); backdrop-filter: blur(2px)
   .detail__kennzahlen > div:nth-child(even), .detail__bestand > div:nth-child(even) { border-left: 1px solid var(--linie); }
   .abschnitt__kopf:has(.segmente) { flex-wrap: wrap; gap: 8px; }
 }
+/* Wertpapierorder (PK-193): Kaufen/Verkaufen im Detail, Ordermaske mit Seitenkarte, Schätzung und Ergebnis */
+.detailkarte__aktionen { display: flex; gap: 10px; }
+.detailkarte__aktionen .knopf { min-width: 132px; min-height: 48px; font-size: 16px; }
+.orderseite [hidden] { display: none !important; }
+.orderseite .segmente { justify-self: start; }
+.orderseite input[type="date"] { margin-top: 8px; }
+.orderkarte__papier { display: flex; gap: 12px; align-items: center; }
+.orderkarte__kurse { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--linie); border-radius: var(--r-m); overflow: hidden; }
+.orderkarte__kurse > div { padding: 12px 14px; }
+.orderkarte__kurse > div + div { border-left: 1px solid var(--linie); }
+.orderkarte__kurse .zahl { font-size: 20px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.orderkarte__kurse .leise { font-size: 12px; }
+.orderkarte__titel { font-size: 13px; color: var(--tinte-2); }
+.orderkarte .live { color: var(--tinte-2); }
+.schaetzung { padding: 14px 16px; border-radius: var(--r-m); background: var(--flaeche-2); border: 1px solid var(--linie); }
+.schaetzung__titel { font-size: 13px; color: var(--tinte-2); margin-bottom: 8px; }
+.schaetzung dl { margin: 0; display: grid; gap: 6px; }
+.schaetzung dl > div { display: flex; justify-content: space-between; gap: 16px; }
+.schaetzung dd { margin: 0; font-variant-numeric: tabular-nums; }
+.schaetzung__summe { padding-top: 6px; border-top: 1px solid var(--linie); font-weight: 600; font-size: 17px; }
+.ergebnis { justify-items: center; text-align: center; }
+.ergebnis .zusammenfassung { width: 100%; text-align: left; }
+.ergebnis .formkarte__aktionen { justify-content: center; }
+.ergebnis__zeichen { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; }
+.ergebnis__zeichen--plus { background: var(--plus-hell); color: var(--plus); }
+.ergebnis__zeichen--offen { background: var(--messing-hell); color: var(--messing); }
+@media (max-width: 860px) {
+  .detailkarte__aktionen { width: 100%; }
+  .detailkarte__aktionen .knopf { flex: 1; min-width: 0; }
+  .orderseite .segmente { justify-self: stretch; display: flex; }
+  .orderseite .segmente label { flex: 1; text-align: center; }
+}
 @media (max-width: 1240px) { .konto--haupt { grid-column: 1 / -1; } }
 @media (max-width: 1100px) {
   .inhalt { padding: 28px 28px 64px; }

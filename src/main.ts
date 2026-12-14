@@ -18,6 +18,8 @@ import { angemeldeterKunde, anlegen, beenden, nurAngemeldet } from './sitzung';
 import { depotVon } from './depot';
 import { trefferVon } from './wertpapiersuche';
 import { detailVon, istZeitraum, verlaufVon } from './wertpapierdetail';
+import { Orderfehler, bestaetigen as orderBestaetigen, offeneNachziehen, pruefen as orderPruefen } from './order';
+import { KURSTAKT_MS } from './wertpapiere';
 import { demoZuruecksetzen, lastdatenZuruecksetzen, lastkundenAnlegen } from './testdaten';
 import { beenden as datenbankBeenden, DatenbankNichtErreichbar, mitDatenbank, UngueltigerWert, vorbereiten } from './datenbank';
 
@@ -91,6 +93,25 @@ app.get('/api/wertpapiere/:isin/kursverlauf', nurAngemeldet('api'), (req, res) =
   if (!punkte) return void res.status(404).json({ fehler: NICHT_IM_ANGEBOT });
   res.json(punkte);
 });
+
+// PK-193: Wertpapierorder prüfen (Vorschau mit Kurswert, Kosten und Gesamtbetrag) und bestätigen (genau einmal je auftragsId).
+const orderfehler = (res: express.Response, fehler: unknown) => {
+  if (!(fehler instanceof Orderfehler)) throw fehler;
+  res.status(fehler.status).json(fehler.feld ? { fehler: fehler.message, feld: fehler.feld } : { fehler: fehler.message });
+};
+app.post('/api/wertpapierorders/vorschau', nurAngemeldet('api'), asynchron(async (req, res) => {
+  try { res.json(await orderPruefen(res.locals.kunde.kennung, req.body ?? {})); } catch (fehler) { orderfehler(res, fehler); }
+}));
+app.post('/api/wertpapierorders', nurAngemeldet('api'), asynchron(async (req, res) => {
+  const auftragsId = req.body?.auftragsId;
+  if (typeof auftragsId !== 'string' || !auftragsId.trim() || auftragsId.length > 64) {
+    return void res.status(400).json({ fehler: 'Die Auftrags-Kennung fehlt.', feld: 'auftragsId' });
+  }
+  try {
+    const { neu, order } = await orderBestaetigen(res.locals.kunde, auftragsId, req.body);
+    res.status(neu ? 201 : 200).json(order);
+  } catch (fehler) { orderfehler(res, fehler); }
+}));
 
 // UC-001: Finanzstatus der angemeldeten Kundin, nur ihre Konten
 app.get('/api/konten', nurAngemeldet('api'), asynchron(async (_req, res) => {
@@ -389,7 +410,7 @@ app.get('/anmelden', asynchron(async (req, res) => {
   res.sendFile(join(oeffentlich, 'anmelden.html'));
 }));
 app.get('/', (_req, res) => res.redirect('/finanzstatus'));
-for (const seite of ['/finanzstatus', '/ueberweisung', '/umsaetze', '/empfaengervorlagen', '/tageslimit', '/dauerauftraege', '/umbuchung', '/vorgemerkte-ueberweisungen', '/debitkarte', '/ausgabenanalyse', '/postfach', '/kontoauszug', '/persoenliche-daten', '/depot', '/wertpapiere', '/wertpapier']) {
+for (const seite of ['/finanzstatus', '/ueberweisung', '/umsaetze', '/empfaengervorlagen', '/tageslimit', '/dauerauftraege', '/umbuchung', '/vorgemerkte-ueberweisungen', '/debitkarte', '/ausgabenanalyse', '/postfach', '/kontoauszug', '/persoenliche-daten', '/depot', '/wertpapiere', '/wertpapier', '/order']) {
   app.get(seite, nurAngemeldet('seite'), (_req, res) => res.sendFile(join(oeffentlich, 'app.html')));
 }
 
@@ -411,6 +432,15 @@ async function starten(): Promise<void> {
   if (testbetrieb) await lastkundenAnlegen(process.env.LASTTEST_PIN || undefined);
   // Ohne Testbetrieb gibt es keine Lastkunden; stammt die Datenbank aus einem Testbetrieb, fallen sie hier weg.
   else if (mitDatenbank) await lastdatenZuruecksetzen();
+  // PK-193: offene Limit-Orders je Kurstakt nachziehen (ausführen, ablaufen lassen oder ablehnen).
+  let nachziehenLaeuft = false;
+  setInterval(() => {
+    if (nachziehenLaeuft) return;
+    nachziehenLaeuft = true;
+    offeneNachziehen(kundeMitKennung)
+      .catch(fehler => console.error(`Offene Orders: ${fehler instanceof Error ? fehler.message : fehler}`))
+      .finally(() => { nachziehenLaeuft = false; });
+  }, KURSTAKT_MS).unref();
   app.listen(port, () => console.log(`Online-Banking läuft auf Port ${port}${testbetrieb ? ' (Testbetrieb)' : ''}${mitDatenbank ? ' mit Datenbank' : ''}`));
 }
 
