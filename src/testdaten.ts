@@ -13,6 +13,8 @@ import { zuruecksetzen as dauerauftraegeZuruecksetzen } from './dauerauftraege';
 import { zuruecksetzen as karteZuruecksetzen } from './debitkarte';
 import { zuruecksetzen as nachrichtenZuruecksetzen } from './nachrichten';
 import { lastkunde, zuruecksetzen as kundendatenZuruecksetzen } from './kundendaten';
+import { AUSGANGSPOSITIONEN, zuruecksetzen as depotZuruecksetzen } from './depot';
+import { kurseAnhalten } from './wertpapiere';
 
 export const LASTKUNDEN_ANZAHL = 300;
 /** Öffentliche Testdaten: die PIN aller Lastkunden, wenn LASTTEST_PIN nicht gesetzt ist. */
@@ -40,9 +42,11 @@ export function deutscheIban(blz: string, kontonummer: string): string {
 /** IBAN des Girokontos des Lastkunden mit dieser Nummer, eindeutig je Nummer. */
 export const lastIban = (nr: number) => deutscheIban(BLZ, String(9900000000 + nr));
 
-/** Demo-Reset (POST /api/test/reset): Sitzungen, Konten, Umsätze, Aufträge, Vorlagen und Tageslimits der Demo-Kundinnen. */
-export function demoZuruecksetzen(): Promise<void> {
-  return zuruecksetzenFuer(istDemokunde);
+/** Demo-Reset (POST /api/test/reset): Sitzungen, Konten, Umsätze, Aufträge, Vorlagen, Tageslimits und Depots der Demo-Kundinnen.
+    Dazu stehen die Kurse aller Wertpapiere 15 Minuten lang auf dem Ausgangsstand (BR-0117). */
+export async function demoZuruecksetzen(): Promise<void> {
+  await zuruecksetzenFuer(istDemokunde);
+  kurseAnhalten();
 }
 
 /** Last-Reset (POST /api/test/lasttest/reset): dasselbe nur für die Lastkunden. */
@@ -64,6 +68,7 @@ async function zuruecksetzenFuer(auswahl: Auswahl): Promise<void> {
   await karteZuruecksetzen(auswahl);
   await nachrichtenZuruecksetzen(auswahl);
   await kundendatenZuruecksetzen(auswahl);
+  await depotZuruecksetzen(auswahl);
 }
 
 /** Die Lastkunden mit ihrem Girokonto im Ausgangsstand. */
@@ -95,6 +100,11 @@ async function lastkundenEinspielen(pin: string): Promise<void> {
     SELECT * FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::numeric[], $6::text[], $7::numeric[])`,
   (['iban', 'kennung', 'kontoname', 'art', 'saldo', 'waehrung', 'dispositionsrahmen'] as const).map(feld => spalte(konten, feld)));
   await einspielen(bestand.flatMap(({ kunde, konto }) => ausgangsstandVon(kunde.kennung, konto.iban, konto.saldo).map(umsatz => ({ iban: konto.iban, umsatz }))));
+  // Depot: dieselben Positionen wie lena.hoffmann (PK-190 E1), in derselben Reihenfolge.
+  const positionen = bestand.flatMap(({ kunde }) => AUSGANGSPOSITIONEN.map(p => ({ ...p, kennung: kunde.kennung })));
+  await abfrage(`INSERT INTO depotposition (kennung, isin, stueck, einstandskurs)
+    SELECT * FROM unnest($1::text[], $2::text[], $3::numeric[], $4::numeric[])`,
+  (['kennung', 'isin', 'stueck', 'einstandskurs'] as const).map(feld => spalte(positionen, feld)));
 }
 
 nachDemZuruecksetzen(async auswahl => {
