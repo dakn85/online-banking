@@ -299,7 +299,7 @@ paths:
   /api/test/reset:
     post:
       summary: Demo-Testdaten zurücksetzen (nur Testbetrieb)
-      description: "Nur im Testbetrieb (TEST_MODE=1) vorhanden, sonst antwortet der Dienst mit 404. Beendet die Sitzungen der Demo-Kundinnen und setzt deren Konten, Umsätze, Empfängervorlagen, Daueraufträge, Nachrichten mit ihrem Lesestatus, Tageslimit, Debitkarte und persönliche Daten (Anschrift, E-Mail-Adresse, Telefonnummer) auf den Ausgangsstand (Tageslimit gleich Standardlimit, Debitkarte mit Status aktiv und ohne Sperrgrund). Nachrichten stehen danach wieder im Ausgangsstand; Bestätigungsnachrichten einer Änderung der persönlichen Daten sind entfernt. Im Ausgangsstand führt jonas.weber den Dauerauftrag „Hausverwaltung Weber“ (650,00 €, Miete, monatlich) mit erstem Ausführungstag 30 Tage vor dem Zurücksetzen und ohne Enddatum; lena.hoffmann hat keinen Dauerauftrag. Ausgeführte und vorgemerkte Aufträge der Demo-Kundinnen sind vergessen. Lastkunden (lasttest-…) mit ihren Konten, Umsätzen, Aufträgen, persönlichen Daten, Postfachnachrichten und Sitzungen bleiben unberührt. Ohne Anmeldung aufrufbar."
+      description: "Nur im Testbetrieb (TEST_MODE=1) vorhanden, sonst antwortet der Dienst mit 404. Beendet die Sitzungen der Demo-Kundinnen und setzt deren Konten, Umsätze, Empfängervorlagen, Daueraufträge, Nachrichten mit ihrem Lesestatus, Tageslimit, Debitkarte, persönliche Daten (Anschrift, E-Mail-Adresse, Telefonnummer) und Wertpapierdepots mit ihren Positionen auf den Ausgangsstand (Tageslimit gleich Standardlimit, Debitkarte mit Status aktiv und ohne Sperrgrund). Die Kurse setzt der Reset für alle Depots auf ihren festen Ausgangsstand und hält sie an; ohne weiteren Reset bewegen sie sich nach 15 Minuten wieder. Nachrichten stehen danach wieder im Ausgangsstand; Bestätigungsnachrichten einer Änderung der persönlichen Daten sind entfernt. Im Ausgangsstand führt jonas.weber den Dauerauftrag „Hausverwaltung Weber“ (650,00 €, Miete, monatlich) mit erstem Ausführungstag 30 Tage vor dem Zurücksetzen und ohne Enddatum; lena.hoffmann hat keinen Dauerauftrag. lena.hoffmann hat Positionen im Wertpapierdepot, jonas.weber hat ein leeres Depot. Ausgeführte und vorgemerkte Aufträge der Demo-Kundinnen sind vergessen. Lastkunden (lasttest-…) mit ihren Konten, Umsätzen, Aufträgen, persönlichen Daten, Postfachnachrichten und Sitzungen bleiben unberührt. Ohne Anmeldung aufrufbar."
       operationId: testdatenZuruecksetzen
       tags: [ Testbetrieb ]
       x-testbetrieb: true
@@ -311,7 +311,7 @@ paths:
   /api/test/lasttest/reset:
     post:
       summary: Lastdaten zurücksetzen (nur Testbetrieb)
-      description: "Nur im Testbetrieb (TEST_MODE=1) vorhanden, sonst antwortet der Dienst mit 404. Beendet die Sitzungen der Lastkunden lasttest-001 bis lasttest-300 und setzt ihre Girokonten auf den Ausgangsstand (Saldo 10.000 Euro, Dispositionsrahmen 1.000 Euro, je 200 Umsätze mit Buchungstagen in den sechs Monaten vor dem Tag des Resets, verteilt über alle sieben Kategorien der Werteliste von Umsatz.kategorie (BR-0104) und mit gestreuten Beträgen in beiden Richtungen (BR-0009)), ihr Tageslimit auf das Standardlimit und ihre persönlichen Daten auf den Ausgangsstand; ihre ausgeführten und vorgemerkten Aufträge, Empfängervorlagen und Daueraufträge sind vergessen, im Ausgangsstand haben die Lastkunden keine Daueraufträge. Lastkunden haben im Ausgangsstand keine Nachrichten: Ihr Postfach ist leer und die Zahl ungelesener Nachrichten ist 0; der Reset leert es wieder, wenn eine Bestätigungsnachricht einer Änderung der persönlichen Daten angelegt wurde. Demo-Kundinnen und ihre Nachrichten bleiben unberührt. Ohne Anmeldung aufrufbar."
+      description: "Nur im Testbetrieb (TEST_MODE=1) vorhanden, sonst antwortet der Dienst mit 404. Beendet die Sitzungen der Lastkunden lasttest-001 bis lasttest-300 und setzt ihre Wertpapierdepots auf den Ausgangsstand (je dieselben Positionen wie lena.hoffmann, UC-027) und ihre Girokonten auf den Ausgangsstand (Saldo 10.000 Euro, Dispositionsrahmen 1.000 Euro, je 200 Umsätze mit Buchungstagen in den sechs Monaten vor dem Tag des Resets, verteilt über alle sieben Kategorien der Werteliste von Umsatz.kategorie (BR-0104) und mit gestreuten Beträgen in beiden Richtungen (BR-0009)), ihr Tageslimit auf das Standardlimit und ihre persönlichen Daten auf den Ausgangsstand; ihre ausgeführten und vorgemerkten Aufträge, Empfängervorlagen und Daueraufträge sind vergessen, im Ausgangsstand haben die Lastkunden keine Daueraufträge. Lastkunden haben im Ausgangsstand keine Nachrichten: Ihr Postfach ist leer und die Zahl ungelesener Nachrichten ist 0; der Reset leert es wieder, wenn eine Bestätigungsnachricht einer Änderung der persönlichen Daten angelegt wurde. Demo-Kundinnen und ihre Nachrichten bleiben unberührt. Ohne Anmeldung aufrufbar."
       operationId: lastdatenZuruecksetzen
       tags: [ Testbetrieb ]
       x-testbetrieb: true
@@ -589,7 +589,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/DauerauftragAenderung'
+              $ref: "#/components/schemas/DauerauftragAenderung"
       responses:
         "200":
           description: Dauerauftrag geändert oder pausiert
@@ -1562,6 +1562,158 @@ paths:
                 $ref: '#/components/schemas/Fehler'
       x-use-cases:
         - UC-020
+  /api/depot:
+    get:
+      description: "Liefert das Wertpapierdepot der angemeldeten Kundin für die Maske Depot: Depotwert, Veränderung heute in Euro und Prozent, Gewinn/Verlust gesamt in Euro und Prozent gegenüber dem Einstandswert und je Position das Wertpapier mit Name, WKN, ISIN und Art, Stück, Einstandskurs, aktuellen Kurs, Kurswert, Veränderung heute in Prozent und Gewinn/Verlust in Euro und Prozent. Ein Depot ohne Position liefert keine Position, den Depotwert 0 und die übrigen Werte 0. Beträge in Euro; die Veränderung heute rechnet gegen den Vortagesschluss, der Gewinn/Verlust gegen den Einstandskurs. Die Kurse sind Demo-Daten und bewegen sich im Takt von 5 Sekunden; jede offene Seite fragt im selben Takt ab und sieht denselben Kurs wie alle anderen. Ohne gültige Sitzung antwortet der Dienst mit 401; die Seite selbst leitet auf die Anmeldeseite um."
+      operationId: depotLesen
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Depot'
+          description: Depot der Kundin mit Depotwert und Positionen
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+          description: Keine gültige Sitzung
+      summary: Wertpapierdepot der angemeldeten Kundin mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und Positionen
+      tags:
+        - Depot
+      x-use-cases: [ UC-027 ]
+  /api/wertpapiere:
+    get:
+      operationId: wertpapiereSuchen
+      summary: Wertpapiere des festen Angebots nach Name, WKN oder ISIN suchen
+      description: Liefert die Treffer der Wertpapiersuche im festen Angebot handelbarer Aktien und ETFs, nach Name sortiert, je Treffer Name, Art, WKN, ISIN, aktuellen Kurs und Veränderung heute in Prozent. Gesucht wird ohne Rücksicht auf Groß- und Kleinschreibung als Teilzeichenfolge in Name, WKN oder ISIN; die Randleerzeichen des Suchbegriffs zählen nicht. Die Veränderung heute rechnet wie im Depot gegen den Vortagesschluss. Die Kurse sind Demo-Daten und bewegen sich im Takt von 5 Sekunden; jede offene Seite fragt im selben Takt ab und sieht denselben Kurs wie alle anderen. Die Maske Wertpapiersuche fragt erst ab zwei Zeichen ab. Ohne gültige Sitzung antwortet der Dienst mit 401; die Seite selbst leitet auf die Anmeldeseite um.
+      tags:
+        - Depot
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Suchbegriff; gesucht wird als Teilzeichenfolge in Name, WKN oder ISIN, ohne Randleerzeichen und ohne Rücksicht auf Groß- und Kleinschreibung (BR-0119). Der Dienst nimmt jeden Suchbegriff und prüft keine Länge; fehlt er oder ist er ohne Randleerzeichen leer, ist er Teilzeichenfolge jedes Wertpapiers und der Dienst liefert das ganze Angebot. Die Mindestlänge von zwei Zeichen gilt nur in der Maske Wertpapiersuche (UC-028 A1).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Treffer nach Name sortiert, je Treffer Name, Art, WKN, ISIN, Kurs und Veränderung heute in Prozent
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WertpapierTreffer'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+      x-use-cases:
+        - UC-028
+  /api/wertpapiere/{isin}:
+    get:
+      operationId: wertpapierdetailLesen
+      summary: Wertpapierdetail mit Kurs, Veränderung heute, Geld- und Briefkurs, Tageshoch, Tagestief und eigenem Bestand
+      description: Liefert zu einem Wertpapier des festen Angebots den Kurs des aktuellen Takts, Vortagesschluss und Veränderung heute in Euro und Prozent (BR-0118), Geldkurs, Briefkurs, Tageshoch und Tagestief (BR-0125) und den Bestand der angemeldeten Kundin, gerechnet wie im Depot; bestand ist null, wenn sie das Wertpapier nicht im Depot hat. Alle Werte rechnet der Dienst aus der Zeit wie die Kurse (BR-0117); die Seite fragt im Takt von 5 Sekunden neu ab. Ohne gültige Sitzung antwortet der Dienst mit 401; die Seite /wertpapier selbst leitet auf die Anmeldeseite um.
+      tags:
+        - Depot
+      parameters:
+        - name: isin
+          in: path
+          required: true
+          description: ISIN des Wertpapiers; Groß- und Kleinschreibung zählen nicht (BR-0123)
+          example: DE000QSW4204
+          schema:
+            type: string
+            minLength: 12
+            maxLength: 12
+          x-attribute: Wertpapier.isin
+      responses:
+        "200":
+          description: Wertpapierdetail der angemeldeten Kundin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wertpapierdetail'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "404":
+          description: Wertpapier nicht im festen Angebot, fehler „Das Wertpapier gehört nicht zum festen Angebot.“
+          x-rules:
+            - BR-0123
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+      x-use-cases:
+        - UC-030
+  /api/wertpapiere/{isin}/kursverlauf:
+    get:
+      operationId: kursverlaufLesen
+      summary: Kursverlauf eines Wertpapiers für 1T, 1W, 1M oder 1J
+      description: Liefert die Punkte des Kursverlaufs im Zeitraum, ältester Punkt zuerst, der aktuelle Takt mit dem aktuellen Kurs als letzter Punkt, in der Auflösung nach BR-0124. Die Punkte rechnet der Dienst aus der Zeit wie die Kurse (BR-0117); gespeichert werden sie nicht. Ohne gültige Sitzung antwortet der Dienst mit 401.
+      tags:
+        - Depot
+      parameters:
+        - name: isin
+          in: path
+          required: true
+          description: ISIN des Wertpapiers; Groß- und Kleinschreibung zählen nicht (BR-0123)
+          example: DE000QSW4204
+          schema:
+            type: string
+            minLength: 12
+            maxLength: 12
+          x-attribute: Wertpapier.isin
+        - name: zeitraum
+          in: query
+          required: false
+          description: Zeitraum des Kursverlaufs; ohne Angabe 1T
+          schema:
+            type: string
+            enum: [ 1T, 1W, 1M, 1J ]
+            default: 1T
+      responses:
+        "200":
+          description: Punkte des Kursverlaufs, ältester zuerst
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Kursverlaufspunkt'
+        "400":
+          description: Ungültiger Zeitraum, fehler „Der Zeitraum muss 1T, 1W, 1M oder 1J sein.“
+          x-rules:
+            - BR-0124
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "404":
+          description: Wertpapier nicht im festen Angebot, fehler „Das Wertpapier gehört nicht zum festen Angebot.“
+          x-rules:
+            - BR-0123
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+      x-use-cases:
+        - UC-030
 components:
   schemas:
     Anmeldedaten:
@@ -2441,9 +2593,193 @@ components:
       required:
         - eigenerName
       type: object
+    Depot:
+      properties:
+        depotwert:
+          type: number
+        gewinnVerlustGesamtEuro:
+          type: number
+        gewinnVerlustGesamtProzent:
+          type: number
+        positionen:
+          items:
+            $ref: '#/components/schemas/Depotposition'
+          type: array
+        veraenderungHeuteEuro:
+          type: number
+        veraenderungHeuteProzent:
+          type: number
+      required:
+        - depotwert
+        - veraenderungHeuteEuro
+        - veraenderungHeuteProzent
+        - gewinnVerlustGesamtEuro
+        - gewinnVerlustGesamtProzent
+        - positionen
+      type: object
+      x-entity: Wertpapierdepot
+    Depotposition:
+      properties:
+        einstandskurs:
+          type: number
+        gewinnVerlustEuro:
+          type: number
+        gewinnVerlustProzent:
+          type: number
+        kurswert:
+          type: number
+        stueck:
+          type: number
+        veraenderungHeuteProzent:
+          type: number
+        wertpapier:
+          $ref: '#/components/schemas/Wertpapier'
+      required:
+        - wertpapier
+        - stueck
+        - einstandskurs
+        - kurswert
+        - veraenderungHeuteProzent
+        - gewinnVerlustEuro
+        - gewinnVerlustProzent
+      type: object
+      x-entity: Depotposition
+    Wertpapier:
+      properties:
+        art:
+          type: string
+          enum: [ Aktie, ETF ]
+        isin:
+          type: string
+          minLength: 12
+          maxLength: 12
+        kurs:
+          type: number
+        name:
+          type: string
+          minLength: 1
+          maxLength: 70
+        wkn:
+          type: string
+          minLength: 6
+          maxLength: 6
+      required:
+        - name
+        - wkn
+        - isin
+        - art
+        - kurs
+      type: object
+      x-entity: Wertpapier
+    WertpapierTreffer:
+      type: object
+      x-entity: Wertpapier
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 70
+        wkn:
+          type: string
+          minLength: 6
+          maxLength: 6
+        isin:
+          type: string
+          minLength: 12
+          maxLength: 12
+        art:
+          type: string
+          enum:
+            - Aktie
+            - ETF
+        kurs:
+          type: number
+        veraenderungHeuteProzent:
+          type: number
+          description: Veränderung heute in Prozent, gerechnet wie im Depot gegen den Vortagesschluss (BR-0118)
+      required:
+        - name
+        - wkn
+        - isin
+        - art
+        - kurs
+        - veraenderungHeuteProzent
+    Wertpapierdetail:
+      type: object
+      x-entity: Wertpapier
+      required:
+        - wertpapier
+        - vortagesschluss
+        - veraenderungHeuteEuro
+        - veraenderungHeuteProzent
+        - geldkurs
+        - briefkurs
+        - tageshoch
+        - tagestief
+        - bestand
+      properties:
+        wertpapier:
+          $ref: '#/components/schemas/Wertpapier'
+        vortagesschluss:
+          type: number
+        veraenderungHeuteEuro:
+          type: number
+        veraenderungHeuteProzent:
+          type: number
+        geldkurs:
+          type: number
+          minimum: 0.01
+          description: Kurs minus halbe Spanne, mindestens 0,01 € (BR-0125)
+        briefkurs:
+          type: number
+          minimum: 0.01
+          description: Kurs plus halbe Spanne (BR-0125)
+        tageshoch:
+          type: number
+          minimum: 0.01
+        tagestief:
+          type: number
+          minimum: 0.01
+        bestand:
+          description: Bestand der angemeldeten Kundin an diesem Wertpapier; null, wenn sie es nicht im Depot hat
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Wertpapierbestand'
+    Wertpapierbestand:
+      type: object
+      x-entity: Depotposition
+      required:
+        - stueck
+        - einstandskurs
+        - kurswert
+        - gewinnVerlustEuro
+        - gewinnVerlustProzent
+      properties:
+        stueck:
+          type: number
+        einstandskurs:
+          type: number
+        kurswert:
+          type: number
+        gewinnVerlustEuro:
+          type: number
+        gewinnVerlustProzent:
+          type: number
+    Kursverlaufspunkt:
+      type: object
+      x-entity: Kursverlaufspunkt
+      required:
+        - zeit
+        - kurs
+      properties:
+        zeit:
+          type: string
+          format: date-time
+        kurs:
+          type: number
     DauerauftragAenderung:
       allOf:
-        - $ref: '#/components/schemas/NeuerDauerauftrag'
+        - $ref: "#/components/schemas/NeuerDauerauftrag"
         - properties:
             pauseBis:
               description: Letzter Tag der Pause; nur gemeinsam mit pauseVon
