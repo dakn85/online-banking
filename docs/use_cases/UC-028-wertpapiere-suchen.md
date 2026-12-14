@@ -81,7 +81,7 @@ sequenceDiagram
 
 ### BR-0119: Suche in Name, WKN und ISIN
 
-Die Suche findet jedes Wertpapier des festen Angebots handelbarer Aktien und ETFs, dessen Name, WKN oder ISIN den Suchbegriff als Teilzeichenfolge enthält. Groß- und Kleinschreibung zählen nicht, die Randleerzeichen des Suchbegriffs zählen nicht. Die Treffer stehen nach Name sortiert.
+Die Suche findet jedes Wertpapier des festen Angebots handelbarer Aktien und ETFs, dessen Name, WKN oder ISIN den Suchbegriff als Teilzeichenfolge enthält. Groß- und Kleinschreibung zählen nicht, die Randleerzeichen des Suchbegriffs zählen nicht. Die Treffer stehen nach Name sortiert. Der Dienst prüft keine Länge: Ein Suchbegriff, der ohne Randleerzeichen leer ist, ist Teilzeichenfolge jedes Wertpapiers und liefert das ganze Angebot; die Mindestlänge von zwei Zeichen ohne Randleerzeichen prüft die Maske (A1).
 
 ## Notizen
 

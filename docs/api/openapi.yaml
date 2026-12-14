@@ -1590,8 +1590,8 @@ paths:
       parameters:
         - name: q
           in: query
-          required: true
-          description: Suchbegriff; gesucht wird als Teilzeichenfolge in Name, WKN oder ISIN.
+          required: false
+          description: Suchbegriff; gesucht wird als Teilzeichenfolge in Name, WKN oder ISIN, ohne Randleerzeichen und ohne Rücksicht auf Groß- und Kleinschreibung (BR-0119). Der Dienst nimmt jeden Suchbegriff und prüft keine Länge; fehlt er oder ist er ohne Randleerzeichen leer, ist er Teilzeichenfolge jedes Wertpapiers und der Dienst liefert das ganze Angebot. Die Mindestlänge von zwei Zeichen gilt nur in der Maske Wertpapiersuche (UC-028 A1).
           schema:
             type: string
       responses:

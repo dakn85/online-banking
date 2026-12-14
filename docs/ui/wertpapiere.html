@@ -2,7 +2,7 @@
   "title": "Wertpapiersuche",
   "useCases": ["UC-028"],
   "fields": [
-    {"name":"q","label":"Suchbegriff","kind":"text","rules":{"minLength":2}},
+    {"name":"q","label":"Suchbegriff","kind":"text","rules":{"minLength":2,"pattern":"^\\s*\\S.*\\S\\s*$"}},
     {"name":"name","label":"Name","kind":"anzeige","attribute":"Wertpapier.name"},
     {"name":"art","label":"Art","kind":"anzeige","attribute":"Wertpapier.art"},
     {"name":"wkn","label":"WKN","kind":"anzeige","attribute":"Wertpapier.wkn"},
