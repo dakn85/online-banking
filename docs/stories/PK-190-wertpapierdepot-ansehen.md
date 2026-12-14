@@ -1,4 +1,4 @@
-# PK-190: Wertpapierdepot ansehen und Wertpapiere suchen
+# PK-190: Wertpapierdepot ansehen
 
 **Art:** Neu · **Priorität:** Mittel · **Systeme:** Online-Banking
 
@@ -78,7 +78,7 @@ Lastverhalten zum Handelsstart: Eigene Story
 
 - Welche Demo-Kundin hat im Ausgangsstand Positionen im Depot, sodass auch der leere Fall vorkommt?
   **Antwort:** lena.hoffmann hat Positionen, jonas.weber hat ein leeres Depot; der Hinweis mit Weg zur Suche ist damit im Ausgangsstand prüfbar. Die Lastkunden haben je dieselben Positionen wie lena.hoffmann, damit ein Lasttest volle Depots abruft.
-  _→ eingearbeitet in vision, Wertpapier, Wertpapierdepot, Depotposition, UC-027, BR-0116, BR-0117, BR-0118, POST /api/test/reset, GET /api/depot, Schema Depot, Schema Depotposition, Schema Wertpapier, NFR-001, NFR-010, C-001, depot_
+  _→ eingearbeitet in vision, Wertpapier, Wertpapierdepot, Depotposition, UC-027, BR-0116, BR-0117, BR-0118, POST /api/test/reset, GET /api/depot, Schema Depot, Schema Depotposition, Schema Wertpapier, NFR-001, NFR-010, C-001, depot · 807a896_
 - Wie oft und wodurch bewegen sich die simulierten Kurse, solange die Seite offen ist?
   **Antwort:** Der Dienst bewegt alle Kurse in festem Takt von 5 Sekunden; jede offene Seite fragt im selben Takt ab und sieht denselben Kurs wie alle anderen. Im Testbetrieb setzt der Test-Reset (POST /api/test/reset) die Kurse auf ihren festen Ausgangsstand und hält sie an; ohne weiteren Reset bewegen sie sich nach 15 Minuten wieder.
-  _→ eingearbeitet in vision, Wertpapier, Wertpapierdepot, Depotposition, UC-027, BR-0116, BR-0117, BR-0118, POST /api/test/reset, GET /api/depot, Schema Depot, Schema Depotposition, Schema Wertpapier, NFR-001, NFR-010, C-001, depot_
+  _→ eingearbeitet in vision, Wertpapier, Wertpapierdepot, Depotposition, UC-027, BR-0116, BR-0117, BR-0118, POST /api/test/reset, GET /api/depot, Schema Depot, Schema Depotposition, Schema Wertpapier, NFR-001, NFR-010, C-001, depot · 807a896_
