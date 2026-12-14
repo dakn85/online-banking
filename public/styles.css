@@ -481,6 +481,174 @@ dialog::backdrop { background: rgba(10, 30, 26, .38); backdrop-filter: blur(2px)
 .gefahrzone .formkarte__kopf h2 { color: var(--minus); }
 
 /* ------------------------------------------------------------------ Telefon und Tablet */
+/* ------------------------------------------------------------------ Depot (UC-027) */
+/* Die Depotkarte ist die kräftige Stelle der Seite, wie die Vermögenskarte im Finanzstatus. */
+.depotkarte {
+  position: relative; overflow: hidden; border-radius: 26px; color: #fff;
+  background: radial-gradient(120% 140% at 85% 110%, #1d5f54 0%, var(--tanne) 45%, var(--tanne-tief) 100%);
+  padding: 30px 32px 26px; display: grid; gap: 24px;
+}
+.depotkarte__muster { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; pointer-events: none; }
+.depotkarte > *:not(.depotkarte__muster) { position: relative; }
+.depotkarte__kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px; }
+.depotkarte__titel { font-size: 15px; color: rgba(255, 255, 255, .72); }
+.depotkarte__summe { font-size: clamp(36px, 4.6vw, 54px); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; margin-top: 4px; }
+.depotkarte__kennzahlen { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+.depotkarte__kennzahl {
+  display: grid; gap: 4px; padding: 12px 16px; min-width: 220px; border-radius: var(--r-m);
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(6px);
+}
+.depotkarte__kennzahl dt { font-size: 13px; color: rgba(255, 255, 255, .66); }
+.depotkarte__kennzahl dd { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+.live { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255, 255, 255, .7); white-space: nowrap; }
+.live__punkt { width: 8px; height: 8px; border-radius: 50%; background: #5fd39a; box-shadow: 0 0 0 0 rgba(95, 211, 154, .6); animation: live-puls 2s infinite; }
+@keyframes live-puls { 70% { box-shadow: 0 0 0 8px rgba(95, 211, 154, 0); } 100% { box-shadow: 0 0 0 0 rgba(95, 211, 154, 0); } }
+/* Tendenz: Prozent als kleines Etikett, grün steigend, rot fallend. */
+.tendenz {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--flaeche-2); color: var(--tinte-2);
+}
+.tendenz.plus { background: var(--plus-hell); color: var(--plus); }
+.tendenz.minus { background: var(--minus-hell); color: var(--minus); }
+.tendenz--hell { background: rgba(255, 255, 255, .14); color: #fff; }
+.tendenz--hell.plus { background: rgba(95, 211, 154, .2); color: #b6f0cf; }
+.tendenz--hell.minus { background: rgba(255, 128, 115, .2); color: #ffc9c2; }
+/* Positionen: eine Liste mit Spalten, damit Kurse und Werte untereinander vergleichbar sind. */
+.depot__liste { overflow: hidden; }
+.depot__liste .liste { padding: 4px 6px 6px; }
+.position {
+  display: grid; align-items: center; gap: 14px; padding: 12px; border-radius: 12px;
+  grid-template-columns: 42px minmax(200px, 2.4fr) minmax(56px, .6fr) repeat(3, minmax(96px, 1fr)) minmax(80px, .8fr) minmax(112px, 1.1fr);
+}
+.liste .position:hover { background: var(--flaeche-2); }
+.position--kopf { padding: 12px 18px 10px; font-size: 13px; font-weight: 500; color: var(--tinte-3); background: var(--flaeche-2); border-bottom: 1px solid var(--linie); border-radius: 0; }
+.position--kopf span:nth-child(n+3) { text-align: right; }
+.position__symbol { font-size: 13px; }
+.position__symbol--aktie { background: var(--tanne-hell); color: var(--tanne); border-color: #d2e3dd; }
+.position__symbol--etf { background: var(--messing-hell); color: #6e4f17; border-color: #ead9b6; }
+.position__papier { display: grid; gap: 4px; min-width: 0; }
+.position__kennung { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; color: var(--tinte-3); }
+.position__kennung abbr { text-decoration: none; }
+.position__art { height: 20px; padding: 0 8px; font-size: 11px; }
+.position__wert { display: grid; justify-items: end; gap: 2px; text-align: right; font-variant-numeric: tabular-nums; }
+.position__wert small { display: none; font-size: 12px; color: var(--tinte-3); }
+.position__wert--haupt .zahl { font-weight: 600; }
+.position__klein { font-size: 13px; }
+.kurs { padding: 1px 6px; margin-right: -6px; border-radius: 6px; transition: background-color .6s; }
+.kurs--hoch { animation: kurs-hoch 1.2s ease-out; }
+.kurs--runter { animation: kurs-runter 1.2s ease-out; }
+@keyframes kurs-hoch { 0%, 30% { background: var(--plus-hell); color: var(--plus); } }
+@keyframes kurs-runter { 0%, 30% { background: var(--minus-hell); color: var(--minus); } }
+.depot__leer { padding: 40px 24px; }
+@media (max-width: 1100px) {
+  .position { grid-template-columns: 42px minmax(0, 1fr) repeat(3, auto); }
+  .position--kopf { display: none; }
+  .position__wert small { display: block; }
+  .position__wert--stueck, .position__wert:nth-child(4) { display: none; }
+  .position__wert--gv { grid-column: 3 / -1; grid-row: 2; display: flex; justify-content: flex-end; align-items: baseline; gap: 8px; }
+  .position__wert--gv small { margin-right: auto; }
+}
+@media (max-width: 860px) {
+  .depotkarte { padding: 24px 20px 20px; border-radius: 22px; }
+  .depotkarte__kennzahl { flex: 1 1 100%; min-width: 0; }
+  /* Telefon: je Position das Papier oben, darunter die Werte in zwei Spalten (Bezeichnung über dem Wert). */
+  .position { grid-template-columns: 38px minmax(0, 1fr) minmax(0, 1fr); gap: 12px 12px; padding: 14px 8px; align-items: start; }
+  .position__symbol { width: 38px; height: 38px; grid-row: 1; }
+  .position__papier { grid-column: 2 / -1; }
+  .position__wert, .position__wert--stueck, .position__wert:nth-child(4) { display: grid; justify-items: start; text-align: left; gap: 0; }
+  .position__wert:nth-child(odd) { grid-column: 2; }
+  .position__wert:nth-child(even) { grid-column: 3; }
+  .position__wert--gv { grid-row: auto; display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: baseline; gap: 0 8px; }
+  .position__wert--gv small { flex-basis: 100%; margin: 0; }
+  .kurs { margin: 0 0 0 -6px; }
+}
+
+/* ------------------------------------------------------------------ Wertpapiersuche (UC-028) */
+.suchkarte { padding: 18px 20px 16px; display: grid; gap: 8px; }
+.suchkarte__hilfe { font-size: 13px; color: var(--tinte-3); }
+.feld--gross > span { font-size: 13px; color: var(--tinte-2); }
+.feld--gross input {
+  min-height: 56px; font-size: 18px; padding-left: 48px; border-radius: var(--r-m);
+  background: var(--flaeche) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 18 18'%3E%3Ccircle cx='8' cy='8' r='5.5' fill='none' stroke='%230f3d36' stroke-width='1.6'/%3E%3Cpath d='M12.2 12.2l3.3 3.3' stroke='%230f3d36' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 16px center;
+}
+.trefferliste { padding: 6px; }
+.treffer { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 12px; border-radius: 12px; cursor: pointer; }
+.treffer:hover { background: var(--flaeche-2); }
+.treffer__kurs { display: flex; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; }
+.treffer__kurs .tendenz { min-width: 74px; justify-content: center; }
+.treffer__oeffnen .symbol { width: 16px; height: 16px; }
+@media (max-width: 860px) {
+  .treffer { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 10px 12px; padding: 12px 6px; }
+  .treffer__kurs { flex-direction: column; align-items: flex-end; gap: 4px; }
+  .treffer__oeffnen { display: none; }
+  .treffer .position__papier { grid-column: auto; }
+  .treffer .position__kennung > span:last-child { display: none; }
+}
+/* ------------------------------------------------------------------ Wertpapierdetail (PK-192) */
+.detailkarte__papier { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.detailkarte__papier .position__symbol { width: 48px; height: 48px; font-size: 15px; }
+.detailkarte__name { font-size: 22px; font-weight: 600; letter-spacing: -.01em; color: #fff; margin: 0; }
+.detailkarte__kennung { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; font-size: 13px; color: rgba(255, 255, 255, .7); }
+.detailkarte__kennung abbr { text-decoration: none; }
+.etikett--hell { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .2); color: #fff; height: 20px; padding: 0 8px; font-size: 11px; }
+.detailkarte__unten { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 24px; }
+.detailkarte__heute { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 17px; font-weight: 600; }
+.detailkarte__zusatz { font-size: 13px; font-weight: 400; color: rgba(255, 255, 255, .62); }
+.detailkarte .kurs { margin-right: 0; padding: 0 6px; margin-left: -6px; }
+.detailkarte .kurs--hoch { animation: kurs-hoch-hell 1.2s ease-out; }
+.detailkarte .kurs--runter { animation: kurs-runter-hell 1.2s ease-out; }
+@keyframes kurs-hoch-hell { 0%, 30% { background: rgba(95, 211, 154, .25); color: #b6f0cf; } }
+@keyframes kurs-runter-hell { 0%, 30% { background: rgba(255, 128, 115, .25); color: #ffc9c2; } }
+.knopf--messing { background: var(--messing); border-color: var(--messing); color: #fff; }
+.knopf--messing:hover { background: #a07730; border-color: #a07730; }
+.knopf--hell { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .35); color: #fff; }
+.knopf--hell:hover { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .5); }
+.detail__kennzahlen { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: 0; overflow: hidden; }
+.detail__kennzahlen > div { display: grid; gap: 4px; padding: 16px 18px; border-left: 1px solid var(--linie); }
+.detail__kennzahlen > div:first-child { border-left: 0; }
+.detail__kennzahlen dt { font-size: 13px; color: var(--tinte-3); }
+.detail__kennzahlen dd { font-size: 18px; }
+.segmente--klein label { min-height: 32px; padding: 0 12px; font-size: 13px; }
+.kurschart { position: relative; padding: 14px 10px 6px; min-height: 280px; }
+.kurschart__svg { display: block; overflow: visible; outline: none; }
+.kurschart__svg:focus-visible { box-shadow: var(--fokus); border-radius: 8px; }
+.kurschart__gitter line { stroke: var(--linie); stroke-width: 1; }
+.kurschart__gitter text { font-size: 12px; fill: var(--tinte-3); font-variant-numeric: tabular-nums; }
+.kurschart__linie { fill: none; stroke: var(--tanne); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.kurschart__verlauf-oben { stop-color: var(--tanne); stop-opacity: .14; }
+.kurschart__verlauf-unten { stop-color: var(--tanne); stop-opacity: 0; }
+.kurschart__bezug { stroke: var(--tinte-3); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.kurschart__bezugtext { font-size: 12px; fill: var(--tinte-2); paint-order: stroke; stroke: var(--flaeche); stroke-width: 4px; stroke-linejoin: round; }
+.kurschart__ende { fill: var(--tanne); stroke: var(--flaeche); stroke-width: 2; }
+.kurschart__marke rect { fill: var(--tanne); }
+.kurschart__marke text { font-size: 12px; font-weight: 600; fill: #fff; font-variant-numeric: tabular-nums; }
+.kurschart__kreuz line { stroke: var(--tinte-3); stroke-width: 1; }
+.kurschart__kreuz circle { fill: var(--tanne); stroke: var(--flaeche); stroke-width: 2; }
+.kurschart__tipp {
+  position: absolute; display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; pointer-events: none;
+  background: var(--tinte); color: #fff; font-size: 12px; white-space: nowrap; box-shadow: var(--schatten-hoch);
+  margin: 14px 10px 0;
+}
+.kurschart__tipp[hidden] { display: none; }
+.kurschart__tipp strong { font-size: 14px; font-variant-numeric: tabular-nums; }
+.detail__bestand { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; overflow: hidden; }
+.detail__bestand > div { display: grid; gap: 4px; padding: 16px 18px; border-left: 1px solid var(--linie); }
+.detail__bestand > div:first-child { border-left: 0; }
+.detail__bestand dt { font-size: 13px; color: var(--tinte-3); }
+.detail__bestand dd { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.detail__ohne { padding: 24px; }
+@media (max-width: 1100px) {
+  .detail__kennzahlen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .detail__kennzahlen > div:nth-child(4) { border-left: 0; }
+  .detail__kennzahlen > div:nth-child(n+4) { border-top: 1px solid var(--linie); }
+}
+@media (max-width: 860px) {
+  .detail__kennzahlen, .detail__bestand { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .detail__kennzahlen > div, .detail__bestand > div { border-left: 0; border-top: 1px solid var(--linie); }
+  .detail__kennzahlen > div:nth-child(-n+2), .detail__bestand > div:nth-child(-n+2) { border-top: 0; }
+  .detail__kennzahlen > div:nth-child(even), .detail__bestand > div:nth-child(even) { border-left: 1px solid var(--linie); }
+  .abschnitt__kopf:has(.segmente) { flex-wrap: wrap; gap: 8px; }
+}
 @media (max-width: 1240px) { .konto--haupt { grid-column: 1 / -1; } }
 @media (max-width: 1100px) {
   .inhalt { padding: 28px 28px 64px; }
