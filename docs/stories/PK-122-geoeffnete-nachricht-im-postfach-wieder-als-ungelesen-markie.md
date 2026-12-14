@@ -30,6 +30,7 @@ Ungelesen-Markierung für gelöschte oder nicht vorhandene Nachrichten: Die Idee
 
 ## Akzeptanztests
 
+- `acceptance/specs/postfach.spec`: Die Auswahl „Nachricht zum Öffnen“ bietet gelesene und ungelesene Nachrichten an
 - `acceptance/specs/postfach.spec`: Eine als ungelesen markierte Nachricht zeigt den Lesestatus ungelesen und behält ihren Text
 - `acceptance/specs/postfach.spec`: Eine geöffnete Nachricht wird wieder als ungelesen markiert und die Zahl in der Navigation steigt
 - `acceptance/specs/postfach.spec`: PATCH /api/nachrichten/{nachrichtId}/ungelesen mit unbekannter Kennung antwortet mit 404
@@ -70,7 +71,22 @@ Ungelesen-Markierung für gelöschte oder nicht vorhandene Nachrichten: Die Idee
 
 - Bleibt die Nachricht nach „Als ungelesen markieren“ mit ihrem Text im Postfach sichtbar, oder schließt sich die Nachricht dabei?
   **Antwort:** Der Text bleibt sichtbar: die Nachricht bleibt die geöffnete Nachricht im Postfach, nur ihr Status springt auf ungelesen, Liste und Zahl werden neu gezeigt.
-  _→ eingearbeitet in UC-020, BR-0085, BR-0086, BR-0087, Nachricht, PATCH /api/nachrichten/{nachrichtId}/ungelesen, postfach, NFR-001, vision_
+  _→ eingearbeitet in UC-020, BR-0085, BR-0086, BR-0087, Nachricht, PATCH /api/nachrichten/{nachrichtId}/ungelesen, postfach, NFR-001, vision · 26a4ce8_
 - Soll das Vision-Ziel Z-10 das Wieder-Markieren einer geöffneten Nachricht als ungelesen ausdrücklich mit umfassen?
   **Antwort:** Nein: Z-10 und sein Maß bleiben unverändert, nur der Out-of-Scope-Eintrag der Vision „kein Zurücksetzen auf ungelesen“ entfällt.
-  _→ eingearbeitet in UC-020, BR-0085, BR-0086, BR-0087, Nachricht, PATCH /api/nachrichten/{nachrichtId}/ungelesen, postfach, NFR-001, vision_
+  _→ eingearbeitet in UC-020, BR-0085, BR-0086, BR-0087, Nachricht, PATCH /api/nachrichten/{nachrichtId}/ungelesen, postfach, NFR-001, vision · 26a4ce8_
+- PK-100 „Nachricht im Postfach wieder als ungelesen markieren“ ändert BR-0087 an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-100: „Lesestatus beim Öffnen und Markieren als ungelesen Eine Nachricht gilt als gelesen, sobald die Kundin sie öffnet: der Dienst setzt den Lesestatus auf true und speichert ihn. Markiert die Kundin eine Nachricht als ungelesen, setzt der Diens…“ PK-122: „Lesestatus beim Öffnen und als ungelesen Markieren Eine Nachricht gilt als gelesen, sobald die Kundin sie öffnet: der Dienst setzt den Lesestatus auf true und speichert ihn. Über „Als ungelesen markieren“ an der geöffneten Nachricht setzt …“
+  **Antwort:** So wie PK-122
+  _→ ohne Änderung: Die Fassung von PK-122 gilt; sie steht schon so in dieser Story._
+- PK-100 „Nachricht im Postfach wieder als ungelesen markieren“ ändert Nachricht an derselben Stelle anders als diese Story (und 1 weitere Stelle). Welche Fassung gilt? PK-100: „Eine Nachricht der Bank an die Kundin im Postfach mit Absender, Betreff, Text, Datum und Lesestatus. Die Kundin liest sie, markiert sie als gelesen oder wieder als ungelesen und löscht sie; sie ändert Absender, Betreff und Text nicht.“ PK-122: „Eine Nachricht der Bank an die Kundin im Postfach mit Absender, Betreff, Text, Datum und Lesestatus. Die Kundin liest sie, markiert sie wieder als ungelesen und löscht sie; sie ändert Absender, Betreff und Text nicht.“
+  **Antwort:** So wie PK-122
+  _→ ohne Änderung: Die Fassung von PK-122 gilt; sie steht schon so in dieser Story._
+- PK-100 „Nachricht im Postfach wieder als ungelesen markieren“ ändert UC-020 an derselben Stelle anders als diese Story (und 2 weitere Stellen). Welche Fassung gilt? PK-100: „Die Auswahllisten „Nachricht zum Öffnen“ und „Nachricht zum Löschen“ sind leer, „Öffnen“ und „Löschen“ sind nicht auswählbar, ein vorher angezeigter Text der Nachricht wird geleert; die Kundin verlässt das Postfach über die Navigation. A7 …“ PK-122: „Die Auswahllisten „Nachricht zum Öffnen“ und „Nachricht zum Löschen“ sind leer, „Öffnen“, „Als ungelesen markieren“ und „Löschen“ sind nicht auswählbar, ein vorher angezeigter Text der Nachricht wird geleert; die Kundin verlässt das Postfa…“
+  **Antwort:** So wie PK-122
+  _→ ohne Änderung: Die Fassung von PK-122 gilt; sie steht schon so in dieser Story._
+- PK-100 „Nachricht im Postfach wieder als ungelesen markieren“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-100: „- Postfach: nur Nachrichten der Bank an die Kundin, die sie liest und löscht; kein Erstellen oder Versenden durch die Bank (ausgenommen die Bestätigungsnachricht nach einer Änderung der persönlichen Daten), keine Antworten der Kundin, kein…“ PK-122: „- Postfach: nur Nachrichten der Bank an die Kundin, die sie liest, wieder als ungelesen markiert und löscht; kein Erstellen oder Versenden durch die Bank (ausgenommen die Bestätigungsnachricht nach einer Änderung der persönlichen Daten), k…“
+  **Antwort:** So wie PK-122
+  _→ ohne Änderung: Die Fassung von PK-122 gilt; sie steht schon so in dieser Story._
+- Wie soll der Befund „Die Auswahl „Nachricht zum Öffnen“ enthält die gelesene Nachricht nicht“ gelöst werden?
+  **Antwort:** Die Auswahl „Nachricht zum Öffnen“ bietet alle Nachrichten an, gelesene wie ungelesene.
+  _→ eingearbeitet in postfach_

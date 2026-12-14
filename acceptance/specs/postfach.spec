@@ -242,3 +242,17 @@ Tags: UC-020, PK-122
 Tags: UC-020, PK-122, BR-0085
 
 * Ohne Anmeldung wird der Aufruf "PATCH /api/nachrichten/N-2026-00003/ungelesen" mit Status "401" abgelehnt
+
+## Die Auswahl „Nachricht zum Öffnen“ bietet gelesene und ungelesene Nachrichten an
+
+Tags: UC-020, PK-122
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet das Postfach
+* Das Feld "Nachricht zum Öffnen" bietet die Einträge
+| Betreff                                     | Status    |
+|---------------------------------------------|-----------|
+| Ihre Kreditkartenabrechnung liegt vor       | ungelesen |
+| Neue Sicherheitshinweise zum Online-Banking | ungelesen |
+| Ihr Kontoauszug für Oktober                 | gelesen   |
