@@ -51,7 +51,7 @@
 **Auslöser:** Der Aufruf des Kursverlaufs nennt einen anderen Zeitraum als 1T, 1W, 1M oder 1J (Schritt 5).  
 **Ablauf:**
 
-1. Der Dienst antwortet mit 400 und im Feld fehler mit „Der Zeitraum muss 1T, 1W, 1M oder 1J sein.“
+1. Der Dienst antwortet mit 400 und im Feld fehler mit „Der Zeitraum muss 1T, 1W, 1M oder 1J sein.“ (BR-0124).
 
 **Danach:** Abbruch
 
@@ -110,7 +110,7 @@ Der Dienst liefert Wertpapierdetail und Kursverlauf nur zu einer ISIN des festen
 
 ### BR-0124: Auflösung des Kursverlaufs je Zeitraum
 
-Der Kursverlauf eines Zeitraums ist eine Folge von Punkten aus Zeit und Kurs, ältester Punkt zuerst; der letzte Punkt ist immer der aktuelle Takt mit dem aktuellen Kurs. 1T: ein Punkt alle 15 Minuten seit Beginn des heutigen Tags (0 Uhr in Frankfurt), nicht die letzten 24 Stunden. 1W: ein Punkt zu jeder vollen Stunde der letzten 7 Tage. 1M: der Kurs zu Beginn jedes der letzten 30 Tage und des heutigen Tags. 1J: der Kurs zu Beginn jedes siebten Tags der letzten 52 Wochen. Ohne Angabe gilt 1T. Ein Tag beginnt um 0 Uhr in Frankfurt; gezählt werden Kalendertage, denn die Demo-Kurse bewegen sich an jedem Tag und einen Börsenkalender gibt es nicht (C-001). Die Punkte, auch die vor dem heutigen Tag, rechnet der Dienst mit derselben Kursbewegung aus der Zeit wie den aktuellen Kurs (BR-0117); gespeichert werden sie nicht.
+Der Kursverlauf eines Zeitraums ist eine Folge von Punkten aus Zeit und Kurs, ältester Punkt zuerst; der letzte Punkt ist immer der aktuelle Takt mit dem aktuellen Kurs. 1T: ein Punkt alle 15 Minuten seit Beginn des heutigen Tags (0 Uhr in Frankfurt), nicht die letzten 24 Stunden. 1W: ein Punkt zu jeder vollen Stunde der letzten 7 Tage. 1M: der Kurs zu Beginn jedes der letzten 30 Tage und des heutigen Tags. 1J: der Kurs zu Beginn jedes siebten Tags der letzten 52 Wochen. Ohne Angabe gilt 1T; einen anderen Zeitraum beantwortet der Dienst mit 400 und im Feld fehler mit „Der Zeitraum muss 1T, 1W, 1M oder 1J sein.“ Ein Tag beginnt um 0 Uhr in Frankfurt; gezählt werden Kalendertage, denn die Demo-Kurse bewegen sich an jedem Tag und einen Börsenkalender gibt es nicht (C-001). Die Punkte, auch die vor dem heutigen Tag, rechnet der Dienst mit derselben Kursbewegung aus der Zeit wie den aktuellen Kurs (BR-0117); gespeichert werden sie nicht.
 
 ### BR-0125: Geldkurs, Briefkurs, Tageshoch und Tagestief
 

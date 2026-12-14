@@ -1689,6 +1689,8 @@ paths:
                   $ref: '#/components/schemas/Kursverlaufspunkt'
         "400":
           description: Ungültiger Zeitraum, fehler „Der Zeitraum muss 1T, 1W, 1M oder 1J sein.“
+          x-rules:
+            - BR-0124
           content:
             application/json:
               schema:
@@ -2708,12 +2710,18 @@ components:
           type: number
         geldkurs:
           type: number
+          minimum: 0.01
+          description: Kurs minus halbe Spanne, mindestens 0,01 € (BR-0125)
         briefkurs:
           type: number
+          minimum: 0.01
+          description: Kurs plus halbe Spanne (BR-0125)
         tageshoch:
           type: number
+          minimum: 0.01
         tagestief:
           type: number
+          minimum: 0.01
         bestand:
           description: Bestand der angemeldeten Kundin an diesem Wertpapier; null, wenn sie es nicht im Depot hat
           nullable: true
