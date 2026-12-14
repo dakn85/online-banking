@@ -8,80 +8,105 @@
 **Primärakteur:** Privatkundin  
 **Ziel:** Die Privatkundin sieht zu einem Wertpapier des festen Angebots Kurs, Veränderung heute, Geld- und Briefkurs, Tageshoch und Tagestief, den Kursverlauf über einen Tag, eine Woche, einen Monat und ein Jahr und ihren eigenen Bestand, um zu entscheiden, ob sie es kauft oder verkauft.  
 **Ziele:** Z-20  
-**Anforderungen:** NFR-010, NFR-001
+**Anforderungen:** NFR-001, NFR-010, C-001
 
 ## Vorbedingungen
 
-- Die Privatkundin ist angemeldet.
+- Die Privatkundin ist im Online-Banking angemeldet.
 
 ## Standardablauf
 
-1. Die Privatkundin öffnet in der Trefferliste der Wertpapiersuche das Wertpapierdetail zu einem Wertpapier.
-2. Das System ruft GET /api/wertpapiere/{wkn} auf.
-3. Das System zeigt Name, Art, WKN, ISIN, Kurs und Veränderung heute des Wertpapiers.
-4. Das System zeigt Geldkurs, Briefkurs, Tageshoch und Tagestief (BR-0122).
-5. Das System zeigt den Kursverlauf mit den Zeiträumen 1 Tag, 1 Woche, 1 Monat und 1 Jahr und beim Öffnen den Zeitraum 1 Tag.
-6. Die Privatkundin wählt einen Zeitraum und das System zeigt den Kursverlauf dieses Zeitraums mit einem Punkt je Schritt (BR-0121).
-7. Das System zeigt den Bestand der Privatkundin zu diesem Wertpapier aus ihrem Depot mit Stück, Einstandskurs, Kurswert, Veränderung heute in Prozent und Gewinn/Verlust in Euro und Prozent.
+1. Die Kundin öffnet in der Trefferliste der Wertpapiersuche (UC-028) das Wertpapierdetail eines Treffers; die Seite /wertpapier zeigt das Wertpapier mit dessen ISIN.
+2. Das System ruft GET /api/wertpapiere/{isin} auf.
+3. Das System zeigt Name, Art, WKN, ISIN, den aktuellen Kurs und die Veränderung heute in Euro und Prozent gegenüber dem Vortagesschluss (BR-0118).
+4. Das System zeigt Geldkurs, Briefkurs, Tageshoch, Tagestief und Vortagesschluss (BR-0125).
+5. Das System ruft GET /api/wertpapiere/{isin}/kursverlauf für den Zeitraum 1T auf und zeigt den Kursverlauf seit Beginn des Handelstags (BR-0124).
+6. Die Kundin wählt einen anderen Zeitraum (1T, 1W, 1M oder 1J), und das System zeigt den Kursverlauf dieses Zeitraums (BR-0124).
+7. Das System zeigt den Bestand der Kundin an diesem Wertpapier mit Stück, Einstandskurs, Kurswert und Gewinn/Verlust in Euro und Prozent, gerechnet wie im Depot (BR-0118).
+8. Solange die Seite offen ist, fragt sie Kurs, Kennzahlen, Bestand und den Kursverlauf des gewählten Zeitraums im Takt von 5 Sekunden neu ab (BR-0117).
 
 ## Alternativabläufe
 
 ### A1: Wertpapier nicht im festen Angebot
 
-**Auslöser:** Die WKN gehört nicht zum festen Angebot handelbarer Aktien und ETFs (BR-0120). (Schritt 2).  
+**Auslöser:** Die ISIN gehört nicht zum festen Angebot handelbarer Aktien und ETFs (Schritt 2).  
 **Ablauf:**
 
-1. Das System antwortet mit 404 und im Feld fehler mit „Das Wertpapier gehört nicht zum festen Angebot.“
-2. Die Maske zeigt die Meldung und keine Werte des Wertpapiers.
+1. Der Dienst antwortet mit 404 und im Feld fehler mit „Das Wertpapier gehört nicht zum festen Angebot.“ (BR-0123).
+2. Die Seite zeigt die Meldung ohne Werte eines Wertpapiers und den Knopf „Wertpapiere suchen“, der zur Wertpapiersuche führt.
 
 **Danach:** Abbruch
 
 ### A2: Wertpapier nicht im Depot
 
-**Auslöser:** Die Privatkundin hat das Wertpapier nicht in ihrem Depot. (Schritt 7).  
+**Auslöser:** Die Kundin hat das Wertpapier nicht in ihrem Depot (Schritt 7).  
 **Ablauf:**
 
-1. Das System zeigt anstelle des Bestands den Hinweis „Sie haben dieses Wertpapier nicht im Depot.“
+1. Der Dienst liefert den Bestand als null, und die Seite zeigt anstelle des Bestands den Hinweis „Sie haben dieses Wertpapier nicht im Depot.“
 
 **Danach:** Ende
+
+### A3: Ungültiger Zeitraum
+
+**Auslöser:** Der Aufruf des Kursverlaufs nennt einen anderen Zeitraum als 1T, 1W, 1M oder 1J (Schritt 5).  
+**Ablauf:**
+
+1. Der Dienst antwortet mit 400 und im Feld fehler mit „Der Zeitraum muss 1T, 1W, 1M oder 1J sein.“
+
+**Danach:** Abbruch
+
+### A4: Keine gültige Sitzung
+
+**Auslöser:** Es besteht keine gültige Sitzung, etwa weil sie abgelaufen ist (Schritt 1).  
+**Ablauf:**
+
+1. Die Seite /wertpapier leitet auf die Anmeldeseite um; GET /api/wertpapiere/{isin} und der Kursverlauf antworten mit 401, und eine offene Seite wechselt zur Anmeldeseite (NFR-001).
+
+**Danach:** Abbruch
 
 ## Sequenzdiagramm
 
 ```mermaid
-actor kundin as Privatkundin
-participant ob as Online-Banking
-kundin ->> ob: öffnet das Wertpapierdetail zu einem Treffer
-ob ->> ob: GET /api/wertpapiere/{wkn}
-ob -->> kundin: Wertpapierdetail mit Kurs, Veränderung heute, Geld- und Briefkurs, Tageshoch, Tagestief, Kursverlauf und Bestand
-alt WKN nicht im festen Angebot
-ob -->> kundin: 404 mit der Meldung
-end
+sequenceDiagram
+    actor kundin as Privatkundin
+    participant ob as Online-Banking
+    kundin->>ob: öffnet das Wertpapierdetail eines Treffers
+    ob->>ob: GET /api/wertpapiere/{isin}
+    ob->>ob: GET /api/wertpapiere/{isin}/kursverlauf?zeitraum=1T
+    ob-->>kundin: Kurs, Veränderung heute, Geld- und Briefkurs, Tageshoch, Tagestief, Kursverlauf und Bestand
+    kundin->>ob: wählt einen anderen Zeitraum
+    ob-->>kundin: Kursverlauf des Zeitraums
+    alt Wertpapier nicht im festen Angebot
+        ob-->>kundin: 404 mit der Meldung
+    else Wertpapier nicht im Depot
+        ob-->>kundin: Hinweis statt des Bestands
+    end
 ```
 
 ## Nachbedingungen
 
 ### Erfolg
 
-- Die Privatkundin hat Kurs, Veränderung heute, Geld- und Briefkurs, Tageshoch und Tagestief, den Kursverlauf der vier Zeiträume und ihren Bestand zu dem Wertpapier gesehen.
+- Die Privatkundin sieht Kurs, Veränderung heute, Geld- und Briefkurs, Tageshoch, Tagestief, Vortagesschluss, den Kursverlauf des gewählten Zeitraums und ihren Bestand an dem Wertpapier.
 
 ### Fehlschlag
 
-- Das Wertpapierdetail wird nicht angezeigt; die Maske zeigt die Meldung zum unbekannten Wertpapier.
+- Die Seite zeigt keine Werte eines Wertpapiers, nur die Meldung zum unbekannten Wertpapier.
 
 ## Geschäftsregeln
 
 ### BR-0123: Wertpapier nur aus dem festen Angebot
 
-Der Dienst liefert das Wertpapierdetail nur zu einer WKN des festen Angebots handelbarer Aktien und ETFs. Eine unbekannte WKN beantwortet er mit 404 und im Feld fehler mit „Das Wertpapier gehört nicht zum festen Angebot.“
+Der Dienst liefert Wertpapierdetail und Kursverlauf nur zu einer ISIN des festen Angebots handelbarer Aktien und ETFs; Groß- und Kleinschreibung der ISIN zählen nicht. Eine andere ISIN beantwortet er mit 404 und im Feld fehler mit „Das Wertpapier gehört nicht zum festen Angebot.“
 
 ### BR-0124: Auflösung des Kursverlaufs je Zeitraum
 
-Der Dienst liefert den Kursverlauf eines Zeitraums in festen Schritten: für den Zeitraum TAG einen Punkt alle 15 Minuten, für WOCHE einen Punkt je Stunde, für MONAT einen Punkt je Tag, für JAHR einen Punkt je Woche (PK-192 E1). Die Punkte rechnet er aus der Zeit wie die Kurse (BR-0117); gespeichert werden sie nicht.
+Der Kursverlauf eines Zeitraums ist eine Folge von Punkten aus Zeit und Kurs, ältester Punkt zuerst; der letzte Punkt ist immer der aktuelle Takt mit dem aktuellen Kurs. 1T: ein Punkt alle 15 Minuten seit Beginn des Handelstags (0 Uhr in Frankfurt). 1W: ein Punkt zu jeder vollen Stunde der letzten 7 Tage. 1M: der Kurs zu Beginn jedes der letzten 30 Handelstage. 1J: der Kurs zu Beginn jedes siebten Handelstags der letzten 52 Wochen. Ohne Angabe gilt 1T. Die Punkte rechnet der Dienst aus der Zeit wie die Kurse (BR-0117); gespeichert werden sie nicht.
 
 ### BR-0125: Geldkurs, Briefkurs, Tageshoch und Tagestief
 
-Der Dienst leitet Geldkurs, Briefkurs, Tageshoch und Tagestief aus dem simulierten Kursverlauf des Wertpapiers ab. Der Geldkurs liegt nicht über dem Briefkurs. Tageshoch und Tagestief sind der höchste und der niedrigste Kurs des laufenden Kalendertags und umschließen den aktuellen Kurs.
+Geld- und Briefkurs liegen symmetrisch um den Kurs: Die halbe Spanne beträgt bei Aktien 0,05 % und bei ETFs 0,025 % des Kurses, kaufmännisch auf Cent gerundet und mindestens 0,01 €; der Geldkurs ist der Kurs minus die halbe Spanne, der Briefkurs der Kurs plus die halbe Spanne. Tageshoch und Tagestief sind der höchste und der niedrigste Kurs aller Takte seit Beginn des Handelstags (0 Uhr in Frankfurt), der Kurs zu Beginn des Handelstags eingeschlossen; sie umschließen damit den aktuellen Kurs. Der Vortagesschluss ist der Kurs zu Beginn des Handelstags (BR-0118).
 
 ## Notizen
 
-Das Wertpapierdetail folgt dem Muster von UC-027 (Wertpapierdepot ansehen) und UC-028 (Wertpapiere suchen). Geldkurs, Briefkurs, Tageshoch, Tagestief und die Punkte des Kursverlaufs speichert der Dienst nicht; er rechnet sie aus der Zeit wie die Kurse (BR-0117, C-001). Der Aufruf ist GET /api/wertpapiere/{wkn}. Kaufen und Verkaufen sind nicht Teil dieses Use Case.
+Das Wertpapierdetail folgt dem Muster von UC-027 (Wertpapierdepot ansehen) und UC-028 (Wertpapiere suchen): Geldkurs, Briefkurs, Tageshoch, Tagestief und die Punkte des Kursverlaufs speichert der Dienst nicht, er rechnet sie aus der Zeit wie die Kurse (BR-0117, C-001); nach dem Test-Reset stehen sie 15 Minuten auf dem Ausgangsstand. Der Kursverlauf hat einen eigenen Aufruf je Zeitraum, damit die Seite im Takt nur den gezeigten Zeitraum abfragt. „Zurück“ führt zur Wertpapiersuche. „Kaufen“ und „Verkaufen“ gehören zur Ordererfassung in einer eigenen Story.

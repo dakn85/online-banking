@@ -1,0 +1,69 @@
+<!-- maske: {
+  "title": "Wertpapier",
+  "useCases": ["UC-030"],
+  "fields": [
+    {"name":"wertpapier","label":"Wertpapier","kind":"anzeige","attribute":"Wertpapier.name"},
+    {"name":"art","label":"Art","kind":"anzeige","attribute":"Wertpapier.art"},
+    {"name":"wkn","label":"WKN","kind":"anzeige","attribute":"Wertpapier.wkn"},
+    {"name":"isin","label":"ISIN","kind":"anzeige","attribute":"Wertpapier.isin"},
+    {"name":"aktuellerKurs","label":"Aktueller Kurs","kind":"anzeige","attribute":"Wertpapier.kurs"},
+    {"name":"veraenderungHeuteEuro","label":"Veränderung heute in Euro","kind":"anzeige","attribute":"Wertpapier.veraenderungHeuteEuro"},
+    {"name":"veraenderungHeuteProzent","label":"Veränderung heute in Prozent","kind":"anzeige","attribute":"Wertpapier.veraenderungHeuteProzent"},
+    {"name":"geldkurs","label":"Geldkurs","kind":"anzeige","attribute":"Wertpapier.geldkurs"},
+    {"name":"briefkurs","label":"Briefkurs","kind":"anzeige","attribute":"Wertpapier.briefkurs"},
+    {"name":"tageshoch","label":"Tageshoch","kind":"anzeige","attribute":"Wertpapier.tageshoch"},
+    {"name":"tagestief","label":"Tagestief","kind":"anzeige","attribute":"Wertpapier.tagestief"},
+    {"name":"vortagesschluss","label":"Vortagesschluss","kind":"anzeige","attribute":"Wertpapier.vortagesschluss"},
+    {"name":"zeitraum","label":"Zeitraum","kind":"auswahl","rules":{"enum":["1T","1W","1M","1J"]}},
+    {"name":"kursverlauf","label":"Kursverlauf","kind":"anzeige","attribute":"Kursverlaufspunkt.kurs"},
+    {"name":"stueck","label":"Stück","kind":"anzeige","attribute":"Depotposition.stueck"},
+    {"name":"einstandskurs","label":"Einstandskurs","kind":"anzeige","attribute":"Depotposition.einstandskurs"},
+    {"name":"kurswert","label":"Kurswert","kind":"anzeige","attribute":"Depotposition.kurswert"},
+    {"name":"gewinnVerlustEuro","label":"Gewinn/Verlust in Euro","kind":"anzeige","attribute":"Depotposition.gewinnVerlustEuro"},
+    {"name":"gewinnVerlustProzent","label":"Gewinn/Verlust in Prozent","kind":"anzeige","attribute":"Depotposition.gewinnVerlustProzent"}
+  ],
+  "actions": [
+    {"label":"Wertpapiersuche","useCase":"UC-028"},
+    {"label":"Wertpapiere suchen","useCase":"UC-030#A1"}
+  ]
+} -->
+<header data-wf="kopf">
+  <h1>Quantis Software SE</h1>
+  <p>Aktie · WKN QSW420 · ISIN DE000QSW4204 · Kurse live, Stand 14:00:00 Uhr</p>
+</header>
+<div data-wf="aktionen"><button>Wertpapiersuche</button></div>
+<div data-wf="hauptwert">
+  <p>Aktueller Kurs</p>
+  <strong>176,30 €</strong>
+</div>
+<dl data-wf="kennzahl">
+  <div><dt>Veränderung heute in Euro</dt><dd>+2,45 €</dd></div>
+  <div><dt>Veränderung heute in Prozent</dt><dd>+1,41 %</dd></div>
+  <div><dt>Geldkurs</dt><dd>176,21 €</dd></div>
+  <div><dt>Briefkurs</dt><dd>176,39 €</dd></div>
+  <div><dt>Tageshoch</dt><dd>177,98 €</dd></div>
+  <div><dt>Tagestief</dt><dd>173,29 €</dd></div>
+  <div><dt>Vortagesschluss</dt><dd>173,85 €</dd></div>
+</dl>
+<section data-wf="gruppe" data-merkmal="Kursverlauf">
+  <h2>Kursverlauf</h2>
+  <label data-wf="feld"><span>Zeitraum</span><select name="zeitraum"><option>1T</option><option>1W</option><option>1M</option><option>1J</option></select></label>
+  <section data-wf="flaeche">
+    <p>Linie des Kurses im gewählten Zeitraum, gestrichelt der Vortagesschluss; beim Überfahren Zeitpunkt und Kurs.</p>
+  </section>
+</section>
+<section data-wf="gruppe" data-merkmal="Bestand">
+  <h2>Ihr Bestand</h2>
+  <dl data-wf="werte">
+    <div><dt>Stück</dt><dd>12</dd></div>
+    <div><dt>Einstandskurs</dt><dd>142,80 €</dd></div>
+    <div><dt>Kurswert</dt><dd>2.115,60 €</dd></div>
+    <div><dt>Gewinn/Verlust in Euro</dt><dd>+402,00 €</dd></div>
+    <div><dt>Gewinn/Verlust in Prozent</dt><dd>+23,46 %</dd></div>
+  </dl>
+  <div data-wf="leer"><p>Sie haben dieses Wertpapier nicht im Depot.</p></div>
+</section>
+<div data-wf="meldung" role="alert">
+  <p>Das Wertpapier gehört nicht zum festen Angebot.</p>
+  <button>Wertpapiere suchen</button>
+</div>

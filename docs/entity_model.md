@@ -259,10 +259,12 @@ Ein Wertpapier des festen Angebots handelbarer Aktien und ETFs, das der Dienst a
 | kurs | Aktueller Kurs in Euro; der Dienst bewegt ihn im Takt von 5 Sekunden und der Test-Reset setzt ihn auf den festen Ausgangsstand | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 176.30; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 176,30 € |
 | vortagesschluss | Schlusskurs des Vortags in Euro; Bezug für die Veränderung heute | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 173.85; höchstens zwei Nachkommastellen |
 | veraenderungHeuteProzent | Veränderung heute in Prozent: aktueller Kurs minus Vortagesschluss, bezogen auf den Vortagesschluss; der Dienst rechnet sie zu jedem Takt (BR-0118) und speichert sie nicht | Decimal |  | Pflicht; Beispiel 1.41; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Prozentzeichen, z. B. +1,41 % |
-| geldkurs | Geldkurs in Euro; der Dienst leitet ihn aus dem simulierten Kursverlauf ab | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 176.10; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 176,10 € |
-| briefkurs | Briefkurs in Euro; der Dienst leitet ihn aus dem simulierten Kursverlauf ab | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 176.50; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 176,50 € |
-| tageshoch | Höchster Kurs des laufenden Kalendertags in Euro | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 177.40; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 177,40 € |
-| tagstief | Niedrigster Kurs des laufenden Kalendertags in Euro | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 173.10; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 173,10 € |
+| vortagesschluss | Kurs zu Beginn des Handelstags (0 Uhr in Frankfurt) in Euro; der Dienst rechnet ihn aus der Zeit (BR-0118) und speichert ihn nicht | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 173.85; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 173,85 € |
+| veraenderungHeuteEuro | Veränderung heute in Euro: aktueller Kurs minus Vortagesschluss (BR-0118); nicht gespeichert | Decimal |  | Pflicht; Beispiel 2.45; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Euro-Zeichen, z. B. +2,45 € |
+| geldkurs | Geldkurs in Euro: Kurs minus halbe Spanne (BR-0125); nicht gespeichert | Decimal |  | Pflicht; Wertebereich größer 0; höchstens Briefkurs; Beispiel 176.21; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 176,21 € |
+| briefkurs | Briefkurs in Euro: Kurs plus halbe Spanne (BR-0125); nicht gespeichert | Decimal |  | Pflicht; Wertebereich größer 0; mindestens Geldkurs; Beispiel 176.39; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 176,39 € |
+| tageshoch | Höchster Kurs seit Beginn des Handelstags (0 Uhr in Frankfurt) in Euro (BR-0125); nicht gespeichert | Decimal |  | Pflicht; Wertebereich größer 0; mindestens aktueller Kurs; Beispiel 177.98; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 177,98 € |
+| tagestief | Niedrigster Kurs seit Beginn des Handelstags (0 Uhr in Frankfurt) in Euro (BR-0125); nicht gespeichert | Decimal |  | Pflicht; Wertebereich größer 0; höchstens aktueller Kurs; Beispiel 173.29; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 173,29 € |
 
 **Einschränkungen:** Der Dienst führt das feste Angebot handelbarer Aktien und ETFs mit festen Ausgangskursen als Demo-Daten (C-001). Die Kurse rechnet der Dienst zu jedem Takt aus der Zeit (BR-0117); gespeichert werden sie nicht. Geldkurs, Briefkurs, Tageshoch und Tagestief leitet er aus demselben simulierten Kursverlauf ab; gespeichert werden auch sie nicht.
 
@@ -304,10 +306,9 @@ Eine Position im Wertpapierdepot der Kundin: ein Wertpapier mit Stück und Einst
 
 **Bereich:** Depot  
 
-Ein Punkt des Kursverlaufs eines Wertpapiers in einem Zeitraum: Zeitpunkt und Kurs. Der Dienst rechnet die Punkte aus der Zeit wie die Kurse (BR-0117); gespeichert werden sie nicht.
+Ein Punkt des Kursverlaufs eines Wertpapiers in einem Zeitraum 1T, 1W, 1M oder 1J (BR-0124): Zeitpunkt und Kurs. Der Dienst rechnet die Punkte aus der Zeit wie die Kurse (BR-0117); gespeichert werden sie nicht.
 
 | Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
 |---|---|---|---|---|
-| zeitraum | Zeitraum, zu dem der Punkt gehört | String |  | Pflicht; Werte TAG, WOCHE, MONAT, JAHR; Beispiel TAG |
-| zeitpunkt | Zeitpunkt des Punktes | DateTime |  | Pflicht |
+| zeit | Zeitpunkt des Punktes (Marktzeit) | DateTime |  | Pflicht; ISO-8601 mit Zeitzone; Beispiel 2026-12-16T13:00:00.000Z |
 | kurs | Kurs des Wertpapiers zu diesem Zeitpunkt in Euro | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 171.20; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 171,20 € |

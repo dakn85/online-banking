@@ -45,8 +45,9 @@ export const KURSTAKT_MS = 5_000;
 export const ANHALTEN_MS = 15 * 60_000;
 
 const TAG_MS = 86_400_000;
-/** Zeitpunkt des Ausgangsstands: Dort steht jedes Wertpapier genau auf seinem Ausgangskurs. */
-const ANKER = Date.UTC(2026, 0, 15, 13, 0, 0);
+/** Zeitpunkt des Ausgangsstands (16.12.2026, 14:00 Uhr in Frankfurt): Dort steht jedes Wertpapier genau auf seinem Ausgangskurs.
+    Kursverlauf, Tageshoch und Tagestief davor sind damit nach jedem Test-Reset dieselben. */
+const ANKER = Date.UTC(2026, 11, 16, 13, 0, 0);
 
 /** Zeitskalen (Periode in ms) und Ausschlag im Logarithmus des Kurses bei Volatilität 1. */
 const SKALEN: ReadonlyArray<readonly [number, number]> = [
@@ -166,6 +167,8 @@ export interface Kursstand {
   vortagesschluss: number;
 }
 
+const taktVon = (m: number) => Math.floor(m / KURSTAKT_MS) * KURSTAKT_MS;
+
 /** Das Wertpapier mit dieser ISIN aus dem festen Angebot, ohne Kurs. */
 export function wertpapier(isin: string): Wertpapier | undefined {
   const a = NACH_ISIN.get(isin);
@@ -180,13 +183,85 @@ let stand: { takt: number; kurse: Map<string, Kursstand> } | undefined;
 
 /** Kurs und Vortagesschluss zum Zeitpunkt jetzt; nach einem Test-Reset 15 Minuten lang der feste Ausgangsstand. */
 export function kursstand(isin: string, jetzt = Date.now()): Kursstand | undefined {
-  const m = marktzeit(jetzt);
-  const takt = Math.floor(m / KURSTAKT_MS) * KURSTAKT_MS;
+  const takt = taktVon(marktzeit(jetzt));
   if (stand?.takt !== takt) {
     const vortag = tagesbeginn(takt);
     stand = { takt, kurse: new Map([...VERLAUF].map(([i, v]) => [i, { kurs: simuliert(v, takt), vortagesschluss: simuliert(v, vortag) }])) };
   }
   return stand.kurse.get(isin);
+}
+
+/** Halbe Spanne zwischen Geld- und Briefkurs, bezogen auf den Kurs: 0,1 % Spanne bei Aktien, 0,05 % bei ETFs. */
+const HALBE_SPANNE: Record<Wertpapierart, number> = { Aktie: 0.0005, ETF: 0.00025 };
+
+/** Geld- und Briefkurs um den Kurs: halbe Spanne auf Cent gerundet, mindestens 1 Cent. */
+export function geldBrief(kurs: number, art: Wertpapierart): { geld: number; brief: number } {
+  const halb = Math.max(0.01, runden(kurs * HALBE_SPANNE[art]));
+  return { geld: runden(kurs - halb), brief: runden(kurs + halb) };
+}
+
+/** Höchster und niedrigster Kurs des Handelstags je Wertpapier, fortgeschrieben bis zum zuletzt gerechneten Takt. */
+const spannen = new Map<string, { tag: number; bis: number; hoch: number; tief: number }>();
+
+/** Tageshoch und Tagestief: höchster und niedrigster Kurs aller Takte seit Beginn des Handelstags bis jetzt, Vortagesschluss eingeschlossen. */
+export function tagesspanne(isin: string, jetzt = Date.now()): { hoch: number; tief: number } | undefined {
+  const v = VERLAUF.get(isin);
+  if (!v) return undefined;
+  const takt = taktVon(marktzeit(jetzt));
+  const tag = tagesbeginn(takt);
+  let s = spannen.get(isin);
+  // Neuer Tag oder Marktzeit zurückgesetzt (Test-Reset): von Tagesbeginn an neu rechnen.
+  if (!s || s.tag !== tag || takt < s.bis) {
+    const k = simuliert(v, tag);
+    s = { tag, bis: tag, hoch: k, tief: k };
+    spannen.set(isin, s);
+  }
+  for (let t = s.bis + KURSTAKT_MS; t <= takt; t += KURSTAKT_MS) {
+    const k = simuliert(v, t);
+    if (k > s.hoch) s.hoch = k;
+    if (k < s.tief) s.tief = k;
+  }
+  s.bis = Math.max(s.bis, takt);
+  return { hoch: s.hoch, tief: s.tief };
+}
+
+export const ZEITRAEUME = ['1T', '1W', '1M', '1J'] as const;
+export type Zeitraum = (typeof ZEITRAEUME)[number];
+
+export interface Kurspunkt {
+  /** Zeitpunkt des Kurses als ISO-Zeitstempel (Marktzeit). */
+  zeit: string;
+  kurs: number;
+}
+
+const STUNDE_MS = 3_600_000;
+
+/** Beginn des Handelstags k Tage vor dem Tag, der um tag beginnt; über Zeitumstellungen hinweg. */
+const tagVorher = (tag: number, k: number) => tagesbeginn(tag - k * TAG_MS + 3 * STUNDE_MS);
+
+/**
+ * Kursverlauf eines Zeitraums, ältester Punkt zuerst, der aktuelle Kurs als letzter Punkt:
+ * 1T alle 15 Minuten seit Tagesbeginn, 1W jede volle Stunde der letzten 7 Tage,
+ * 1M der Kurs zu Beginn jedes der letzten 30 Handelstage, 1J der Kurs zu Beginn jedes siebten Handelstags der letzten 52 Wochen.
+ */
+export function kursverlauf(isin: string, zeitraum: Zeitraum, jetzt = Date.now()): Kurspunkt[] | undefined {
+  const v = VERLAUF.get(isin);
+  if (!v) return undefined;
+  const takt = taktVon(marktzeit(jetzt));
+  const heute = tagesbeginn(takt);
+  const zeiten: number[] = [];
+  if (zeitraum === '1T') {
+    for (let t = heute; t < takt; t += 900_000) zeiten.push(t);
+  } else if (zeitraum === '1W') {
+    for (let t = Math.ceil((takt - 7 * TAG_MS) / STUNDE_MS) * STUNDE_MS; t < takt; t += STUNDE_MS) zeiten.push(t);
+  } else if (zeitraum === '1M') {
+    for (let k = 30; k >= 0; k--) zeiten.push(tagVorher(heute, k));
+  } else {
+    for (let k = 52; k >= 0; k--) zeiten.push(tagVorher(heute, 7 * k));
+  }
+  const punkte = zeiten.filter(t => t < takt).map(t => ({ zeit: new Date(t).toISOString(), kurs: simuliert(v, t) }));
+  punkte.push({ zeit: new Date(takt).toISOString(), kurs: simuliert(v, takt) });
+  return punkte;
 }
 
 /**
