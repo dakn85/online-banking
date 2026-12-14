@@ -1717,7 +1717,7 @@ paths:
       tags:
         - Depot
       summary: Kurswert, Kosten und Gesamtbetrag einer geplanten Wertpapierorder
-      description: Rechnet zu den Angaben einer Order Kurswert, Kosten und Gesamtbetrag mit dem Kurs des aktuellen Takts (BR-0126, BR-0125) und prüft die Deckung beim Kauf (BR-0127) und Bestand und Erlös beim Verkauf (BR-0128). Legt keine Order an und bucht weder Depot noch Girokonto. Die Seite fragt im Takt von 5 Sekunden neu ab (BR-0117). Angaben, die die Feldregeln der Entität Wertpapierorder verletzen, beantwortet der Dienst mit 400, eine ISIN außerhalb des festen Angebots mit 404, fehlende Deckung oder fehlenden Bestand mit 422. Ohne gültige Sitzung antwortet er mit 401.
+      description: Rechnet zu den Angaben einer Order Kurswert, Kosten und Gesamtbetrag nach BR-0126 und prüft die Deckung beim Kauf (BR-0127) und Bestand und Erlös beim Verkauf (BR-0128). Bei Orderart Market rechnet sie mit dem Kurs des aktuellen Takts (BR-0125), bei Orderart Limit mit dem Limitpreis. Legt keine Order an und bucht weder Depot noch Girokonto. Die Seite fragt im Takt von 5 Sekunden neu ab (BR-0117). Angaben, die die Feldregeln der Entität Wertpapierorder verletzen, beantwortet der Dienst mit 400, eine ISIN außerhalb des festen Angebots mit 404, fehlende Deckung oder fehlenden Bestand mit 422. Ohne gültige Sitzung antwortet er mit 401.
       requestBody:
         required: true
         content:
@@ -1776,7 +1776,7 @@ paths:
       tags:
         - Depot
       summary: Wertpapierorder bestätigen und anlegen
-      description: Erfasst die Order genau einmal (BR-0131), führt sie mit dem Kurs des Augenblicks der Bestätigung ganz aus oder legt sie offen an (BR-0129) und bucht bei Ausführung Depotposition und Saldo des Girokontos (BR-0130). Deckung und Bestand prüft der Dienst erneut (BR-0127, BR-0128); Angaben, die die Feldregeln der Entität Wertpapierorder verletzen, beantwortet er mit 400, eine ISIN außerhalb des festen Angebots mit 404. Ohne gültige Sitzung antwortet er mit 401.
+      description: Erfasst die Order genau einmal (BR-0131), führt sie mit dem Kurs des Augenblicks der Bestätigung ganz aus oder legt sie offen an (BR-0129) und bucht bei Ausführung Depotposition, Saldo des Girokontos und einen Umsatz auf dem Girokonto (BR-0130, BR-0126). Deckung und Bestand prüft der Dienst erneut (BR-0127, BR-0128); Angaben, die die Feldregeln der Entität Wertpapierorder verletzen, beantwortet er mit 400, eine ISIN außerhalb des festen Angebots mit 404. Ohne gültige Sitzung antwortet er mit 401.
       requestBody:
         required: true
         content:
@@ -1793,7 +1793,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Wertpapierorder'
         "201":
-          description: Order erfasst, ausgeführt oder offen (BR-0129); bei Ausführung Depot und Girokonto gebucht (BR-0130)
+          description: Order erfasst, ausgeführt oder offen (BR-0129); bei Ausführung Depotposition, Saldo des Girokontos und ein Umsatz gebucht (BR-0130, BR-0126)
           content:
             application/json:
               schema:
@@ -2893,7 +2893,6 @@ components:
         - seite
         - orderart
         - stueck
-        - gueltigkeit
         - handelsplatz
       properties:
         isin:
@@ -2929,14 +2928,17 @@ components:
           description: Pflicht bei Orderart Limit, sonst leer; größer 0; höchstens zwei Nachkommastellen; Anzeige in Euro mit Komma
         gueltigkeit:
           type: string
-          enum:
-            - tagesgültig
-          default: tagesgültig
+          format: date
+          example: "2026-12-31"
+          description: Pflicht bei Orderart Limit, sonst leer; Tag, bis zu dessen Ende in Frankfurter Zeit die Order gilt; ab dem Tag der Eingabe bis 90 Kalendertage danach (BR-0129)
         handelsplatz:
           type: string
           enum:
-            - XETRA
-          default: XETRA
+            - Börse
+            - Direkthandel
+          default: Börse
+          example: Börse
+          description: Handelsplatz der Order; Börse mit Entgelt 1,50 €, Direkthandel mit 0,00 € (BR-0126)
     Ordervorschau:
       type: object
       required:
@@ -2972,7 +2974,7 @@ components:
         kurs:
           type: number
           minimum: 0.01
-          description: Briefkurs beim Kauf, Geldkurs beim Verkauf (BR-0125)
+          description: "Kurs, mit dem gerechnet ist: Briefkurs beim Kauf und Geldkurs beim Verkauf, bei Orderart Limit der Limitpreis (BR-0125, BR-0126)"
         kurswert:
           type: number
           minimum: 0.01
@@ -2980,7 +2982,7 @@ components:
         kosten:
           type: number
           minimum: 0
-          description: Provision je Order (BR-0126)
+          description: Provision plus Handelsplatzentgelt (BR-0126)
         gesamtbetrag:
           type: number
           description: Kurswert plus Kosten beim Kauf, Kurswert minus Kosten beim Verkauf (BR-0126)
@@ -2992,7 +2994,6 @@ components:
         - seite
         - orderart
         - stueck
-        - gueltigkeit
         - handelsplatz
       properties:
         orderId:
@@ -3034,14 +3035,17 @@ components:
           description: Pflicht bei Orderart Limit, sonst leer; größer 0; höchstens zwei Nachkommastellen; Anzeige in Euro mit Komma
         gueltigkeit:
           type: string
-          enum:
-            - tagesgültig
-          default: tagesgültig
+          format: date
+          example: "2026-12-31"
+          description: Pflicht bei Orderart Limit, sonst leer; Tag, bis zu dessen Ende in Frankfurter Zeit die Order gilt; ab dem Tag der Eingabe bis 90 Kalendertage danach (BR-0129)
         handelsplatz:
           type: string
           enum:
-            - XETRA
-          default: XETRA
+            - Börse
+            - Direkthandel
+          default: Börse
+          example: Börse
+          description: Handelsplatz der Order; Börse mit Entgelt 1,50 €, Direkthandel mit 0,00 € (BR-0126)
     Wertpapierorder:
       type: object
       x-entity: Wertpapierorder
@@ -3051,7 +3055,6 @@ components:
         - seite
         - orderart
         - stueck
-        - gueltigkeit
         - handelsplatz
         - kurs
         - kurswert
@@ -3089,30 +3092,37 @@ components:
           multipleOf: 0.01
         gueltigkeit:
           type: string
-          enum:
-            - tagesgültig
+          format: date
+          nullable: true
+          description: Tag, bis zu dessen Ende in Frankfurter Zeit die Order gilt; leer bei Orderart Market
         handelsplatz:
           type: string
           enum:
-            - XETRA
+            - Börse
+            - Direkthandel
         kurs:
           type: number
           minimum: 0.01
-          description: Briefkurs beim Kauf, Geldkurs beim Verkauf (BR-0125)
+          description: "Kurs, mit dem Kurswert, Kosten und Gesamtbetrag gerechnet sind (BR-0126): Briefkurs beim Kauf und Geldkurs beim Verkauf, bei Orderart Limit der Limitpreis, bei einer später ausgeführten Limit-Order der Ausführungskurs (BR-0129)"
         kurswert:
           type: number
           minimum: 0.01
+          description: Stück mal Kurs (BR-0126)
         kosten:
           type: number
           minimum: 0
+          description: Provision des Kurswerts, mindestens 4,90 €, höchstens 29,90 €, plus Handelsplatzentgelt, kaufmännisch auf Cent gerundet (BR-0126)
         gesamtbetrag:
           type: number
+          description: Kurswert plus Kosten beim Kauf, Kurswert minus Kosten beim Verkauf (BR-0126)
         status:
           type: string
           enum:
             - ausgeführt
             - offen
-          description: offen heißt, die Order ist nicht ausgeführt (BR-0129)
+            - abgelaufen
+            - abgelehnt
+          description: offen heißt, die Order ist angelegt und nicht ausgeführt; abgelaufen nach Ablauf des Gültigkeitstags, abgelehnt bei fehlender Deckung oder fehlendem Bestand zur Ausführung (BR-0129)
         erfasstAm:
           type: string
           format: date-time

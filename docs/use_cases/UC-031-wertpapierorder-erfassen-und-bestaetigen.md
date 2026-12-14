@@ -145,9 +145,9 @@ sequenceDiagram
 
 ## Geschäftsregeln
 
-### BR-0126: Kurswert, Kosten und Gesamtbetrag der Order
+### BR-0126: Umsatz einer ausgeführten Wertpapierorder
 
-Der Kurswert einer Order ist Stück mal Kurs, beim Kauf mit dem Briefkurs und beim Verkauf mit dem Geldkurs (BR-0125). Die Kosten sind eine Provision von pauschal 4,90 € je Order, unabhängig von Stück, Orderart und Handelsplatz. Der Gesamtbetrag ist beim Kauf der Kurswert plus die Kosten, beim Verkauf der Kurswert minus die Kosten. Kurswert, Kosten und Gesamtbetrag rechnet der Dienst mit dem Kurs des Augenblicks der Vorschau und mit dem Kurs des Augenblicks der Bestätigung neu; die Vorschau gilt bis zum nächsten Takt von 5 Sekunden (BR-0117). Maßgeblich ist der Kurs des Augenblicks der Bestätigung.
+Führt der Dienst eine Wertpapierorder aus, bucht er beim Ausführen genau einen Umsatz auf dem Girokonto der Kundin, auch wenn er eine offene Limit-Order erst später ausführt (BR-0129). Buchungstag ist der Tag der Ausführung, gebuchtAm der Ausführungszeitpunkt in UTC, Gegenpartei „Wertpapierkauf“ beim Kauf und „Wertpapierverkauf“ beim Verkauf, Verwendungszweck der Name des Wertpapiers, die Stück und der Ausführungskurs in der Form „Quantis Software SE, 10 Stück zu 176,39 €“, Betrag der Gesamtbetrag der Order (beim Kauf negativ, beim Verkauf positiv), Kategorie „Sonstiges“ und Saldo danach der nach BR-0130 geänderte Saldo des Girokontos. Ein zweiter Umsatz für dieselbe Order entsteht nicht (BR-0131); eine Order mit Status offen, abgelaufen oder abgelehnt erzeugt keinen Umsatz.
 
 ### BR-0127: Deckung des Kaufbetrags
 

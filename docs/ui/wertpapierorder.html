@@ -13,8 +13,8 @@
     {"name":"orderart","label":"Orderart","kind":"auswahl","attribute":"Wertpapierorder.orderart"},
     {"name":"stueck","label":"Stück","kind":"zahl","attribute":"Wertpapierorder.stueck","rules":{"required":true,"min":"1"}},
     {"name":"limitpreis","label":"Limitpreis in Euro","kind":"betrag","attribute":"Wertpapierorder.limitpreis","rules":{"min":"0.01"}},
-    {"name":"gueltigkeit","label":"Gültigkeit","kind":"auswahl","attribute":"Wertpapierorder.gueltigkeit"},
-    {"name":"handelsplatz","label":"Handelsplatz","kind":"auswahl","attribute":"Wertpapierorder.handelsplatz"},
+    {"name":"gueltigkeit","label":"Gültigkeit","kind":"datum","attribute":"Wertpapierorder.gueltigkeit","rules":{"note":"Pflicht bei Orderart Limit, sonst leer; Wertebereich ab heute bis 90 Kalendertage nach heute (Frankfurter Zeit)"}},
+    {"name":"handelsplatz","label":"Handelsplatz","kind":"auswahl","attribute":"Wertpapierorder.handelsplatz","rules":{"required":true,"values":["Börse","Direkthandel"],"default":"Börse"}},
     {"name":"kurswert","label":"Kurswert","kind":"anzeige","attribute":"Wertpapierorder.kurswert"},
     {"name":"kosten","label":"Kosten","kind":"anzeige","attribute":"Wertpapierorder.kosten"},
     {"name":"gesamtbetrag","label":"Gesamtbetrag","kind":"anzeige","attribute":"Wertpapierorder.gesamtbetrag"}
@@ -49,16 +49,16 @@
   <label data-wf="feld"><span>Orderart</span><select name="orderart"><option>Market</option><option>Limit</option></select></label>
   <label data-wf="feld"><span>Stück</span><input type="number" min="1" step="1" required placeholder="10"></label>
   <label data-wf="feld"><span>Limitpreis in Euro</span><input type="number" min="0,01" step="0,01" placeholder="176,30"></label>
-  <label data-wf="feld"><span>Gültigkeit</span><select name="gueltigkeit"><option>tagesgültig</option></select></label>
-  <label data-wf="feld"><span>Handelsplatz</span><select name="handelsplatz"><option>XETRA</option></select></label>
+  <label data-wf="feld"><span>Gültigkeit</span><input type="date" placeholder="2026-12-31"></label>
+  <label data-wf="feld"><span>Handelsplatz</span><select name="handelsplatz"><option>Börse</option><option>Direkthandel</option></select></label>
   <div data-wf="aktionen"><button>Abbrechen</button><button data-wf="primaer">Vorschau</button></div>
 </form>
 <section data-wf="gruppe" data-merkmal="Vorschau">
   <h2>Vorschau</h2>
   <dl data-wf="werte">
     <div><dt>Kurswert</dt><dd>1.763,90 €</dd></div>
-    <div><dt>Kosten</dt><dd>4,90 €</dd></div>
-    <div><dt>Gesamtbetrag</dt><dd>1.768,80 €</dd></div>
+    <div><dt>Kosten</dt><dd>6,40 €</dd></div>
+    <div><dt>Gesamtbetrag</dt><dd>1.770,30 €</dd></div>
   </dl>
   <div data-wf="aktionen"><button data-wf="primaer">Bestätigen</button></div>
 </section>
