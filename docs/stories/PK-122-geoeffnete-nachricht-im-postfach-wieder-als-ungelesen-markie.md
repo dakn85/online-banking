@@ -38,35 +38,23 @@ Ungelesen-Markierung für gelöschte oder nicht vorhandene Nachrichten: Die Idee
 - `acceptance/specs/postfach.spec`: PATCH /api/nachrichten/{nachrichtId}/ungelesen mit ungültiger Kennung antwortet mit 400
 - `acceptance/specs/postfach.spec`: PATCH /api/nachrichten/{nachrichtId}/ungelesen ohne Anmeldung antwortet mit 401
 
-## Aufgaben für die Umsetzung
+## Technischer Entwurf
 
-- [ ] Nachricht wieder als ungelesen markieren: Endpunkt neu
-- [ ] Nachricht: Beschreibung geändert
-- [ ] Nachricht: Attribut gelesen geändert
-- [ ] Nachricht: Einschränkungen geändert
-- [ ] Zugriffsschutz des Finanzstatus: Gilt für geändert
-- [ ] Postfach: Aktion Als ungelesen markieren neu
-- [ ] Postfach: Skizze geändert
-- [ ] UC-020: Ziel geändert
-- [ ] UC-020: Notizen geändert
-- [ ] UC-020: A3 geändert
-- [ ] UC-020: A4 geändert
-- [ ] UC-020: A5 geändert
-- [ ] UC-020: A6 geändert
-- [ ] UC-020: A7 neu: Nachricht wieder als ungelesen markieren
-- [ ] UC-020: Sequenzdiagramm geändert
-- [ ] UC-020: Erfolg 1 geändert
-- [ ] UC-020: Fehlschlag 1 geändert
-- [ ] UC-020: BR-0085 geändert
-- [ ] UC-020: BR-0086 geändert
-- [ ] UC-020: BR-0087 geändert
-- [ ] BR-0085: Text geändert
-- [ ] BR-0086: Text geändert
-- [ ] BR-0087: Titel geändert
-- [ ] BR-0087: Text geändert
-- [ ] Vision: Abgrenzung geändert
-- [ ] Fehlende Steps der Akzeptanztests mit Tag PK-122 implementieren
-- [ ] Alle Akzeptanztests mit Tag PK-122 grün
+_Platform Admin (Agent „coding laptop“), 2026-12-14_
+
+## Bausteine
+- **Persönliche Daten / Postfach-Modul `src/nachrichten.ts`** (Nachrichten je Kundin, ohne HTTP): neue Funktion `ungelesenMarkieren(kennung, nachrichtId)`, gleiche Prüfung der Kennung wie Öffnen (400 bei Länge außerhalb 1..36, 404 bei unbekannter oder fremder Nachricht; BR-0085), setzt `gelesen=false` im Speicher und mit Datenbank per `UPDATE nachricht` (BR-0087). Keine neue Spalte, keine Migration.
+- **Seitenauslieferung `src/main.ts`**: `PATCH /api/nachrichten/:nachrichtId/ungelesen` hinter `nurAngemeldet('api')` (401, BR-0085), Antwort 200 mit der Nachricht, Fehler über `nachrichtenfehler`.
+- **Oberfläche `public/seiten/postfach.js`**: an der geöffneten Nachricht der Knopf „Als ungelesen markieren“ (UC-020 A7), danach Liste und Zahl in der Navigation neu laden (BR-0086), der Text bleibt stehen; Auswahl „Nachricht zum Öffnen“ mit „Öffnen“ (alle Nachrichten, auch die gelesene), bei leerem Postfach sind Auswahl und Knöpfe nicht auswählbar (A6).
+
+## Schritte
+1. UC-020 A7, BR-0087: Modulfunktion `ungelesenMarkieren` und Unit-Tests (BR-0085, BR-0086, BR-0087).
+2. UC-020 A3–A5, BR-0085: Route in `main.ts`.
+3. UC-020 A7, A6, BR-0086: Oberfläche (Knopf, Auswahl, Neuzeichnen, Zahl in der Navigation).
+4. Fehlende Steps in `acceptance/tests/StepImplementation.ts`: Markieren als ungelesen, „zeigt weiterhin den Text“, „Das Feld … bietet die Einträge“, Aufruf mit eigener Kennung (200).
+
+## Rahmenänderung
+Keine neue Bibliothek, kein neues Muster. Hinweis: Die Auswahl „Nachricht zum Öffnen“ aus der Maske widerspricht dem Leitbild der Oberfläche (keine Auswahlliste für den Gegenstand einer Aktion); sie wird zusätzlich zum Klick auf die Zeile gebaut, weil die Szenarien sie verlangen.
 
 ## Entscheidungen
 
