@@ -14,7 +14,11 @@ WORKDIR /app
 ARG VERSION=unbekannt
 ENV NODE_ENV=production VERSION=$VERSION
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+# npm und corepack braucht nur der Bau. Zur Laufzeit startet node allein; was npm mitbringt
+# (tar, cross-spawn, brace-expansion …), meldet sonst jeder Scan als Schwachstelle im Image.
+RUN npm ci --omit=dev && npm cache clean --force \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --from=build /app/dist ./dist
 COPY public ./public
 # Schema und Ausgangsstand für Postgres (nur mit DATABASE_URL genutzt)

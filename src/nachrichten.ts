@@ -114,6 +114,14 @@ export async function oeffnen(kennung: string, nachrichtId: string): Promise<Nac
   return { ...nachricht };
 }
 
+/** BR-0087: „Als ungelesen markieren“ setzt den Lesestatus wieder auf ungelesen; der Text bleibt. */
+export async function ungelesenMarkieren(kennung: string, nachrichtId: string): Promise<Nachricht> {
+  const nachricht = await eigeneNachricht(kennung, nachrichtId);
+  nachricht.gelesen = false;
+  if (mitDatenbank) await abfrage('UPDATE nachricht SET gelesen = false WHERE kennung = $1 AND nachricht_id = $2', [kennung, nachrichtId]);
+  return { ...nachricht };
+}
+
 /** Löscht endgültig; die Sicherheitsabfrage stellt die Seite (UC-020 A1). */
 export async function loeschen(kennung: string, nachrichtId: string): Promise<void> {
   const nachricht = await eigeneNachricht(kennung, nachrichtId);
