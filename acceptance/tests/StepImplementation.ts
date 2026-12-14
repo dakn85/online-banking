@@ -1562,6 +1562,35 @@ export default class StepImplementation {
     await this.aufrufAngemeldet(aufruf, status);
   }
 
+  @Step('Die Kundin ruft <aufruf> mit einer eigenen Nachrichten-Kennung auf und erhält Status <status>')
+  public async eigeneNachricht(aufruf: string, status: string) {
+    await this.aufrufAngemeldet(aufruf, status);
+  }
+
+  @Step('Die Kundin markiert die Nachricht <betreff> als ungelesen')
+  public async nachrichtUngelesenMarkieren(betreff: string) {
+    const page = await this.postfachSeite();
+    const offen = page.locator('.postfach .lesen__kopf h2');
+    assert.strictEqual(sichtbar(await offen.textContent()), sichtbar(text(betreff)), 'Die geöffnete Nachricht');
+    await this.postfachNeuzeichnen(page, () => page.getByRole('button', { name: 'Als ungelesen markieren', exact: true }).click());
+  }
+
+  @Step('Das Postfach zeigt weiterhin den Text <erwartet>')
+  public async postfachZeigtWeiterhinText(erwartet: string) {
+    const page = await this.postfachSeite();
+    assert.strictEqual(sichtbar(await page.locator('#nachrichtText').textContent()), sichtbar(text(erwartet)), 'Text der geöffneten Nachricht');
+  }
+
+  @Step('Das Feld <feld> bietet die Einträge <tabelle>')
+  public async feldBietetEintraege(feld: string, tabelle: Table) {
+    const page = await this.postfachSeite();
+    const spalten = tabelle.getColumnNames();
+    const erwartet = tabelle.getTableRows().map(z => spalten.map(s => sichtbar(text(z.getCell(s)))));
+    const ist = await page.getByLabel(text(feld), { exact: true }).locator('option')
+      .evaluateAll(os => os.map(o => [(o as HTMLOptionElement).text, (o as HTMLElement).dataset.status ?? '']));
+    assert.deepStrictEqual(ist.map(z => z.map(sichtbar)), erwartet, `Einträge im Feld „${text(feld)}“`);
+  }
+
   @Step('Das Postfach ist ohne Anmeldung nicht erreichbar')
   public async postfachOhneAnmeldung() {
     const page = await this.seite();
