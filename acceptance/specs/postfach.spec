@@ -191,3 +191,76 @@ Tags: UC-020, PK-57
 * Testdaten sind zurückgesetzt
 * "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin ruft "DELETE /api/nachrichten/N-01234567890123456789012345678901234" mit einer ungültigen Nachrichten-Kennung auf und erhält Status "400"
+
+## Eine geöffnete Nachricht wird wieder als ungelesen markiert und die Zahl in der Navigation steigt
+
+Tags: UC-020, PK-122, BR-0086
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet das Postfach
+* Die Kundin öffnet die Nachricht "Ihr Kontoauszug für Oktober" und sieht den Text "Ihr Kontoauszug für Oktober liegt zum Abruf bereit."
+* Die Navigation zeigt am Eintrag Postfach "2"
+* Die Kundin markiert die Nachricht "Ihr Kontoauszug für Oktober" als ungelesen
+* Die Navigation zeigt am Eintrag Postfach "3"
+
+## Eine als ungelesen markierte Nachricht zeigt den Lesestatus ungelesen und behält ihren Text
+
+Tags: UC-020, PK-122, BR-0087
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet das Postfach
+* Die Kundin öffnet die Nachricht "Ihr Kontoauszug für Oktober" und sieht den Text "Ihr Kontoauszug für Oktober liegt zum Abruf bereit."
+* Die Kundin markiert die Nachricht "Ihr Kontoauszug für Oktober" als ungelesen
+* Das Postfach zeigt weiterhin den Text "Ihr Kontoauszug für Oktober liegt zum Abruf bereit."
+* Das Postfach zeigt die Nachrichten
+| Absender                  | Betreff                                     | Datum      | Status    |
+|---------------------------|---------------------------------------------|------------|-----------|
+| Aventa Bank Kartenservice | Ihre Kreditkartenabrechnung liegt vor       | 17.11.2026 | ungelesen |
+| Aventa Bank               | Neue Sicherheitshinweise zum Online-Banking | 12.11.2026 | ungelesen |
+| Aventa Bank               | Ihr Kontoauszug für Oktober                 | 02.11.2026 | ungelesen |
+
+## PATCH /api/nachrichten/{nachrichtId}/ungelesen mit unbekannter Kennung antwortet mit 404
+
+Tags: UC-020, PK-122, BR-0085
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin ruft "PATCH /api/nachrichten/N-unbekannt/ungelesen" mit einer unbekannten Nachrichten-Kennung auf und erhält Status "404"
+
+## PATCH /api/nachrichten/{nachrichtId}/ungelesen mit ungültiger Kennung antwortet mit 400
+
+Tags: UC-020, PK-122
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin ruft "PATCH /api/nachrichten/N-01234567890123456789012345678901234/ungelesen" mit einer ungültigen Nachrichten-Kennung auf und erhält Status "400"
+
+## PATCH /api/nachrichten/{nachrichtId}/ungelesen ohne Anmeldung antwortet mit 401
+
+Tags: UC-020, PK-122, BR-0085
+
+* Ohne Anmeldung wird der Aufruf "PATCH /api/nachrichten/N-2026-00003/ungelesen" mit Status "401" abgelehnt
+
+## Die Auswahl „Nachricht zum Öffnen“ bietet gelesene und ungelesene Nachrichten an
+
+Tags: UC-020, PK-122
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet das Postfach
+* Das Feld "Nachricht zum Öffnen" bietet die Einträge
+| Betreff                                     | Status    |
+|---------------------------------------------|-----------|
+| Ihre Kreditkartenabrechnung liegt vor       | ungelesen |
+| Neue Sicherheitshinweise zum Online-Banking | ungelesen |
+| Ihr Kontoauszug für Oktober                 | gelesen   |
+
+## PATCH /api/nachrichten/{nachrichtId}/ungelesen für eine eigene Nachricht antwortet mit 200
+
+Tags: UC-020, PK-122, BR-0087
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin ruft "PATCH /api/nachrichten/N-2026-00001/ungelesen" mit einer eigenen Nachrichten-Kennung auf und erhält Status "200"
