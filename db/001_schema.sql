@@ -167,3 +167,15 @@ CREATE TABLE IF NOT EXISTS nachricht (
 );
 -- Laufende Nummer neuer Nachrichten (N-JJJJ-01001 …), wie der Zähler im Speicher.
 CREATE SEQUENCE IF NOT EXISTS nachricht_nummer START 1001;
+
+-- Position im Wertpapierdepot der Kundin (UC-027). Das Depot selbst hat keine Zeile: Es besteht aus den Positionen, ohne Position
+-- ist es leer. Je Kundin und Wertpapier höchstens eine Position; id hält die Reihenfolge, in der sie angelegt sind. Kurse rechnet der
+-- Dienst je Takt (src/wertpapiere.ts), sie stehen nicht in der Datenbank.
+CREATE TABLE IF NOT EXISTS depotposition (
+  id             bigserial PRIMARY KEY,
+  kennung        text NOT NULL REFERENCES kunde ON DELETE CASCADE,
+  isin           text NOT NULL,
+  stueck         numeric(14, 4) NOT NULL CHECK (stueck > 0),
+  einstandskurs  numeric(14, 2) NOT NULL CHECK (einstandskurs > 0),
+  UNIQUE (kennung, isin)
+);
