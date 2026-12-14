@@ -32,15 +32,6 @@ Ordererfassung mit „Kaufen“ und „Verkaufen“; Kurshistorie über ein Jahr
 | BR-0125 Geldkurs, Briefkurs, Tageshoch und Tagestief | Neu | Neu in UC-030 |
 | Vision | Geändert | Abschnitt „Ziele“ geändert, Abschnitt „Abgrenzung“ geändert |
 
-## Akzeptanztests
-
-- `acceptance/specs/wertpapierdetail.spec`: Das Wertpapierdetail zeigt den eigenen Bestand der Kundin
-- `acceptance/specs/wertpapierdetail.spec`: Das Wertpapierdetail zeigt Kurs, Veränderung heute, Geld- und Briefkurs, Tageshoch und Tagestief
-- `acceptance/specs/wertpapierdetail.spec`: Der Kursverlauf hat je Zeitraum die festgelegte Auflösung
-- `acceptance/specs/wertpapierdetail.spec`: Ein Wertpapier außerhalb des festen Angebots wird mit 404 und Meldung abgewiesen
-- `acceptance/specs/wertpapierdetail.spec`: Geldkurs liegt nicht über dem Briefkurs und der Kurs zwischen Tagestief und Tageshoch
-- `acceptance/specs/wertpapierdetail.spec`: Ohne Position im Depot zeigt das Wertpapierdetail einen Hinweis statt des Bestands
-
 ## Aufgaben für die Umsetzung
 
 - [ ] Wertpapierdetail mit Kurs, Veränderung heute, Geld- und Briefkurs, Tageshoch, Tagestief und eigenem Bestand: Endpunkt neu
@@ -68,18 +59,53 @@ Ordererfassung mit „Kaufen“ und „Verkaufen“; Kurshistorie über ein Jahr
 - [ ] Fehlende Steps der Akzeptanztests mit Tag PK-192 implementieren
 - [ ] Alle Akzeptanztests mit Tag PK-192 grün
 
-## Offene Fragen
-
-- [ ] PK-100 „Nachricht im Postfach wieder als ungelesen markieren“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-100: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
-- [ ] PK-113 „Dauerauftrag pausieren und danach im Turnus fortsetzen“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-113: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
-- [ ] PK-119 „UC-002 A13: Terminüberweisung am Ausführungsdatum ausführen“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-119: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
-- [ ] PK-122 „Geöffnete Nachricht im Postfach wieder als ungelesen markieren“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-122: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
-- [ ] PK-190 „Wertpapierdepot ansehen“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-190: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; einen Börsenanschluss gibt…“ PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
-- [ ] PK-71 „Echtzeitüberweisung vom Girokonto mit angezeigtem Entgelt“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-71: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
-- [ ] PK-72 „Sparziel mit monatlicher Sparrate und Dauerauftrag anlegen“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-72: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
-
 ## Entscheidungen
 
 - Wie fein soll der Kursverlauf je Zeitraum aufgelöst sein?
   **Antwort:** Marktüblich abgestuft: 1 Tag in 15-Minuten-Schritten, 1 Woche in Stunden, 1 Monat in Tagen, 1 Jahr in Wochen.
-  _→ noch nicht in der Spezifikation_
+  _→ eingearbeitet durch „Wertpapierdetail: Kurs, Kursverlauf und eigener Bestand (PK-192)“ in vision, UC-030, BR-0123, BR-0124, BR-0125, Wertpapier, Kursverlaufspunkt, GET /api/wertpapiere/{wkn}, Schema Wertpapierdetail, Schema Kursverlaufspunkt_
+- PK-100 „Nachricht im Postfach wieder als ungelesen markieren“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-100: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
+  **Antwort:** So wie PK-192
+  _→ ohne Änderung: Die Fassung von PK-192 an vision gilt; so steht sie schon in dieser Story._
+- PK-113 „Dauerauftrag pausieren und danach im Turnus fortsetzen“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-113: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
+  **Antwort:** So wie PK-192
+  _→ ohne Änderung: Die Fassung von PK-192 an vision gilt; so steht sie schon in dieser Story._
+- PK-119 „UC-002 A13: Terminüberweisung am Ausführungsdatum ausführen“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-119: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
+  **Antwort:** So wie PK-192
+  _→ ohne Änderung: Die Fassung von PK-192 an vision gilt; so steht sie schon in dieser Story._
+- PK-122 „Geöffnete Nachricht im Postfach wieder als ungelesen markieren“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-122: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
+  **Antwort:** So wie PK-192
+  _→ ohne Änderung: Die Fassung von PK-192 an vision gilt; so steht sie schon in dieser Story._
+- PK-190 „Wertpapierdepot ansehen“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-190: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; einen Börsenanschluss gibt…“ PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
+  **Antwort:** So wie PK-192
+  _→ ohne Änderung: Die Fassung von PK-192 an vision gilt; so steht sie schon in dieser Story._
+- PK-71 „Echtzeitüberweisung vom Girokonto mit angezeigtem Entgelt“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-71: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
+  **Antwort:** So wie PK-192
+  _→ ohne Änderung: Die Fassung von PK-192 an vision gilt; so steht sie schon in dieser Story._
+- PK-72 „Sparziel mit monatlicher Sparrate und Dauerauftrag anlegen“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-72: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
+  **Antwort:** So wie PK-192
+  _→ ohne Änderung: Die Fassung von PK-192 an vision gilt; so steht sie schon in dieser Story._
+- PK-100 „Nachricht im Postfach wieder als ungelesen markieren“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-100: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
+  **Antwort:** So wie PK-192
+  _→ ohne Änderung: Die Fassung von PK-192 an vision gilt; so steht sie schon in dieser Story._
+- PK-113 „Dauerauftrag pausieren und danach im Turnus fortsetzen“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-113: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
+  **Antwort:** So wie PK-192
+  _→ ohne Änderung: Die Fassung von PK-192 an vision gilt; so steht sie schon in dieser Story._
+- PK-119 „UC-002 A13: Terminüberweisung am Ausführungsdatum ausführen“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-119: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
+  **Antwort:** So wie PK-192
+  _→ ohne Änderung: Die Fassung von PK-192 an vision gilt; so steht sie schon in dieser Story._
+- PK-122 „Geöffnete Nachricht im Postfach wieder als ungelesen markieren“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-122: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
+  **Antwort:** So wie PK-192
+  _→ ohne Änderung: Die Fassung von PK-192 an vision gilt; so steht sie schon in dieser Story._
+- PK-190 „Wertpapierdepot ansehen“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-190: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; einen Börsenanschluss gibt…“ PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
+  **Antwort:** So wie PK-192
+  _→ ohne Änderung: Die Fassung von PK-192 an vision gilt; so steht sie schon in dieser Story._
+- PK-71 „Echtzeitüberweisung vom Girokonto mit angezeigtem Entgelt“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-71: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
+  **Antwort:** So wie PK-192
+  _→ ohne Änderung: Die Fassung von PK-192 an vision gilt; so steht sie schon in dieser Story._
+- PK-72 „Sparziel mit monatlicher Sparrate und Dauerauftrag anlegen“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-72: nichts (entfernt) PK-192: „- Wertpapierdepot: nur das Ansehen des Depots mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und je Position den Werten, mit Kursaktualisierung, solange die Seite offen ist, und Hinweis bei leerem Depot; dazu die Wertpapiersuche i…“
+  **Antwort:** So wie PK-192
+  _→ ohne Änderung: Die Fassung von PK-192 an vision gilt; so steht sie schon in dieser Story._
+- Woran erkennt der Dienst Handelstage für die Zeiträume 1M und 1J?
+  **Antwort:** Handelstag ist jeder Kalendertag; die Punkte liegen dann auf Kalendertagen.
+  _→ ohne Änderung: Steht schon in BR-0124 (Commit 24ad099): Tage sind Kalendertage ab 0 Uhr Frankfurt, kein Börsenkalender._
