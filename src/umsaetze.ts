@@ -1,6 +1,7 @@
 /* UC-003 Umsätze eines Kontos: Demo-Umsätze (C-001), Reihenfolge und Saldo danach (BR-0008), Filter (BR-0009, BR-0010, BR-0104), Seiten (BR-0105). */
 import { randomUUID } from 'node:crypto';
-import { ibansJeKennung, kontoMitIban } from './konten';
+import { abfrage, mitDatenbank, zuruecksetzen as datenbankZuruecksetzen } from './datenbank';
+import { kontenImSpeicher, kontoMitIban } from './konten';
 import { Auswahl, istDemokunde, istLastkunde, LAST_PRAEFIX } from './kunden';
 
 export interface Umsatz {
@@ -185,30 +186,84 @@ function ausgangsumsaetze(kennung: string, iban: string): Demo[] {
   return [];
 }
 
-/** Setzt die Umsätze der Konten der ausgewählten Kennungen auf den Ausgangsstand zurück. Ohne Auswahl die Demo-Kundinnen. */
-export function zuruecksetzen(auswahl: Auswahl = istDemokunde): void {
-  for (const [kennung, ibans] of ibansJeKennung()) {
+/**
+ * Ausgangsumsätze eines Kontos mit dem Saldo danach, rückwärts aus dem Kontosaldo (BR-0008), in der Reihenfolge der Buchung
+ * (älteste zuerst): Die Grenze der Lastkunden verdrängt so den ältesten Umsatz (buchen).
+ */
+export function ausgangsstandVon(kennung: string, iban: string, kontosaldo: number): Umsatz[] {
+  let saldo = kontosaldo;
+  const mitSaldo: Umsatz[] = [];
+  for (const u of ausgangsumsaetze(kennung, iban)) {
+    mitSaldo.push({ ...u, umsatzId: randomUUID(), sepaLastschrift: u.sepaLastschrift ?? false, zurueckgegeben: false, waehrung: 'EUR', saldoDanach: runden(saldo) });
+    saldo -= u.betrag;
+  }
+  return mitSaldo.reverse();
+}
+
+function speicherZuruecksetzen(auswahl: Auswahl): void {
+  for (const [kennung, konten] of kontenImSpeicher()) {
     if (!auswahl(kennung)) continue;
-    for (const iban of ibans) {
-      let saldo = kontoMitIban(kennung, iban)?.saldo ?? 0;
-      const mitSaldo: Umsatz[] = [];
-      for (const u of ausgangsumsaetze(kennung, iban)) {
-        mitSaldo.push({ ...u, umsatzId: randomUUID(), sepaLastschrift: u.sepaLastschrift ?? false, zurueckgegeben: false, waehrung: 'EUR', saldoDanach: runden(saldo) });
-        saldo -= u.betrag;
-      }
-      // Gespeichert in der Reihenfolge der Buchung (älteste zuerst): Die Grenze der Lastkunden verdrängt so den ältesten Umsatz (buchen).
-      mitSaldo.reverse();
-      umsaetze.set(iban, mitSaldo);
-      alleUmsaetze.set(iban, [...mitSaldo]);
+    for (const konto of konten) {
+      const mitSaldo = ausgangsstandVon(kennung, konto.iban, konto.saldo);
+      umsaetze.set(konto.iban, mitSaldo);
+      alleUmsaetze.set(konto.iban, [...mitSaldo]);
     }
   }
 }
-zuruecksetzen();
+if (!mitDatenbank) speicherZuruecksetzen(istDemokunde);
+
+/** Setzt die Umsätze der Konten der ausgewählten Kennungen auf den Ausgangsstand zurück. Ohne Auswahl die Demo-Kundinnen. Mit Datenbank den ganzen Bestand dieser Kundinnen. */
+export async function zuruecksetzen(auswahl: Auswahl = istDemokunde): Promise<void> {
+  if (mitDatenbank) return datenbankZuruecksetzen(auswahl);
+  speicherZuruecksetzen(auswahl);
+}
+
+interface Umsatzzeile {
+  umsatz_id: string; buchungstag: string; gebucht_am: Date; gegenpartei: string; verwendungszweck: string; betrag: number;
+  kategorie: Kategorie; waehrung: 'EUR'; saldo_danach: number; sepa_lastschrift: boolean; zurueckgegeben: boolean; notiz: string | null;
+}
+const UMSATZSPALTEN = 'umsatz_id, buchungstag, gebucht_am, gegenpartei, verwendungszweck, betrag, kategorie, waehrung, saldo_danach, sepa_lastschrift, zurueckgegeben, notiz';
+
+const umsatzAus = (z: Umsatzzeile): Umsatz => ({
+  umsatzId: z.umsatz_id, buchungstag: z.buchungstag, gebuchtAm: z.gebucht_am.toISOString(), gegenpartei: z.gegenpartei,
+  verwendungszweck: z.verwendungszweck, betrag: z.betrag, kategorie: z.kategorie, waehrung: z.waehrung, saldoDanach: z.saldo_danach,
+  sepaLastschrift: z.sepa_lastschrift, zurueckgegeben: z.zurueckgegeben, ...(z.notiz !== null ? { notiz: z.notiz } : {}),
+});
+
+/**
+ * Die gespeicherten Umsätze eines Kontos in der Reihenfolge der Buchung; im Speicher die Objekte selbst.
+ * Mit Datenbank gelten wie im Speicher bei Lastkunden nur die jüngsten speichergrenze Umsätze (BR-0083 zählt trotzdem alle).
+ */
+async function gespeicherte(iban: string): Promise<Umsatz[]> {
+  if (!mitDatenbank) return umsaetze.get(iban) ?? [];
+  const zeilen = await abfrage<Umsatzzeile>(`SELECT ${UMSATZSPALTEN} FROM (
+      SELECT * FROM umsatz WHERE iban = $1 ORDER BY id DESC
+      LIMIT (SELECT c.speichergrenze FROM konto k JOIN kunde c ON c.kennung = k.kennung WHERE k.iban = $1)
+    ) AS sichtbar ORDER BY id`, [iban]);
+  return zeilen.map(umsatzAus);
+}
+
+/** Mit Datenbank: legt die Umsätze in dieser Reihenfolge an (Ausgangsstand der Lastkunden, testdaten.ts). */
+export async function einspielen(eintraege: { iban: string; umsatz: Umsatz }[]): Promise<void> {
+  const spalte = <K extends keyof Umsatz>(feld: K) => eintraege.map(e => e.umsatz[feld]);
+  await abfrage(`INSERT INTO umsatz (umsatz_id, iban, buchungstag, gebucht_am, gegenpartei, verwendungszweck, betrag, kategorie, saldo_danach, sepa_lastschrift)
+    SELECT * FROM unnest($1::text[], $2::text[], $3::date[], $4::timestamptz[], $5::text[], $6::text[], $7::numeric[], $8::text[], $9::numeric[], $10::boolean[])`,
+  [spalte('umsatzId'), eintraege.map(e => e.iban), spalte('buchungstag'), spalte('gebuchtAm'), spalte('gegenpartei'), spalte('verwendungszweck'),
+    spalte('betrag'), spalte('kategorie'), spalte('saldoDanach'), spalte('sepaLastschrift')]);
+}
 
 /** BR-0012: der Umsatz einer ausgeführten Überweisung. Mit Grenze (nur Lastkunden) bleiben nur die jüngsten so vielen Umsätze. */
-export function buchen(iban: string, umsatz: Omit<Umsatz, 'waehrung' | 'umsatzId' | 'sepaLastschrift' | 'zurueckgegeben'> & Partial<Pick<Umsatz, 'sepaLastschrift' | 'zurueckgegeben'>>, grenze?: number): Umsatz {
+export async function buchen(iban: string, umsatz: Omit<Umsatz, 'waehrung' | 'umsatzId' | 'sepaLastschrift' | 'zurueckgegeben'> & Partial<Pick<Umsatz, 'sepaLastschrift' | 'zurueckgegeben'>>, grenze?: number): Promise<Umsatz> {
   // Dasselbe Objekt in beiden Listen, damit ein Rückgabestatus in beiden gilt.
   const neu: Umsatz = { sepaLastschrift: false, zurueckgegeben: false, ...umsatz, umsatzId: randomUUID(), waehrung: 'EUR' };
+  if (mitDatenbank) {
+    // Die Grenze gilt beim Lesen (gespeicherte): Die Ausgabenanalyse zählt alle Umsätze.
+    await abfrage(`INSERT INTO umsatz (umsatz_id, iban, buchungstag, gebucht_am, gegenpartei, verwendungszweck, betrag, kategorie, waehrung, saldo_danach, sepa_lastschrift, zurueckgegeben, notiz)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+    [neu.umsatzId, iban, neu.buchungstag, neu.gebuchtAm, neu.gegenpartei, neu.verwendungszweck, neu.betrag, neu.kategorie, neu.waehrung, neu.saldoDanach,
+      neu.sepaLastschrift, neu.zurueckgegeben, neu.notiz ?? null]);
+    return { ...neu };
+  }
   let liste = umsaetze.get(iban);
   if (!liste) umsaetze.set(iban, liste = []);
   liste.push(neu);
@@ -219,9 +274,24 @@ export function buchen(iban: string, umsatz: Omit<Umsatz, 'waehrung' | 'umsatzId
   return { ...neu };
 }
 
-/** UC-022, UC-003 Notiz: der gespeicherte Umsatz dieses Kontos mit dieser Kennung (veränderbar), sonst nichts. */
-export function umsatzMitId(iban: string, umsatzId: string): Umsatz | undefined {
-  return umsaetze.get(iban)?.find(u => u.umsatzId === umsatzId);
+/** UC-022, UC-003 Notiz: der gespeicherte Umsatz dieses Kontos mit dieser Kennung, sonst nichts; ändern nur mit `umsatzAendern`. */
+export async function umsatzMitId(iban: string, umsatzId: string): Promise<Umsatz | undefined> {
+  const umsatz = (await gespeicherte(iban)).find(u => u.umsatzId === umsatzId);
+  return umsatz && { ...umsatz };
+}
+
+/** UC-022, UC-003 Notiz: setzt den Rückgabestatus oder die Notiz (null löscht sie) eines gespeicherten Umsatzes dieses Kontos. */
+export async function umsatzAendern(iban: string, umsatzId: string, aenderung: { zurueckgegeben?: true; notiz?: string | null }): Promise<void> {
+  if (mitDatenbank) {
+    if (aenderung.zurueckgegeben) await abfrage('UPDATE umsatz SET zurueckgegeben = true WHERE iban = $1 AND umsatz_id = $2', [iban, umsatzId]);
+    if (aenderung.notiz !== undefined) await abfrage('UPDATE umsatz SET notiz = $3 WHERE iban = $1 AND umsatz_id = $2', [iban, umsatzId, aenderung.notiz]);
+    return;
+  }
+  const umsatz = (await gespeicherte(iban)).find(u => u.umsatzId === umsatzId);
+  if (!umsatz) return;
+  if (aenderung.zurueckgegeben) umsatz.zurueckgegeben = true;
+  if (aenderung.notiz === null) delete umsatz.notiz;
+  else if (aenderung.notiz !== undefined) umsatz.notiz = aenderung.notiz;
 }
 
 export const EXPORT_LEER = 'Für diese Auswahl gibt es keine Umsätze zum Export.';
@@ -291,12 +361,12 @@ export function trefferseite<T>(treffer: T[], { seite, seitengroesse }: Seite): 
 const cent = (betrag: number) => Math.round(betrag * 100);
 
 /** Umsätze eines Kontos der Kundin, neueste zuerst (BR-0008), gefiltert (BR-0009, BR-0010, BR-0104); `undefined`, wenn es das Konto bei ihr nicht gibt (BR-0011). */
-export function umsaetzeVon(kennung: string, iban: string, filter: Filter = {}): Umsatz[] | undefined {
-  const konto = kontoMitIban(kennung, iban);
+export async function umsaetzeVon(kennung: string, iban: string, filter: Filter = {}): Promise<Umsatz[] | undefined> {
+  const konto = await kontoMitIban(kennung, iban);
   if (!konto) return undefined;
   const suche = filter.suchtext?.toLocaleLowerCase('de-DE');
   // Gleicher Zeitpunkt (zwei Buchungen in derselben Millisekunde): die später gebuchte oben.
-  return (umsaetze.get(konto.iban) ?? []).map((u, nr) => ({ u, nr }))
+  return (await gespeicherte(konto.iban)).map((u, nr) => ({ u, nr }))
     .filter(({ u }) => !suche || u.gegenpartei.toLocaleLowerCase('de-DE').includes(suche) || u.verwendungszweck.toLocaleLowerCase('de-DE').includes(suche))
     .filter(({ u }) => (!filter.von || u.buchungstag >= filter.von) && (!filter.bis || u.buchungstag <= filter.bis))
     .filter(({ u }) => filter.richtung === 'eingang' ? u.betrag > 0 : filter.richtung === 'ausgang' ? u.betrag < 0 : true)
@@ -320,10 +390,14 @@ export function monatPruefen(monat: unknown): string {
 }
 
 /** UC-019, BR-0083: Ausgänge des Monats (BR-0009) je Kategorie, aus allen Umsätzen des Kontos ohne die Grenze von 200. */
-export function ausgabenanalyse(iban: string, monat: string): Ausgabenanalyse {
+export async function ausgabenanalyse(iban: string, monat: string): Promise<Ausgabenanalyse> {
   monatPruefen(monat);
+  const alle = mitDatenbank
+    ? await abfrage<Pick<Umsatz, 'buchungstag' | 'betrag' | 'kategorie'>>(
+      "SELECT buchungstag, betrag, kategorie FROM umsatz WHERE iban = $1 AND to_char(buchungstag, 'YYYY-MM') = $2 ORDER BY id", [iban, monat])
+    : alleUmsaetze.get(iban) ?? [];
   const cent = new Map<Kategorie, number>();
-  for (const u of alleUmsaetze.get(iban) ?? []) {
+  for (const u of alle) {
     if (u.betrag >= 0 || !u.buchungstag.startsWith(monat)) continue;
     cent.set(u.kategorie, (cent.get(u.kategorie) ?? 0) + Math.round(-u.betrag * 100));
   }
