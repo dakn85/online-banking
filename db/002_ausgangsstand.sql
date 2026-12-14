@@ -1,5 +1,5 @@
 -- Ausgangsstand der Demo-Kundinnen, derselbe wie im Speicher (src/kunden.ts, konten.ts, umsaetze.ts, debitkarte.ts,
--- empfaengervorlagen.ts, dauerauftraege.ts, nachrichten.ts, kundendaten.ts). Alle Zugänge sind öffentliche Testdaten (README).
+-- empfaengervorlagen.ts, dauerauftraege.ts, nachrichten.ts, kundendaten.ts, depot.ts). Alle Zugänge sind öffentliche Testdaten (README).
 -- Idempotent: legt nur Kundinnen an, die es noch nicht gibt, mit allem, was an ihnen hängt; bestehende bleiben, wie sie sind.
 -- POST /api/test/reset löscht die Demo-Kundinnen und spielt diese Datei neu ein. Tage relativ zum heutigen Tag (UTC) wie im Speicher.
 -- Die Lastkunden (nur Testbetrieb) legt der Dienst selbst an (src/testdaten.ts).
@@ -116,6 +116,17 @@ SELECT v.kennung, v.nachricht_id, v.absender, v.betreff, v.text, v.versendet_am,
   (3, 'lena.hoffmann', 'N-2026-00001', 'Aventa Bank', 'Ihr Kontoauszug für Oktober', 'Ihr Kontoauszug für Oktober liegt zum Abruf bereit.', date '2026-11-02', true),
   (4, 'jonas.weber', 'N-2026-00004', 'Aventa Bank', 'Willkommen im Postfach', 'Willkommen im Postfach der Aventa Bank.', date '2026-11-10', true)
 ) AS v (nr, kennung, nachricht_id, absender, betreff, text, versendet_am, gelesen)
+WHERE v.kennung IN (SELECT kennung FROM neue_kundin)
+ORDER BY v.nr;
+
+-- Depot: Lena hält vier Positionen, Jonas und Maria haben ein leeres Depot (UC-027 Notizen, src/depot.ts).
+INSERT INTO depotposition (kennung, isin, stueck, einstandskurs)
+SELECT v.kennung, v.isin, v.stueck, v.einstandskurs FROM (VALUES
+  (1, 'lena.hoffmann', 'IE000ATW0109', 60, 81.25),
+  (2, 'lena.hoffmann', 'DE000QSW4204', 12, 142.80),
+  (3, 'lena.hoffmann', 'DE000NWE1001', 150, 27.40),
+  (4, 'lena.hoffmann', 'DE000HPH3100', 5, 289.00)
+) AS v (nr, kennung, isin, stueck, einstandskurs)
 WHERE v.kennung IN (SELECT kennung FROM neue_kundin)
 ORDER BY v.nr;
 
