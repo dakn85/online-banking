@@ -91,4 +91,21 @@ Der Kurswert einer Position ist Stück mal aktueller Kurs des Wertpapiers; der D
 
 ## Notizen
 
-Die Wertpapiere und Kurse sind Demo-Daten (C-001); einen Börsenanschluss gibt es nicht, und die Kurse bewegen sich im Takt von 5 Sekunden (BR-0117). Im Ausgangsstand führt der Dienst diese Demo-Wertpapiere mit festen Kursen: Siemens AG (WKN 716460, ISIN DE0007164600, Aktie, Kurs 214,35 €, Vortagesschluss 213,39 €) und iShares Core MSCI World (WKN A0RPWH, ISIN IE00B4L5Y983, ETF, Kurs 92,15 €, Vortagesschluss 92,26 €); lena.hoffmann hält 10 Stück Siemens AG zu einem Einstandskurs von 180,00 € und 25 Stück iShares Core MSCI World zu 78,20 €, jonas.weber hält kein Wertpapier, die Lastkunden haben je dieselben Positionen wie lena.hoffmann, damit ein Lasttest volle Depots abruft (PK-190 E1). Daraus ergibt sich für lena.hoffmann der Depotwert 4.447,25 €, die Veränderung heute +6,85 € (+0,15 %) und der Gewinn/Verlust gesamt +692,25 € (+18,44 %). Der Menüpunkt „Depot“ steht im Menü der Anwendung; die Wertpapiersuche und das Wertpapierdetail bekommen in den Stories PK-191 und PK-192 ihren eigenen Menüpunkt und ihre eigene Maske, die Knöpfe „Kaufen“ und „Verkaufen“ gehören zum Detail. Das Depot, seine Positionen und die Kurse liegen nur im Speicher (ADR-002) und gehören zum Ausgangsstand von POST /api/test/reset. Die Oberfläche ruft GET /api/depot und zeigt den Kopf der Seite im Aufbau des Finanzstatus mit seinem Gesamtvermögen (UC-001), die Positionsliste im Aufbau der Umsatzliste (UC-003).
+Die Wertpapiere und Kurse sind Demo-Daten (C-001); einen Börsenanschluss gibt es nicht, und die Kurse bewegen sich im Takt von 5 Sekunden (BR-0117). Das feste Angebot handelbarer Aktien und ETFs mit dem Ausgangsstand der Kurse, wie ihn der Test-Reset setzt (Namen und Kennungen sind erfunden):
+
+| Wertpapier | WKN | ISIN | Art | Kurs | Vortagesschluss |
+|---|---|---|---|---|---|
+| Nordwind Energie AG | NWE100 | DE000NWE1001 | Aktie | 24,86 € | 24,31 € |
+| Elbtal Maschinenbau AG | EMB250 | DE000EMB2500 | Aktie | 87,40 € | 88,12 € |
+| Helvara Pharma AG | HPH310 | DE000HPH3100 | Aktie | 318,55 € | 321,40 € |
+| Quantis Software SE | QSW420 | DE000QSW4204 | Aktie | 176,30 € | 173,85 € |
+| Rheinkraft Chemie AG | RKC530 | DE000RKC5301 | Aktie | 52,18 € | 52,64 € |
+| Baltica Logistik AG | BLG640 | DE000BLG6401 | Aktie | 38,92 € | 38,40 € |
+| Isarwerk Automobil AG | IWA750 | DE000IWA7504 | Aktie | 94,66 € | 95,20 € |
+| Alpenblick Versicherung AG | AVS970 | DE000AVS9707 | Aktie | 241,10 € | 239,75 € |
+| Atlas Welt Aktien UCITS ETF | ATW010 | IE000ATW0109 | ETF | 98,42 € | 97,96 € |
+| Atlas Europa 600 UCITS ETF | ATE020 | IE000ATE0200 | ETF | 52,37 € | 52,61 € |
+| Atlas Schwellenländer UCITS ETF | ATS030 | IE000ATS0303 | ETF | 31,08 € | 30,85 € |
+| Atlas Deutschland 40 UCITS ETF | ATD040 | IE000ATD0409 | ETF | 164,20 € | 163,05 € |
+
+Im Ausgangsstand hält lena.hoffmann in dieser Reihenfolge 60 Stück Atlas Welt Aktien UCITS ETF zu einem Einstandskurs von 81,25 €, 12 Stück Quantis Software SE zu 142,80 €, 150 Stück Nordwind Energie AG zu 27,40 € und 5 Stück Helvara Pharma AG zu 289,00 €; jonas.weber hält kein Wertpapier, die Lastkunden haben je dieselben Positionen wie lena.hoffmann, damit ein Lasttest volle Depots abruft (PK-190 E1). Daraus ergibt sich für lena.hoffmann bei den Ausgangskursen der Depotwert 13.342,55 €, die Veränderung heute +125,25 € (+0,95 %) und der Gewinn/Verlust gesamt +1.198,95 € (+9,87 %); die Position Nordwind Energie AG steht mit -381,00 € (-9,27 %) im Verlust, Helvara Pharma AG heute mit -0,89 % im Minus. Der Menüpunkt „Depot“ steht im Menü der Anwendung; die Wertpapiersuche und das Wertpapierdetail bekommen in den Stories PK-191 und PK-192 ihren eigenen Menüpunkt und ihre eigene Maske, die Knöpfe „Kaufen“ und „Verkaufen“ gehören zum Detail. Depot und Positionen liegen dort, wo der Dienst die Konten führt (ADR-002), die Kurse rechnet er selbst; beides gehört zum Ausgangsstand von POST /api/test/reset. Die Oberfläche ruft GET /api/depot und zeigt den Kopf der Seite im Aufbau des Finanzstatus mit seinem Gesamtvermögen (UC-001), die Positionsliste im Aufbau der Umsatzliste (UC-003).
