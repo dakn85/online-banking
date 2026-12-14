@@ -48,4 +48,7 @@ Persistenz der Filter über Sitzungen: Die Idee sagt nichts über das Speichern 
   _→ noch nicht in der Spezifikation_
 - Bleibt die Zahl der belegten Filter sichtbar, wenn der Dienst die angewendeten Filter abweist (Zeitraum ungültig nach A4, Betragsbereich ungültig nach A9)?
   **Antwort:** Ja, die Zahl bleibt am Filter sichtbar, weil sie nur die belegten Felder zählt; statt der Tabelle erscheint die Meldung.
-  _→ eingearbeitet in UC-003, BR-0115, umsaetze_
+  _→ eingearbeitet in UC-003, BR-0115, umsaetze · ea1ae3c_
+- Wie soll der Befund „Die Maske zeigt „Belegte Filter“ zweimal, einmal leer und einmal mit Beispielwert“ gelöst werden?
+  **Antwort:** Nur die doppelte Anzeige „Belegte Filter“ im Filterbereich von umsaetze beseitigen. Genau eine dynamische Anzeige, keine leere Beschriftung bei null und kein fester Beispielwert. Wie beantwortet zählt die Maske selbst, die API bleibt unverändert. Sonstige Felder und Szenarien unverändert lassen.
+  _→ eingearbeitet in umsaetze_
