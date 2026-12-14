@@ -19,7 +19,7 @@ erDiagram
     Kontoauszug }o--|| Konto : "gehört zu"
     Umsatznotiz |o--|| Umsatz : "gehört zu"
     Wertpapierdepot ||--|| Kunde : "gehört zu"
-    Wertpapierdepot ||--|| Konto : "verrechnet über"
+    Wertpapierdepot |o--|| Konto : "verrechnet über"
     Depotposition }o--|| Wertpapierdepot : "gehört zu"
     Depotposition }o--|| Wertpapier : "bezieht sich auf"
 ```
