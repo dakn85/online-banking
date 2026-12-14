@@ -1611,6 +1611,106 @@ paths:
                 $ref: '#/components/schemas/Fehler'
       x-use-cases:
         - UC-028
+  /api/wertpapiere/{isin}:
+    get:
+      operationId: wertpapierdetailLesen
+      summary: Wertpapierdetail mit Kurs, Veränderung heute, Geld- und Briefkurs, Tageshoch, Tagestief und eigenem Bestand
+      description: Liefert zu einem Wertpapier des festen Angebots den Kurs des aktuellen Takts, Vortagesschluss und Veränderung heute in Euro und Prozent (BR-0118), Geldkurs, Briefkurs, Tageshoch und Tagestief (BR-0125) und den Bestand der angemeldeten Kundin, gerechnet wie im Depot; bestand ist null, wenn sie das Wertpapier nicht im Depot hat. Alle Werte rechnet der Dienst aus der Zeit wie die Kurse (BR-0117); die Seite fragt im Takt von 5 Sekunden neu ab. Ohne gültige Sitzung antwortet der Dienst mit 401; die Seite /wertpapier selbst leitet auf die Anmeldeseite um.
+      tags:
+        - Depot
+      parameters:
+        - name: isin
+          in: path
+          required: true
+          description: ISIN des Wertpapiers; Groß- und Kleinschreibung zählen nicht (BR-0123)
+          example: DE000QSW4204
+          schema:
+            type: string
+            minLength: 12
+            maxLength: 12
+          x-attribute: Wertpapier.isin
+      responses:
+        "200":
+          description: Wertpapierdetail der angemeldeten Kundin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wertpapierdetail'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "404":
+          description: Wertpapier nicht im festen Angebot, fehler „Das Wertpapier gehört nicht zum festen Angebot.“
+          x-rules:
+            - BR-0123
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+      x-use-cases:
+        - UC-030
+  /api/wertpapiere/{isin}/kursverlauf:
+    get:
+      operationId: kursverlaufLesen
+      summary: Kursverlauf eines Wertpapiers für 1T, 1W, 1M oder 1J
+      description: Liefert die Punkte des Kursverlaufs im Zeitraum, ältester Punkt zuerst, der aktuelle Takt mit dem aktuellen Kurs als letzter Punkt, in der Auflösung nach BR-0124. Die Punkte rechnet der Dienst aus der Zeit wie die Kurse (BR-0117); gespeichert werden sie nicht. Ohne gültige Sitzung antwortet der Dienst mit 401.
+      tags:
+        - Depot
+      parameters:
+        - name: isin
+          in: path
+          required: true
+          description: ISIN des Wertpapiers; Groß- und Kleinschreibung zählen nicht (BR-0123)
+          example: DE000QSW4204
+          schema:
+            type: string
+            minLength: 12
+            maxLength: 12
+          x-attribute: Wertpapier.isin
+        - name: zeitraum
+          in: query
+          required: false
+          description: Zeitraum des Kursverlaufs; ohne Angabe 1T
+          schema:
+            type: string
+            enum: [ 1T, 1W, 1M, 1J ]
+            default: 1T
+      responses:
+        "200":
+          description: Punkte des Kursverlaufs, ältester zuerst
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Kursverlaufspunkt'
+        "400":
+          description: Ungültiger Zeitraum, fehler „Der Zeitraum muss 1T, 1W, 1M oder 1J sein.“
+          x-rules:
+            - BR-0124
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "404":
+          description: Wertpapier nicht im festen Angebot, fehler „Das Wertpapier gehört nicht zum festen Angebot.“
+          x-rules:
+            - BR-0123
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+      x-use-cases:
+        - UC-030
 components:
   schemas:
     Anmeldedaten:
@@ -2586,3 +2686,76 @@ components:
         - art
         - kurs
         - veraenderungHeuteProzent
+    Wertpapierdetail:
+      type: object
+      x-entity: Wertpapier
+      required:
+        - wertpapier
+        - vortagesschluss
+        - veraenderungHeuteEuro
+        - veraenderungHeuteProzent
+        - geldkurs
+        - briefkurs
+        - tageshoch
+        - tagestief
+        - bestand
+      properties:
+        wertpapier:
+          $ref: '#/components/schemas/Wertpapier'
+        vortagesschluss:
+          type: number
+        veraenderungHeuteEuro:
+          type: number
+        veraenderungHeuteProzent:
+          type: number
+        geldkurs:
+          type: number
+          minimum: 0.01
+          description: Kurs minus halbe Spanne, mindestens 0,01 € (BR-0125)
+        briefkurs:
+          type: number
+          minimum: 0.01
+          description: Kurs plus halbe Spanne (BR-0125)
+        tageshoch:
+          type: number
+          minimum: 0.01
+        tagestief:
+          type: number
+          minimum: 0.01
+        bestand:
+          description: Bestand der angemeldeten Kundin an diesem Wertpapier; null, wenn sie es nicht im Depot hat
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Wertpapierbestand'
+    Wertpapierbestand:
+      type: object
+      x-entity: Depotposition
+      required:
+        - stueck
+        - einstandskurs
+        - kurswert
+        - gewinnVerlustEuro
+        - gewinnVerlustProzent
+      properties:
+        stueck:
+          type: number
+        einstandskurs:
+          type: number
+        kurswert:
+          type: number
+        gewinnVerlustEuro:
+          type: number
+        gewinnVerlustProzent:
+          type: number
+    Kursverlaufspunkt:
+      type: object
+      x-entity: Kursverlaufspunkt
+      required:
+        - zeit
+        - kurs
+      properties:
+        zeit:
+          type: string
+          format: date-time
+        kurs:
+          type: number
