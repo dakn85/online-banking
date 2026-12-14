@@ -1580,6 +1580,37 @@ paths:
       tags:
         - Depot
       x-use-cases: [ UC-027 ]
+  /api/wertpapiere:
+    get:
+      operationId: wertpapiereSuchen
+      summary: Wertpapiere des festen Angebots nach Name, WKN oder ISIN suchen
+      description: Liefert die Treffer der Wertpapiersuche im festen Angebot handelbarer Aktien und ETFs, nach Name sortiert, je Treffer Name, Art, WKN, ISIN, aktuellen Kurs und Veränderung heute in Prozent. Gesucht wird ohne Rücksicht auf Groß- und Kleinschreibung als Teilzeichenfolge in Name, WKN oder ISIN; die Randleerzeichen des Suchbegriffs zählen nicht. Die Veränderung heute rechnet wie im Depot gegen den Vortagesschluss. Die Kurse sind Demo-Daten und bewegen sich im Takt von 5 Sekunden; jede offene Seite fragt im selben Takt ab und sieht denselben Kurs wie alle anderen. Die Maske Wertpapiersuche fragt erst ab zwei Zeichen ab. Ohne gültige Sitzung antwortet der Dienst mit 401; die Seite selbst leitet auf die Anmeldeseite um.
+      tags:
+        - Depot
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Suchbegriff; gesucht wird als Teilzeichenfolge in Name, WKN oder ISIN, ohne Randleerzeichen und ohne Rücksicht auf Groß- und Kleinschreibung (BR-0119). Der Dienst nimmt jeden Suchbegriff und prüft keine Länge; fehlt er oder ist er ohne Randleerzeichen leer, ist er Teilzeichenfolge jedes Wertpapiers und der Dienst liefert das ganze Angebot. Die Mindestlänge von zwei Zeichen gilt nur in der Maske Wertpapiersuche (UC-028 A1).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Treffer nach Name sortiert, je Treffer Name, Art, WKN, ISIN, Kurs und Veränderung heute in Prozent
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WertpapierTreffer'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+      x-use-cases:
+        - UC-028
 components:
   schemas:
     Anmeldedaten:
@@ -2522,3 +2553,36 @@ components:
         - kurs
       type: object
       x-entity: Wertpapier
+    WertpapierTreffer:
+      type: object
+      x-entity: Wertpapier
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 70
+        wkn:
+          type: string
+          minLength: 6
+          maxLength: 6
+        isin:
+          type: string
+          minLength: 12
+          maxLength: 12
+        art:
+          type: string
+          enum:
+            - Aktie
+            - ETF
+        kurs:
+          type: number
+        veraenderungHeuteProzent:
+          type: number
+          description: Veränderung heute in Prozent, gerechnet wie im Depot gegen den Vortagesschluss (BR-0118)
+      required:
+        - name
+        - wkn
+        - isin
+        - art
+        - kurs
+        - veraenderungHeuteProzent

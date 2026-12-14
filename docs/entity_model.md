@@ -257,6 +257,7 @@ Ein Wertpapier des festen Angebots handelbarer Aktien und ETFs, das der Dienst a
 | art | Art des Wertpapiers | String |  | Pflicht; Werte Aktie, ETF; Beispiel Aktie |
 | kurs | Aktueller Kurs in Euro; der Dienst bewegt ihn im Takt von 5 Sekunden und der Test-Reset setzt ihn auf den festen Ausgangsstand | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 176.30; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 176,30 € |
 | vortagesschluss | Schlusskurs des Vortags in Euro; Bezug für die Veränderung heute | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 173.85; höchstens zwei Nachkommastellen |
+| veraenderungHeuteProzent | Veränderung heute in Prozent: aktueller Kurs minus Vortagesschluss, bezogen auf den Vortagesschluss; der Dienst rechnet sie zu jedem Takt (BR-0118) und speichert sie nicht | Decimal |  | Pflicht; Beispiel 1.41; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Prozentzeichen, z. B. +1,41 % |
 
 **Einschränkungen:** Der Dienst führt das feste Angebot handelbarer Aktien und ETFs mit festen Ausgangskursen als Demo-Daten (C-001). Die Kurse rechnet der Dienst zu jedem Takt aus der Zeit (BR-0117); gespeichert werden sie nicht.
 
