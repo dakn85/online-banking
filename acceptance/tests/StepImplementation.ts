@@ -2022,4 +2022,10 @@ export default class StepImplementation {
     assert.strictEqual(nachricht.absender, text(absender), 'Absender der neuesten Nachricht');
     assert.strictEqual(nachricht.versendetAm, this.datum(tag), 'versendetAm der neuesten Nachricht');
   }
+
+  // Rumpf aus dem Designer erzeugt
+  @Step("Die Kundin öffnet das Depot")
+  public async dieKundinOeffnetDasDepot(): Promise<void> {
+    throw new Error("Noch nicht implementiert: Die Kundin öffnet das Depot");
+  }
 }
