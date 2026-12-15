@@ -2054,9 +2054,34 @@ export default class StepImplementation {
     assert.deepStrictEqual(ist, erwartet, 'Positionen des Depots');
   }
 
-  // Rumpf aus dem Designer erzeugt
-  @Step("Der Depotwert und der Gewinn/Verlust gesamt entsprechen den Summen der Positionen")
-  public async derDepotwertUndDerGewinnVerlust(): Promise<void> {
-    throw new Error("Noch nicht implementiert: Der Depotwert und der Gewinn/Verlust gesamt entsprechen den Summen der Positionen");
+  /** BR-0118: Depotwert und Gewinn/Verlust gesamt sind aus den Positionen gebildet. Karte und Positionsliste werden in einem
+      Schnappschuss gelesen, weil sich die Demo-Kurse im Takt von 5 Sekunden bewegen. */
+  @Step('Der Depotwert und der Gewinn/Verlust gesamt entsprechen den Summen der Positionen')
+  public async depotSummen() {
+    const page = await this.depotSeite();
+    const bild = await page.locator('.depot').evaluate(depot => {
+      const liste = depot.querySelector('[data-felder]');
+      const zeilen = [...(liste?.querySelectorAll('[data-zeile]') ?? [])].map(z => {
+        const felder: Record<string, string> = {};
+        z.querySelectorAll<HTMLElement>('[data-feld]').forEach(e => { felder[e.dataset.feld ?? ''] = e.innerText; });
+        return felder;
+      });
+      return { karte: (depot.querySelector('.depotkarte') as HTMLElement | null)?.innerText ?? '', zeilen };
+    });
+    assert.ok(bild.zeilen.length > 0, 'Das Depot zeigt keine Position');
+    const karte = sichtbar(bild.karte);
+    const betrag = (name: string) => {
+      const treffer = karte.match(new RegExp(`${name}\\s+([-+]?[\\d.]+,\\d{2})\\s*€`));
+      assert.ok(treffer, `„${name}“ steht nicht in der Depotkarte: ${karte.replace(/\s+/g, ' ')}`);
+      return euroZahl(treffer![1]);
+    };
+    const depotwert = betrag('Depotwert');
+    const gewinnGesamt = betrag('Gewinn/Verlust gesamt');
+    const summeKurswert = bild.zeilen.reduce((s, z) => s + euroZahl(sichtbar(z['Kurswert'] ?? '0')), 0);
+    const summeGewinn = bild.zeilen.reduce((s, z) => s + euroZahl(sichtbar(z['Gewinn/Verlust in Euro'] ?? '0')), 0);
+    assert.ok(Math.abs(depotwert - summeKurswert) <= 0.01,
+      `Depotwert ${depotwert.toFixed(2)} € ist nicht die Summe der Kurswerte (${summeKurswert.toFixed(2)} €)`);
+    assert.ok(Math.abs(gewinnGesamt - summeGewinn) <= 0.02,
+      `Gewinn/Verlust gesamt ${gewinnGesamt.toFixed(2)} € ist nicht die Summe der Positionen (${summeGewinn.toFixed(2)} €)`);
   }
 }
