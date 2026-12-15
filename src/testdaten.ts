@@ -14,6 +14,7 @@ import { zuruecksetzen as karteZuruecksetzen } from './debitkarte';
 import { zuruecksetzen as nachrichtenZuruecksetzen } from './nachrichten';
 import { lastkunde, zuruecksetzen as kundendatenZuruecksetzen } from './kundendaten';
 import { AUSGANGSPOSITIONEN, zuruecksetzen as depotZuruecksetzen } from './depot';
+import { zuruecksetzen as orderZuruecksetzen } from './order';
 import { kurseAnhalten } from './wertpapiere';
 
 export const LASTKUNDEN_ANZAHL = 300;
@@ -69,6 +70,7 @@ async function zuruecksetzenFuer(auswahl: Auswahl): Promise<void> {
   await nachrichtenZuruecksetzen(auswahl);
   await kundendatenZuruecksetzen(auswahl);
   await depotZuruecksetzen(auswahl);
+  await orderZuruecksetzen(auswahl); // Wertpapierorders samt Auftrags-Kennungen
 }
 
 /** Die Lastkunden mit ihrem Girokonto im Ausgangsstand. */
