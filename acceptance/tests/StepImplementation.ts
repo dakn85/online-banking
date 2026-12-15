@@ -2,9 +2,10 @@ import { AfterScenario, AfterSuite, BeforeSuite, Table } from 'gauge-ts';
 import { Step } from './testdaten';
 import assert = require('assert');
 import { Browser, chromium, Locator, Page } from 'playwright';
-// pdfjs-dist 3 (CommonJS) liest den Text des Kontoauszugs aus dem PDF.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const pdfjs = require('pdfjs-dist/legacy/build/pdf.js');
+// pdfjs-dist liest den Text des Kontoauszugs aus dem PDF. Geladen wird es erst im Schritt, der ein PDF liest,
+// damit nicht jede Ausführung das große Modul mitlädt. Zum Zeichnen bringt es @napi-rs/canvas mit (fertig gebaut);
+// mit pdfjs 3 fehlte dort `canvas`, und jede Ausführung warnte „Cannot polyfill DOMMatrix / Path2D“.
+let pdfjs: any;
 
 const basisUrl = process.env.BANKING_URL || 'http://localhost:18300';
 
@@ -1750,6 +1751,9 @@ export default class StepImplementation {
 
   /** Die Textzeilen des PDF, je Zeile die Zellen von links nach rechts. */
   private async pdfZeilen(daten: Buffer): Promise<string[][]> {
+    // Ein ES-Modul; Node lädt es ab 22.12 auch per require.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    pdfjs ??= require('pdfjs-dist/legacy/build/pdf.mjs');
     const dok = await pdfjs.getDocument({ data: new Uint8Array(daten), useSystemFonts: true }).promise;
     const zeilen: { y: number; zellen: { x: number; t: string }[] }[] = [];
     for (let nr = 1; nr <= dok.numPages; nr++) {
