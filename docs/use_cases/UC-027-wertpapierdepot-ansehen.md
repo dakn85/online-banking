@@ -49,7 +49,7 @@
 
 ### A3: Position anklicken und ins Wertpapierdetail wechseln
 
-**Auslöser:** Die Kundin klickt im Depot auf eine beliebige Stelle der Zeile einer Position oder wählt in der Zeile den Knopf „Öffnen“ (Schritt 6).  
+**Auslöser:** Die Kundin klickt im Depot auf eine beliebige Stelle der Zeile einer Position oder wählt in der Zeile den Knopf „Öffnen“ (Schritt 5).  
 **Ablauf:**
 
 1. Die Seite /wertpapier öffnet sich mit der ISIN dieser Position, ohne Umweg über die Wertpapiersuche, und zeigt das Wertpapierdetail dieses Wertpapiers mit Kurs, Kursverlauf und eigenem Bestand (UC-030).
