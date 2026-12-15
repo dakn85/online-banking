@@ -16,7 +16,7 @@
 
 ## Standardablauf
 
-1. Die Kundin öffnet in der Trefferliste der Wertpapiersuche (UC-028) das Wertpapierdetail eines Treffers; die Seite /wertpapier zeigt das Wertpapier mit dessen ISIN.
+1. Die Kundin öffnet das Wertpapierdetail eines Wertpapiers über einen Treffer der Wertpapiersuche (UC-028) oder über die Zeile einer Position im Depot (UC-027 A3); die Seite /wertpapier zeigt das Wertpapier mit dessen ISIN.
 2. Das System ruft GET /api/wertpapiere/{isin} auf.
 3. Das System zeigt Name, Art, WKN, ISIN, den aktuellen Kurs und die Veränderung heute in Euro und Prozent gegenüber dem Vortagesschluss (BR-0118).
 4. Das System zeigt Geldkurs, Briefkurs, Tageshoch, Tagestief und Vortagesschluss (BR-0125).
