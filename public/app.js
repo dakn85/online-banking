@@ -8,6 +8,7 @@
 
   /** Symbole auf 20×20, Strich wie die Navigation. */
   const SYMBOLE = {
+    haken: 'M4.5 10.5 8 14l7.5-8',
     ueberweisen: 'M3.5 7h12m-3.5-3.5L15.5 7 12 10.5M16.5 13h-12M8 9.5 4.5 13 8 16.5',
     umbuchen: 'M6 3.5v13M6 16.5 3.5 14M6 16.5 8.5 14M14 16.5v-13M14 3.5 11.5 6M14 3.5 16.5 6',
     dauerauftrag: 'M16 10a6 6 0 1 1-1.8-4.3M16 3.5v3h-3M10 7v3.2l2 1.3',
@@ -108,7 +109,7 @@
 
   const BEREICH = {
     '/umsaetze': '/finanzstatus', '/ausgabenanalyse': '/finanzstatus', '/debitkarte': '/finanzstatus', '/kontoauszug': '/finanzstatus',
-    '/vorgemerkte-ueberweisungen': '/ueberweisung', '/wertpapier': '/wertpapiere',
+    '/vorgemerkte-ueberweisungen': '/ueberweisung', '/wertpapier': '/wertpapiere', '/wertpapierorder': '/wertpapiere',
   };
 
   function tageszeit() {
