@@ -21,7 +21,7 @@
 2. Das System ruft GET /api/depot ab und liest damit das Wertpapierdepot der angemeldeten Kundin mit seinen Positionen und den aktuellen Kursen (Demo-Daten, C-001, BR-0116).
 3. Das System berechnet Depotwert, Veränderung heute in Euro und Prozent und Gewinn/Verlust gesamt in Euro und Prozent aus den Positionen und den Kursen (BR-0118).
 4. Das System zeigt oben den Depotwert in Euro, die Veränderung heute in Euro und in Prozent und den Gewinn/Verlust gesamt in Euro und in Prozent gegenüber dem Einstandswert.
-5. Das System zeigt darunter die Positionen in einer Tabelle mit Wertpapier (Name, Art, WKN, ISIN), Stück, Einstandskurs, aktuellem Kurs, Kurswert, Veränderung heute in Prozent und Gewinn/Verlust in Euro und in Prozent.
+5. Das System zeigt darunter die Positionen in einer Tabelle mit Wertpapier (Name, Art, WKN, ISIN), Stück, Einstandskurs, aktuellem Kurs, Kurswert, Veränderung heute in Prozent und Gewinn/Verlust in Euro und in Prozent; die ganze Zeile einer Position und der Knopf „Öffnen“ in der Zeile führen ins Wertpapierdetail dieses Wertpapiers, wie ein Treffer der Wertpapiersuche (UC-028 Schritt 5); diesen Fall beschreibt A3.
 6. Die Kundin liest Depotwert, Veränderung heute und Gewinn/Verlust ab.
 7. Solange die Seite offen ist, ruft das System GET /api/depot im Takt von 5 Sekunden erneut ab und zeigt mit den neuen Kursen die neu berechneten Werte (BR-0117).
 
@@ -46,6 +46,15 @@
 2. Das System zeigt den Hinweis „Ihr Depot ist leer.“ und den Knopf „Wertpapiere suchen“, der die Wertpapiersuche öffnet (eigene Story PK-191).
 
 **Danach:** weiter mit Schritt 7
+
+### A3: Position anklicken und ins Wertpapierdetail wechseln
+
+**Auslöser:** Die Kundin klickt im Depot auf eine beliebige Stelle der Zeile einer Position oder wählt in der Zeile den Knopf „Öffnen“ (Schritt 5).  
+**Ablauf:**
+
+1. Die Seite /wertpapier öffnet sich mit der ISIN dieser Position, ohne Umweg über die Wertpapiersuche, und zeigt das Wertpapierdetail dieses Wertpapiers mit Kurs, Kursverlauf und eigenem Bestand (UC-030).
+
+**Danach:** Ende
 
 ## Sequenzdiagramm
 
