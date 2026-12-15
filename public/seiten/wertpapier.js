@@ -1,5 +1,5 @@
 /* PK-192 Wertpapierdetail: Kopf mit Kurs und Veränderung heute als kräftige Karte, Kennzahlen, Kursverlauf je Zeitraum,
-   eigener Bestand; die Kurse laufen im Takt von 5 Sekunden mit (UC-030).
+   eigener Bestand und die Knöpfe „Kaufen“ und „Verkaufen“ (UC-031); die Kurse laufen im Takt von 5 Sekunden mit (UC-030).
    Maske: docs/ui/wertpapier.html (Inhalt und Namen; Anordnung nach .claude/skills/oberflaeche/SKILL.md). */
 (function () {
   const { html, symbol } = Aventa;
@@ -29,6 +29,7 @@
 
   function darstellen(flaeche, d, zeitraum) {
     const w = d.wertpapier;
+    const orderLink = r => `/wertpapierorder?isin=${encodeURIComponent(w.isin)}&richtung=${r}`;
     flaeche.innerHTML = `<a class="zurueck" href="/wertpapiere">${symbol('zurueck', 16)}Wertpapiersuche</a>
       <div class="seite detail">
         <section class="depotkarte detailkarte" aria-label="Kurs">
@@ -52,6 +53,11 @@
               <p class="detailkarte__heute"><span class="zahl" data-feld="Veränderung heute in Euro">${euroPlus(d.veraenderungHeuteEuro)}</span>
                 <span class="tendenz tendenz--hell ${richtung(d.veraenderungHeuteProzent)}" data-feld="Veränderung heute in Prozent">${prozent(d.veraenderungHeuteProzent)}</span>
                 <span class="detailkarte__zusatz">heute</span></p>
+            </div>
+            <div class="detailkarte__aktionen">
+              <a class="knopf knopf--messing" href="${orderLink('kauf')}" data-aktion="Kaufen">Kaufen</a>
+              ${d.bestand ? `<a class="knopf knopf--hell" href="${orderLink('verkauf')}" data-aktion="Verkaufen">Verkaufen</a>`
+                : `<button type="button" class="knopf knopf--hell" disabled title="Sie haben dieses Wertpapier nicht im Depot." data-aktion="Verkaufen">Verkaufen</button>`}
             </div>
           </div>
         </section>

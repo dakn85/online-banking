@@ -100,3 +100,44 @@ export function bewerten(bestand: readonly Bestand[], jetzt = Date.now()): Depot
 export async function depotVon(kennung: string, jetzt = Date.now()): Promise<Depot> {
   return bewerten(await bestandVon(kennung), jetzt);
 }
+
+const centGenau = (wert: number) => Math.round(wert * 100) / 100;
+
+/**
+ * Kauf: legt die Position an oder erhöht ihre Stücke; der Einstandskurs wird der nach Stück gewichtete Mittelwert aus
+ * bisherigem Einstandskurs und Ausführungskurs, auf Cent gerundet. Läuft in der Transaktion der Kundin.
+ */
+export async function zukaufen(kennung: string, isin: string, stueck: number, kurs: number): Promise<void> {
+  if (mitDatenbank) {
+    await abfrage(`INSERT INTO depotposition (kennung, isin, stueck, einstandskurs) VALUES ($1, $2, $3, $4)
+      ON CONFLICT (kennung, isin) DO UPDATE SET
+        einstandskurs = round((depotposition.stueck * depotposition.einstandskurs + EXCLUDED.stueck * EXCLUDED.einstandskurs)
+          / (depotposition.stueck + EXCLUDED.stueck), 2),
+        stueck = depotposition.stueck + EXCLUDED.stueck`, [kennung, isin, stueck, kurs]);
+    return;
+  }
+  const liste = positionen.get(kennung) ?? ausgangsstandVon(kennung).map(b => ({ ...b }));
+  positionen.set(kennung, liste);
+  const da = liste.find(b => b.isin === isin);
+  if (!da) { liste.push({ isin, stueck, einstandskurs: kurs }); return; }
+  da.einstandskurs = centGenau((da.stueck * da.einstandskurs + stueck * kurs) / (da.stueck + stueck));
+  da.stueck += stueck;
+}
+
+/** Verkauf: mindert die Stücke, der Einstandskurs bleibt; bei 0 Stück entfällt die Position. Läuft in der Transaktion der Kundin. */
+export async function abgeben(kennung: string, isin: string, stueck: number): Promise<void> {
+  if (mitDatenbank) {
+    // Ganz verkauft: löschen statt auf 0 setzen (CHECK stueck > 0).
+    const [da] = await abfrage<{ stueck: number }>('SELECT stueck FROM depotposition WHERE kennung = $1 AND isin = $2', [kennung, isin]);
+    if (!da) return;
+    if (Number(da.stueck) <= stueck) await abfrage('DELETE FROM depotposition WHERE kennung = $1 AND isin = $2', [kennung, isin]);
+    else await abfrage('UPDATE depotposition SET stueck = stueck - $3 WHERE kennung = $1 AND isin = $2', [kennung, isin, stueck]);
+    return;
+  }
+  const liste = positionen.get(kennung) ?? ausgangsstandVon(kennung).map(b => ({ ...b }));
+  positionen.set(kennung, liste);
+  const i = liste.findIndex(b => b.isin === isin);
+  if (i < 0) return;
+  liste[i].stueck -= stueck;
+  if (liste[i].stueck <= 0) liste.splice(i, 1);
+}
