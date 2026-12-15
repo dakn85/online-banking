@@ -2023,9 +2023,13 @@ export default class StepImplementation {
     assert.strictEqual(nachricht.versendetAm, this.datum(tag), 'versendetAm der neuesten Nachricht');
   }
 
-  // Rumpf aus dem Designer erzeugt
-  @Step("Die Kundin öffnet das Depot")
-  public async dieKundinOeffnetDasDepot(): Promise<void> {
-    throw new Error("Noch nicht implementiert: Die Kundin öffnet das Depot");
+  /* ---------------------------------------------------------------- UC-027 Wertpapierdepot */
+
+  /** UC-027 Schritt 1: „Depot“ in der Seitenleiste unter „Wertpapiere“. */
+  @Step('Die Kundin öffnet das Depot')
+  public async depotOeffnen() {
+    const page = await this.seite();
+    await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'Depot', exact: true }).click();
+    await page.waitForURL(/\/depot$/);
   }
 }
