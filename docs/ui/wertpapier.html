@@ -1,6 +1,6 @@
 <!-- maske: {
   "title": "Wertpapier",
-  "useCases": ["UC-030"],
+  "useCases": ["UC-030","UC-031","UC-028"],
   "fields": [
     {"name":"wertpapier","label":"Wertpapier","kind":"anzeige","attribute":"Wertpapier.name"},
     {"name":"art","label":"Art","kind":"anzeige","attribute":"Wertpapier.art"},
@@ -23,6 +23,8 @@
     {"name":"gewinnVerlustProzent","label":"Gewinn/Verlust in Prozent","kind":"anzeige","attribute":"Depotposition.gewinnVerlustProzent"}
   ],
   "actions": [
+    {"label":"Kaufen","useCase":"UC-031","screen":"wertpapierorder"},
+    {"label":"Verkaufen","useCase":"UC-031","screen":"wertpapierorder"},
     {"label":"Wertpapiersuche","useCase":"UC-028"},
     {"label":"Wertpapiere suchen","useCase":"UC-030#A1"}
   ]
@@ -37,7 +39,7 @@
   <div><dt>WKN</dt><dd>QSW420</dd></div>
   <div><dt>ISIN</dt><dd>DE000QSW4204</dd></div>
 </dl>
-<div data-wf="aktionen"><button>Wertpapiersuche</button></div>
+<div data-wf="aktionen"><button data-wf="primaer">Kaufen</button><button data-wf="primaer">Verkaufen</button><button>Wertpapiersuche</button></div>
 <div data-wf="hauptwert">
   <p>Aktueller Kurs</p>
   <strong>176,30 €</strong>
