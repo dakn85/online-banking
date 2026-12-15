@@ -1,0 +1,59 @@
+{
+  "kind": "probe",
+  "triedAt": "2026-12-13T16:15:13.542Z",
+  "environment": "default",
+  "sentBy": "Testautor",
+  "request": {
+    "method": "POST",
+    "url": "http://online-banking.online-banking:8080/api/empfaengervorlagen",
+    "headers": {
+      "Content-Type": "application/json",
+      "Cookie": "[REDACTED]"
+    },
+    "body": "{\"name\":\"LAST-Probe-Vorlage\",\"empfaengerIban\":\"DE02500105175407324911\",\"verwendungszweck\":\"LAST-Probe\"}",
+    "template": "${BANKING_URL}/api/empfaengervorlagen"
+  },
+  "response": {
+    "status": 201,
+    "statusText": "Created",
+    "ms": 14,
+    "headers": {
+      "connection": "keep-alive",
+      "content-length": "155",
+      "content-type": "application/json; charset=utf-8",
+      "date": "Sun, 13 Dec 2026 16:15:13 GMT",
+      "etag": "W/\"9b-Sgt7FV9OzXjWmAHiS/4GLyi1haQ\"",
+      "keep-alive": "timeout=5",
+      "x-powered-by": "Express"
+    },
+    "contentType": "application/json; charset=utf-8",
+    "body": "{\"vorlagenId\":\"54f9bc46-41ab-4c80-a5a4-ecfc41944580\",\"name\":\"LAST-Probe-Vorlage\",\"empfaengerIban\":\"DE02500105175407324911\",\"verwendungszweck\":\"LAST-Probe\"}"
+  },
+  "signIn": {
+    "request": {
+      "method": "POST",
+      "url": "http://online-banking.online-banking:8080/api/anmeldung",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": "{\"kennung\":\"lasttest-001\",\"pin\":\"[REDACTED]\"}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "24",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Sun, 13 Dec 2026 16:15:13 GMT",
+        "etag": "W/\"18-4NtoxITcAiGu8KJNx/U8x3E9WMw\"",
+        "keep-alive": "timeout=5",
+        "set-cookie": "[REDACTED]",
+        "x-powered-by": "Express"
+      },
+      "contentType": "application/json; charset=utf-8"
+    }
+  },
+  "notes": [
+    "Angemeldet über POST /api/anmeldung (200); mitgenommen: ein Cookie."
+  ]
+}
