@@ -2033,4 +2033,10 @@ export default class StepImplementation {
     await page.waitForURL(/\/depot$/);
     await page.locator('.depot').waitFor();
   }
+
+  // Rumpf aus dem Designer erzeugt
+  @Step("Die Depotpositionen zeigen die Zeilen <table>")
+  public async dieDepotpositionenZeigenDieZeilen(table: Table): Promise<void> {
+    throw new Error("Noch nicht implementiert: Die Depotpositionen zeigen die Zeilen <table>");
+  }
 }
