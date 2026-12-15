@@ -2929,7 +2929,7 @@ components:
           nullable: true
           example: "2026-12-31"
           x-attribute: Wertpapierorder.gueltigBis
-          description: Nur bei orderart Limit; fehlt er, gilt die Order heute. Von heute bis 90 Kalendertage nach heute, Frankfurter Zeit
+          description: "Kein Pflichtfeld. Nur bei orderart Limit mit Gültigkeit „Bis Datum“; fehlt er oder ist er null, gilt die Order heute. Bei orderart Market ohne Bedeutung, der Dienst setzt den heutigen Tag. Von heute bis 90 Kalendertage nach heute, Frankfurter Zeit"
         handelsplatz:
           type: string
           enum: [ Börse, Direkthandel ]
@@ -2979,7 +2979,7 @@ components:
         stueck: { type: integer, minimum: 1, maximum: 10000 }
         orderart: { type: string, enum: [ Market, Limit ] }
         limit: { type: number, nullable: true, description: bei Market null }
-        gueltigBis: { type: string, format: date, description: "letzter Tag der Gültigkeit; bei Market und bei Limit „Heute“ der heutige Tag" }
+        gueltigBis: { type: string, format: date, description: "In der Antwort immer belegt: der letzte Tag der Gültigkeit, bei Market und bei Limit ohne Tag der heutige" }
         handelsplatz: { type: string, enum: [ Börse, Direkthandel ] }
         kurs: { type: number, description: "Briefkurs (Kauf) oder Geldkurs (Verkauf) des Takts bei Market, das Limit bei Limit (BR-0126)" }
         kurswert: { type: number, description: Stück mal Kurs (BR-0126) }

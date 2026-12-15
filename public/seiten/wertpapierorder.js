@@ -196,13 +196,14 @@
             <div><p class="betrag-gross zahl">${Aventa.euro(v.gesamtbetrag)}</p>
               <p class="leise">${kauf ? 'Kauf' : 'Verkauf'} von ${v.stueck.toLocaleString('de-DE')} Stück ${html(papier.name)}, ${kauf ? 'Belastung' : 'Gutschrift'} auf dem Verrechnungskonto</p></div>
             <dl class="zusammenfassung">
-              <div><dt>Wertpapier</dt><dd>${html(papier.name)} · ${html(papier.isin)}</dd></div>
+              <div><dt>Wertpapier</dt><dd>${html(papier.name)}</dd></div>
+              <div><dt>ISIN</dt><dd>${html(papier.isin)}</dd></div>
               <div><dt>Richtung</dt><dd>${html(v.richtung)}</dd></div>
               <div><dt>Stück</dt><dd>${v.stueck.toLocaleString('de-DE')}</dd></div>
               <div><dt>Orderart</dt><dd>${html(v.orderart)}</dd></div>
               ${v.orderart === 'Limit' ? `<div><dt>Limit</dt><dd>${Aventa.euro(v.limit)}</dd></div><div><dt>Gültig bis</dt><dd>${datum(v.gueltigBis)}</dd></div>` : ''}
               <div><dt>Handelsplatz</dt><dd>${html(v.handelsplatz)}</dd></div>
-              <div><dt>${kursName}</dt><dd>${Aventa.euro(v.kurs)}</dd></div>
+              <div><dt>Kurs</dt><dd>${Aventa.euro(v.kurs)} (${kursName})</dd></div>
               <div><dt>Kurswert</dt><dd>${Aventa.euro(v.kurswert)}</dd></div>
               <div><dt>Orderprovision</dt><dd>${Aventa.euro(v.provision)}</dd></div>
               <div><dt>Handelsplatzentgelt</dt><dd>${Aventa.euro(v.handelsplatzentgelt)}</dd></div>
@@ -238,7 +239,9 @@
             <h2 role="status" data-meldung>${ausgefuehrt ? 'Order ausgeführt.' : 'Order angenommen.'}</h2>
             <p class="leise">${ausgefuehrt
               ? `${kauf ? 'Gekauft' : 'Verkauft'}: ${o.stueck.toLocaleString('de-DE')} Stück ${html(o.wertpapier.name)} zu ${Aventa.euro(o.ausfuehrungskurs)}. ${kauf ? 'Belastet' : 'Gutgeschrieben'}: ${Aventa.euro(o.gesamtbetrag)}.`
-              : `Die Limit-Order über ${o.stueck.toLocaleString('de-DE')} Stück ${html(o.wertpapier.name)} zu ${Aventa.euro(o.limit)} ist offen bis ${datum(o.gueltigBis)} und wird ausgeführt, sobald der Kurs das Limit erreicht.`}</p>
+              : `Die Limit-Order über ${o.stueck.toLocaleString('de-DE')} Stück ${html(o.wertpapier.name)} zu ${Aventa.euro(o.limit)} ${o.status === 'offen'
+                ? `ist offen bis ${datum(o.gueltigBis)} und wird ausgeführt, sobald der Kurs das Limit erreicht.`
+                : o.status === 'abgelaufen' ? 'ist abgelaufen, ohne dass der Kurs das Limit erreicht hat.' : 'wurde abgelehnt, weil Deckung oder Bestand bei der Ausführung nicht reichten.'}`}</p>
             <dl class="zusammenfassung">
               <div><dt>Status</dt><dd data-feld="Status">${html(o.status)}</dd></div>
               ${ausgefuehrt ? `<div><dt>Ausführungskurs</dt><dd>${Aventa.euro(o.ausfuehrungskurs)}</dd></div>` : ''}

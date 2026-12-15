@@ -21,7 +21,7 @@
 2. Die Kundin wählt Richtung, Orderart und Handelsplatz, gibt Stück ein und bei Orderart Limit das Limit in Euro und die Gültigkeit „Heute“ oder „Bis Datum“ mit dem letzten Tag (A1); die Seite zeigt dabei voraussichtlich Kurswert, Kosten und Gesamtbetrag (BR-0126).
 3. Die Kundin wählt „Weiter“.
 4. Der Dienst prüft die Angaben (Feldregeln der Entität Wertpapierorder), rechnet Kurswert, Kosten und Gesamtbetrag mit dem Kurs des aktuellen Takts (BR-0126) und prüft beim Kauf die Deckung (BR-0127), beim Verkauf den verkaufbaren Bestand und den Erlös (BR-0128); er legt dabei keine Order an (A1, A2, A3, A4).
-5. Das System zeigt die Zusammenfassung mit Wertpapier, Richtung, Stück, Orderart, bei Limit Limit und Gültigkeit, Handelsplatz, Kurs, Kurswert, Orderprovision, Handelsplatzentgelt, Kosten, Gesamtbetrag und Verrechnungskonto (A5, A6).
+5. Das System zeigt die Zusammenfassung mit Wertpapier und ISIN, Richtung, Stück, Orderart, bei Limit Limit und Gültigkeit, Handelsplatz, Kurs, Kurswert, Orderprovision, Handelsplatzentgelt, Kosten, Gesamtbetrag und Verrechnungskonto (A5, A6).
 6. Die Kundin wählt „Bestätigen“.
 7. Der Dienst prüft die Angaben mit dem Kurs des aktuellen Takts erneut (BR-0126, BR-0127, BR-0128), erfasst die Order genau einmal (BR-0131) und führt sie aus (BR-0129); bei der Ausführung bucht er Depot und Girokonto (BR-0130) und einen Umsatz (BR-0132) (A7, A8, A9).
 8. Das System zeigt „Order ausgeführt.“ mit Ausführungskurs und Gesamtbetrag und die Knöpfe „Zum Wertpapier“ und „Zum Depot“.
@@ -33,7 +33,7 @@
 **Auslöser:** Eine Angabe verletzt die Feldregeln der Entität Wertpapierorder, etwa Stück keine ganze Zahl von 1 bis 10.000, bei Orderart Limit ein Limit nicht größer 0 oder mit mehr als zwei Nachkommastellen, oder ein Gültigkeitstag vor heute oder mehr als 90 Tage nach heute (Schritt 2 oder 4).  
 **Ablauf:**
 
-1. Die Seite prüft die Feldregeln schon vor dem Aufruf; sonst antwortet der Dienst mit 400, im Feld fehler mit der Meldung und im Feld feld mit dem Namen des Felds.
+1. Die Seite prüft die Feldregeln schon vor dem Aufruf; sonst antwortet der Dienst mit 400, im Feld fehler mit der Meldung und im Feld feld mit dem Namen des Felds: „Bitte geben Sie eine ganze Stückzahl von 1 bis 10.000 ein.“ (stueck), „Bitte geben Sie ein Limit größer 0 mit höchstens zwei Nachkommastellen ein.“ (limit), „Die Gültigkeit muss zwischen heute und 90 Tagen ab heute liegen.“ (gueltigBis); bei einer Richtung, Orderart oder einem Handelsplatz außerhalb der Werteliste „Bitte prüfen Sie Richtung, Orderart und Handelsplatz.“ ohne feld.
 2. Das System zeigt die Meldung am Feld und bleibt bei den Angaben.
 
 **Danach:** weiter mit Schritt 2
@@ -101,13 +101,13 @@
 **Auslöser:** Die Seite schickt die Bestätigung mit derselben auftragsId ein zweites Mal, etwa nach einem Neuversuch (Schritt 7).  
 **Ablauf:**
 
-1. Der Dienst antwortet mit 200 und der bereits erfassten Order, ohne erneut zu buchen (BR-0131).
+1. Der Dienst antwortet mit 200 und der bereits erfassten Order in ihrem aktuellen Status, ohne erneut zu buchen (BR-0131); die Seite zeigt „Order ausgeführt.“, wenn sie ausgeführt ist, sonst „Order angenommen.“ mit dem Status.
 
 **Danach:** weiter mit Schritt 8
 
 ### A9: Vorschau oder Anlegen scheitern technisch
 
-**Auslöser:** Vorschau oder Anlegen scheitern aus einem anderen Grund als 400, 401, 404 oder 422, etwa mit 500 oder ohne Antwort (Schritt 4 oder 7).  
+**Auslöser:** Vorschau oder Anlegen liefern keine der beschriebenen Antworten, etwa weil der Dienst nicht erreichbar ist (Schritt 4 oder 7).  
 **Ablauf:**
 
 1. Das System zeigt „Die Order konnte nicht angelegt werden. Bitte versuchen Sie es erneut.“ und bleibt bei den Angaben der Order.
@@ -178,7 +178,7 @@ Ein ausgeführter Kauf erhöht die Stück der Depotposition um die Stück der Or
 
 ### BR-0131: Genau einmalige Erfassung der Order
 
-Die Seite vergibt je Order eine Auftrags-Kennung auftragsId (1 bis 64 Zeichen) und schickt sie mit der Bestätigung; ohne sie antwortet der Dienst mit 400 und „Die Auftrags-Kennung fehlt.“. Eine Order wird genau einmal erfasst und höchstens einmal ausgeführt. Trifft die Bestätigung mit einer auftragsId ein, die die Kundin schon verwendet hat, antwortet der Dienst mit 200 und der bereits erfassten Order und bucht nichts erneut. Die auftragsId gilt je Kundin.
+Die Seite vergibt je Order eine Auftrags-Kennung auftragsId und schickt sie mit der Bestätigung (Feldregeln der Entität Wertpapierorder). Eine Order wird genau einmal erfasst und höchstens einmal ausgeführt. Trifft die Bestätigung mit einer auftragsId ein, die die Kundin schon verwendet hat, antwortet der Dienst mit 200 und der bereits erfassten Order in ihrem aktuellen Status, mit Ausführungskurs und Ausführungszeitpunkt, falls sie inzwischen ausgeführt ist, und bucht nichts erneut; die Angaben der wiederholten Bestätigung zählen dann nicht. Die auftragsId gilt je Kundin.
 
 ### BR-0132: Umsatz einer ausgeführten Wertpapierorder
 
