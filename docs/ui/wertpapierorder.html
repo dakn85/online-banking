@@ -1,0 +1,110 @@
+<!-- maske: {
+  "title": "Wertpapierorder",
+  "useCases": ["UC-031"],
+  "fields": [
+    {"name":"wertpapier","label":"Wertpapier","kind":"anzeige","attribute":"Wertpapier.name"},
+    {"name":"isin","label":"ISIN","kind":"anzeige","attribute":"Wertpapier.isin"},
+    {"name":"geldkurs","label":"Geldkurs","kind":"anzeige","attribute":"Wertpapier.geldkurs"},
+    {"name":"briefkurs","label":"Briefkurs","kind":"anzeige","attribute":"Wertpapier.briefkurs"},
+    {"name":"imDepot","label":"Im Depot","kind":"anzeige","attribute":"Depotposition.stueck"},
+    {"name":"verfuegbarerBetrag","label":"Verfügbarer Betrag","kind":"anzeige","attribute":"Konto.verfuegbarerBetrag"},
+    {"name":"verrechnungskonto","label":"Verrechnungskonto","kind":"anzeige","attribute":"Wertpapierorder.verrechnungskonto"},
+    {"name":"richtung","label":"Richtung","kind":"auswahl","attribute":"Wertpapierorder.richtung","rules":{"required":true,"values":["Kauf","Verkauf"],"note":"Verkauf nur mit eigenem Bestand wählbar"}},
+    {"name":"stueck","label":"Stück","kind":"zahl","attribute":"Wertpapierorder.stueck","rules":{"required":true,"min":"1","max":"10000"}},
+    {"name":"orderart","label":"Orderart","kind":"auswahl","attribute":"Wertpapierorder.orderart","rules":{"required":true,"values":["Market","Limit"],"default":"Market"}},
+    {"name":"limit","label":"Limit in Euro","kind":"betrag","attribute":"Wertpapierorder.limit","rules":{"min":"0.01","note":"nur bei Orderart Limit, dann Pflicht"}},
+    {"name":"gueltigkeit","label":"Gültigkeit","kind":"auswahl","rules":{"values":["Heute","Bis Datum"],"default":"Heute","note":"nur bei Orderart Limit"}},
+    {"name":"gueltigBis","label":"Gültig bis","kind":"datum","attribute":"Wertpapierorder.gueltigBis","rules":{"note":"nur bei „Bis Datum“; von heute bis 90 Tage nach heute"}},
+    {"name":"handelsplatz","label":"Handelsplatz","kind":"auswahl","attribute":"Wertpapierorder.handelsplatz","rules":{"required":true,"values":["Börse","Direkthandel"],"default":"Börse"}},
+    {"name":"kurs","label":"Kurs","kind":"anzeige","attribute":"Wertpapierorder.kurs"},
+    {"name":"kurswert","label":"Kurswert","kind":"anzeige","attribute":"Wertpapierorder.kurswert"},
+    {"name":"orderprovision","label":"Orderprovision","kind":"anzeige","attribute":"Wertpapierorder.provision"},
+    {"name":"handelsplatzentgelt","label":"Handelsplatzentgelt","kind":"anzeige","attribute":"Wertpapierorder.handelsplatzentgelt"},
+    {"name":"kosten","label":"Kosten","kind":"anzeige","attribute":"Wertpapierorder.kosten"},
+    {"name":"gesamtbetrag","label":"Gesamtbetrag","kind":"anzeige","attribute":"Wertpapierorder.gesamtbetrag"},
+    {"name":"status","label":"Status","kind":"anzeige","attribute":"Wertpapierorder.status"},
+    {"name":"ausfuehrungskurs","label":"Ausführungskurs","kind":"anzeige","attribute":"Wertpapierorder.ausfuehrungskurs"}
+  ],
+  "actions": [
+    {"label":"Weiter","useCase":"UC-031#3","operation":"POST /api/wertpapierorders/vorschau"},
+    {"label":"Ändern","useCase":"UC-031#A5"},
+    {"label":"Abbrechen","useCase":"UC-031#A6","screen":"wertpapier"},
+    {"label":"Bestätigen","useCase":"UC-031#6","operation":"POST /api/wertpapierorders"},
+    {"label":"Zum Wertpapier","screen":"wertpapier"},
+    {"label":"Zum Depot","screen":"depot"},
+    {"label":"Wertpapiere suchen","useCase":"UC-031#A4","screen":"wertpapiere"}
+  ]
+} -->
+<header data-wf="kopf">
+  <h1>Wertpapierorder</h1>
+  <p>Quantis Software SE · ISIN DE000QSW4204</p>
+</header>
+<ol data-wf="schritte"><li aria-current="step">Order</li><li>Bestätigen</li></ol>
+<div data-wf="spalten" data-teilung="2-1">
+  <form data-wf="formular">
+    <h2>Order erfassen</h2>
+    <label data-wf="feld"><span>Richtung</span><select name="richtung"><option>Kauf</option><option>Verkauf</option></select></label>
+    <label data-wf="feld"><span>Stück</span><input type="number" name="stueck" min="1" max="10000" step="1" placeholder="10" required></label>
+    <label data-wf="feld"><span>Orderart</span><select name="orderart"><option>Market</option><option>Limit</option></select></label>
+    <label data-wf="feld"><span>Limit in Euro</span><input type="number" name="limit" step="0.01" placeholder="176,39"></label>
+    <label data-wf="feld"><span>Gültigkeit</span><select name="gueltigkeit"><option>Heute</option><option>Bis Datum</option></select></label>
+    <label data-wf="feld"><span>Gültig bis</span><input type="date" name="gueltigBis"></label>
+    <label data-wf="feld"><span>Handelsplatz</span><select name="handelsplatz"><option>Börse</option><option>Direkthandel</option></select></label>
+    <section data-wf="gruppe" data-merkmal="Voraussichtlich">
+      <h3>Voraussichtlich zum aktuellen Kurs</h3>
+      <dl data-wf="werte">
+        <div><dt>Kurswert</dt><dd>1.763,90 €</dd></div>
+        <div><dt>Kosten</dt><dd>6,40 €</dd></div>
+        <div><dt>Belastung</dt><dd>1.770,30 €</dd></div>
+      </dl>
+    </section>
+    <div data-wf="aktionen"><button>Abbrechen</button><button data-wf="primaer">Weiter</button></div>
+  </form>
+  <section data-wf="flaeche">
+    <h3>Wertpapier und Verrechnungskonto</h3>
+    <p>Kurse live, Stand 14:00:00 Uhr</p>
+    <dl data-wf="kennzahl">
+      <div><dt>Geldkurs</dt><dd>176,21 €</dd></div>
+      <div><dt>Briefkurs</dt><dd>176,39 €</dd></div>
+      <div><dt>Im Depot</dt><dd>12 Stück</dd></div>
+      <div><dt>Verfügbarer Betrag</dt><dd>3.145,30 €</dd></div>
+      <div><dt>Verrechnungskonto</dt><dd>Girokonto · DE02 5001 0517 5407 3249 11</dd></div>
+    </dl>
+  </section>
+</div>
+<section data-wf="gruppe" data-merkmal="Zusammenfassung">
+  <h2>Order bestätigen</h2>
+  <dl data-wf="werte">
+    <div><dt>Wertpapier</dt><dd>Quantis Software SE</dd></div>
+    <div><dt>ISIN</dt><dd>DE000QSW4204</dd></div>
+    <div><dt>Richtung</dt><dd>Kauf</dd></div>
+    <div><dt>Stück</dt><dd>10</dd></div>
+    <div><dt>Orderart</dt><dd>Market</dd></div>
+    <div><dt>Handelsplatz</dt><dd>Börse</dd></div>
+    <div><dt>Kurs</dt><dd>176,39 € (Briefkurs)</dd></div>
+    <div><dt>Kurswert</dt><dd>1.763,90 €</dd></div>
+    <div><dt>Orderprovision</dt><dd>4,90 €</dd></div>
+    <div><dt>Handelsplatzentgelt</dt><dd>1,50 €</dd></div>
+    <div><dt>Kosten</dt><dd>6,40 €</dd></div>
+    <div><dt>Gesamtbetrag</dt><dd>1.770,30 €</dd></div>
+    <div><dt>Verrechnungskonto</dt><dd>DE02 5001 0517 5407 3249 11</dd></div>
+  </dl>
+  <div data-wf="aktionen"><button>Ändern</button><button>Abbrechen</button><button data-wf="primaer">Bestätigen</button></div>
+</section>
+<section data-wf="gruppe" data-merkmal="Ergebnis">
+  <h2 role="status">Order ausgeführt.</h2>
+  <p>Gekauft: 10 Stück Quantis Software SE zu 176,39 €. Belastet: 1.770,30 €.</p>
+  <dl data-wf="werte">
+    <div><dt>Status</dt><dd>ausgeführt</dd></div>
+    <div><dt>Ausführungskurs</dt><dd>176,39 €</dd></div>
+    <div><dt>Gesamtbetrag</dt><dd>1.770,30 €</dd></div>
+  </dl>
+  <div data-wf="aktionen"><button>Zum Wertpapier</button><button data-wf="primaer">Zum Depot</button></div>
+</section>
+<div data-wf="meldung" role="alert">
+  <p>Die Stückzahl übersteigt Ihren verkaufbaren Bestand.</p>
+</div>
+<div data-wf="meldung" role="alert" data-merkmal="Nicht im Angebot">
+  <p>Das Wertpapier gehört nicht zum festen Angebot.</p>
+  <div data-wf="aktionen"><button>Wertpapiere suchen</button></div>
+</div>

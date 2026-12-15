@@ -1713,6 +1713,131 @@ paths:
                 $ref: '#/components/schemas/Fehler'
       x-use-cases:
         - UC-030
+  /api/wertpapierorders/vorschau:
+    post:
+      operationId: ordervorschauRechnen
+      tags:
+        - Depot
+      summary: Kurswert, Kosten und Gesamtbetrag einer Wertpapierorder vor dem Bestätigen
+      description: "„Weiter“ der Seite /wertpapierorder. Prüft die Angaben (Feldregeln der Entität Wertpapierorder), rechnet Kurs, Kurswert, Orderprovision, Handelsplatzentgelt, Kosten und Gesamtbetrag mit dem Kurs des aktuellen Takts (BR-0126) und prüft beim Kauf die Deckung (BR-0127), beim Verkauf den verkaufbaren Bestand und den Erlös (BR-0128). Legt keine Order an und bucht nichts. Prüfreihenfolge: Wertpapier (404), Richtung, Orderart und Handelsplatz, Stück, Limit, Gültigkeit (400), Deckung oder Bestand, dann Erlös (422). Ohne gültige Sitzung 401. Beträge in Euro."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Ordereingabe'
+      responses:
+        "200":
+          description: Vorschau der Order zum Kurs des aktuellen Takts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ordervorschau'
+        "400":
+          description: "Angabe verletzt eine Feldregel der Entität Wertpapierorder: „Bitte geben Sie eine ganze Stückzahl von 1 bis 10.000 ein.“ (feld stueck), „Bitte geben Sie ein Limit größer 0 mit höchstens zwei Nachkommastellen ein.“ (feld limit), „Die Gültigkeit muss zwischen heute und 90 Tagen ab heute liegen.“ (feld gueltigBis) oder „Bitte prüfen Sie Richtung, Orderart und Handelsplatz.“ (ohne feld)"
+          x-rules:
+            - Wertpapierorder.richtung
+            - Wertpapierorder.orderart
+            - Wertpapierorder.stueck
+            - Wertpapierorder.limit
+            - Wertpapierorder.gueltigBis
+            - Wertpapierorder.handelsplatz
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orderfehler'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "404":
+          description: "„Das Wertpapier gehört nicht zum festen Angebot.“ (feld isin)"
+          x-rules:
+            - BR-0123
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orderfehler'
+        "422":
+          description: "„Der Gesamtbetrag übersteigt den verfügbaren Betrag des Verrechnungskontos.“ (BR-0127), „Die Stückzahl übersteigt Ihren verkaufbaren Bestand.“ oder „Der Verkaufserlös deckt die Kosten nicht.“ (BR-0128); jeweils feld stueck"
+          x-rules:
+            - BR-0127
+            - BR-0128
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orderfehler'
+      x-use-cases:
+        - UC-031
+  /api/wertpapierorders:
+    post:
+      operationId: wertpapierorderAnlegen
+      tags:
+        - Depot
+      summary: Wertpapierorder bestätigen, genau einmal erfassen und ausführen oder offen anlegen
+      description: "„Bestätigen“ der Seite /wertpapierorder. Prüft wie die Vorschau erneut mit dem Kurs des aktuellen Takts (BR-0126, BR-0127, BR-0128), erfasst die Order genau einmal (BR-0131) und führt sie aus oder legt sie offen an (BR-0129). Bei der Ausführung bucht der Dienst Depotposition und Saldo des Girokontos (BR-0130) und einen Umsatz (BR-0132). Eine offene Order führt der Dienst in einem späteren Kurstakt aus oder setzt sie auf abgelaufen oder abgelehnt (BR-0129). Ohne gültige Sitzung 401. Beträge in Euro."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Orderauftrag'
+      responses:
+        "200":
+          description: Die auftragsId hat die Kundin schon verwendet; die bereits erfasste Order, nichts erneut gebucht (BR-0131)
+          x-rules:
+            - BR-0131
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wertpapierorder'
+        "201":
+          description: Order erfasst; status ausgeführt mit ausfuehrungskurs, Depot, Girokonto und Umsatz gebucht (BR-0130, BR-0132), oder status offen (BR-0129)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wertpapierorder'
+        "400":
+          description: "Wie bei der Vorschau, dazu „Die Auftrags-Kennung fehlt.“ (feld auftragsId), wenn auftragsId fehlt, leer oder länger als 64 Zeichen ist (BR-0131)"
+          x-rules:
+            - Wertpapierorder.auftragsId
+            - Wertpapierorder.richtung
+            - Wertpapierorder.orderart
+            - Wertpapierorder.stueck
+            - Wertpapierorder.limit
+            - Wertpapierorder.gueltigBis
+            - Wertpapierorder.handelsplatz
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orderfehler'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "404":
+          description: "„Das Wertpapier gehört nicht zum festen Angebot.“ (feld isin)"
+          x-rules:
+            - BR-0123
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orderfehler'
+        "422":
+          description: Wie bei der Vorschau (BR-0127, BR-0128); es entsteht keine Order
+          x-rules:
+            - BR-0127
+            - BR-0128
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orderfehler'
+      x-use-cases:
+        - UC-031
 components:
   schemas:
     Anmeldedaten:
@@ -2789,3 +2914,135 @@ components:
           format: date-time
         kurs:
           type: number
+    Ordereingabe:
+      type: object
+      required:
+        - isin
+        - richtung
+        - stueck
+        - orderart
+        - handelsplatz
+      properties:
+        isin:
+          type: string
+          minLength: 12
+          maxLength: 12
+          example: DE000QSW4204
+          x-attribute: Wertpapierorder.isin
+          description: ISIN aus dem festen Angebot; Groß- und Kleinschreibung zählen nicht (BR-0123)
+        richtung:
+          type: string
+          enum: [ Kauf, Verkauf ]
+          x-attribute: Wertpapierorder.richtung
+        stueck:
+          type: integer
+          minimum: 1
+          maximum: 10000
+          example: 10
+          x-attribute: Wertpapierorder.stueck
+        orderart:
+          type: string
+          enum: [ Market, Limit ]
+          x-attribute: Wertpapierorder.orderart
+        limit:
+          type: number
+          nullable: true
+          exclusiveMinimum: true
+          minimum: 0
+          multipleOf: 0.01
+          example: 150.00
+          x-attribute: Wertpapierorder.limit
+          description: Pflicht bei orderart Limit, sonst ohne Bedeutung
+        gueltigBis:
+          type: string
+          format: date
+          nullable: true
+          example: "2026-12-31"
+          x-attribute: Wertpapierorder.gueltigBis
+          description: "Kein Pflichtfeld. Nur bei orderart Limit mit Gültigkeit „Bis Datum“; fehlt er oder ist er null, gilt die Order heute. Bei orderart Market ohne Bedeutung, der Dienst setzt den heutigen Tag. Von heute bis 90 Kalendertage nach heute, Frankfurter Zeit"
+        handelsplatz:
+          type: string
+          enum: [ Börse, Direkthandel ]
+          x-attribute: Wertpapierorder.handelsplatz
+    Orderauftrag:
+      allOf:
+        - $ref: '#/components/schemas/Ordereingabe'
+        - type: object
+          required:
+            - auftragsId
+          properties:
+            auftragsId:
+              type: string
+              minLength: 1
+              maxLength: 64
+              example: 3f6c2a91d0b84e17a5c9e2f04b7d1c68
+              x-attribute: Wertpapierorder.auftragsId
+              description: Auftrags-Kennung, von der Seite je Order vergeben (BR-0131)
+    Ordervorschau:
+      type: object
+      x-entity: Wertpapierorder
+      required:
+        - wertpapier
+        - richtung
+        - stueck
+        - orderart
+        - limit
+        - gueltigBis
+        - handelsplatz
+        - kurs
+        - kurswert
+        - provision
+        - handelsplatzentgelt
+        - kosten
+        - gesamtbetrag
+        - verrechnungskonto
+      properties:
+        wertpapier:
+          type: object
+          required: [ name, wkn, isin, art ]
+          properties:
+            name: { type: string }
+            wkn: { type: string, minLength: 6, maxLength: 6 }
+            isin: { type: string, minLength: 12, maxLength: 12 }
+            art: { type: string, enum: [ Aktie, ETF ] }
+        richtung: { type: string, enum: [ Kauf, Verkauf ] }
+        stueck: { type: integer, minimum: 1, maximum: 10000 }
+        orderart: { type: string, enum: [ Market, Limit ] }
+        limit: { type: number, nullable: true, description: bei Market null }
+        gueltigBis: { type: string, format: date, description: "In der Antwort immer belegt: der letzte Tag der Gültigkeit, bei Market und bei Limit ohne Tag der heutige" }
+        handelsplatz: { type: string, enum: [ Börse, Direkthandel ] }
+        kurs: { type: number, description: "Briefkurs (Kauf) oder Geldkurs (Verkauf) des Takts bei Market, das Limit bei Limit (BR-0126)" }
+        kurswert: { type: number, description: Stück mal Kurs (BR-0126) }
+        provision: { type: number, description: "0,25 % des Kurswerts, mindestens 4,90, höchstens 29,90 (BR-0126)" }
+        handelsplatzentgelt: { type: number, description: "Börse 1,50, Direkthandel 0,00 (BR-0126)" }
+        kosten: { type: number, description: Provision plus Handelsplatzentgelt (BR-0126) }
+        gesamtbetrag: { type: number, description: "Kauf Kurswert plus Kosten, Verkauf Kurswert minus Kosten (BR-0126)" }
+        verrechnungskonto: { type: string, description: IBAN des Girokontos der Kundin (BR-0116) }
+    Wertpapierorder:
+      x-entity: Wertpapierorder
+      allOf:
+        - $ref: '#/components/schemas/Ordervorschau'
+        - type: object
+          required:
+            - auftragsId
+            - status
+            - ausfuehrungskurs
+            - erfasstAm
+            - ausgefuehrtAm
+          properties:
+            auftragsId: { type: string, minLength: 1, maxLength: 64 }
+            status: { type: string, enum: [ ausgeführt, offen, abgelaufen, abgelehnt ], description: BR-0129 }
+            ausfuehrungskurs: { type: number, nullable: true, description: "nur bei status ausgeführt; Kurswert, Kosten und Gesamtbetrag gelten dann zu diesem Kurs" }
+            erfasstAm: { type: string, format: date-time }
+            ausgefuehrtAm: { type: string, format: date-time, nullable: true }
+    Orderfehler:
+      type: object
+      required:
+        - fehler
+      properties:
+        fehler:
+          type: string
+          description: Meldung für die Kundin
+        feld:
+          type: string
+          description: Name des Felds, an dem die Seite die Meldung zeigt (stueck, limit, gueltigBis, isin, auftragsId); fehlt bei Richtung, Orderart oder Handelsplatz
