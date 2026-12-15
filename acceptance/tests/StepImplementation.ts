@@ -2031,5 +2031,6 @@ export default class StepImplementation {
     const page = await this.seite();
     await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'Depot', exact: true }).click();
     await page.waitForURL(/\/depot$/);
+    await page.locator('.depot').waitFor();
   }
 }
