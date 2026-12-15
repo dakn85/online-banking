@@ -2085,9 +2085,12 @@ export default class StepImplementation {
       `Gewinn/Verlust gesamt ${gewinnGesamt.toFixed(2)} € ist nicht die Summe der Positionen (${summeGewinn.toFixed(2)} €)`);
   }
 
-  // Rumpf aus dem Designer erzeugt
-  @Step("Das Depot ist ohne Anmeldung nicht erreichbar")
-  public async dasDepotIstOhneAnmeldungNicht(): Promise<void> {
-    throw new Error("Noch nicht implementiert: Das Depot ist ohne Anmeldung nicht erreichbar");
+  /** NFR-001: Ohne Sitzung leitet die Seite Depot auf die Anmeldeseite um. */
+  @Step('Das Depot ist ohne Anmeldung nicht erreichbar')
+  public async depotOhneAnmeldung() {
+    const page = await this.seite();
+    await page.context().clearCookies();
+    await page.goto(`${basisUrl}/depot`, { waitUntil: 'domcontentloaded' });
+    await page.waitForURL(/\/anmelden$/);
   }
 }
