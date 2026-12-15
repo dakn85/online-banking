@@ -2034,9 +2034,23 @@ export default class StepImplementation {
     await page.locator('.depot').waitFor();
   }
 
-  // Rumpf aus dem Designer erzeugt
-  @Step("Die Depotpositionen zeigen die Zeilen <table>")
-  public async dieDepotpositionenZeigenDieZeilen(table: Table): Promise<void> {
-    throw new Error("Noch nicht implementiert: Die Depotpositionen zeigen die Zeilen <table>");
+  /** Das Depot der angemeldeten Kundin; öffnet die Seite, wenn sie woanders steht. */
+  private async depotSeite(): Promise<Page> {
+    const page = await this.seite();
+    if (new URL(page.url()).pathname !== '/depot') await this.depotOeffnen();
+    await page.locator('.depot').waitFor();
+    return page;
+  }
+
+  /** UC-027: die Positionen des Depots mit ihren Stammdaten und dem Bestand. */
+  @Step('Die Depotpositionen zeigen die Zeilen <tabelle>')
+  public async depotpositionenZeigen(tabelle: Table) {
+    const page = await this.depotSeite();
+    const spalten = tabelle.getColumnNames();
+    const erwartet = tabelle.getTableRows().map(z => spalten.map(s => sichtbar(text(z.getCell(s)))));
+    const liste = page.locator('.depot [data-felder]');
+    await liste.waitFor();
+    const ist = await this.listenzeilen(liste, spalten);
+    assert.deepStrictEqual(ist, erwartet, 'Positionen des Depots');
   }
 }
