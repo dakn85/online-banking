@@ -518,9 +518,12 @@ dialog::backdrop { background: rgba(10, 30, 26, .38); backdrop-filter: blur(2px)
 .depot__liste .liste { padding: 4px 6px 6px; }
 .position {
   display: grid; align-items: center; gap: 14px; padding: 12px; border-radius: 12px;
-  grid-template-columns: 42px minmax(200px, 2.4fr) minmax(56px, .6fr) repeat(3, minmax(96px, 1fr)) minmax(80px, .8fr) minmax(112px, 1.1fr);
+  grid-template-columns: 42px minmax(200px, 2.4fr) minmax(56px, .6fr) repeat(3, minmax(96px, 1fr)) minmax(80px, .8fr) minmax(112px, 1.1fr) 104px;
 }
 .liste .position:hover { background: var(--flaeche-2); }
+.liste .position[data-ziel] { cursor: pointer; }
+.position__oeffnen { justify-self: end; }
+.position__oeffnen .symbol { width: 16px; height: 16px; }
 .position--kopf { padding: 12px 18px 10px; font-size: 13px; font-weight: 500; color: var(--tinte-3); background: var(--flaeche-2); border-bottom: 1px solid var(--linie); border-radius: 0; }
 .position--kopf span:nth-child(n+3) { text-align: right; }
 .position__symbol { font-size: 13px; }
@@ -544,7 +547,7 @@ dialog::backdrop { background: rgba(10, 30, 26, .38); backdrop-filter: blur(2px)
   .position { grid-template-columns: 42px minmax(0, 1fr) repeat(3, auto); }
   .position--kopf { display: none; }
   .position__wert small { display: block; }
-  .position__wert--stueck, .position__wert:nth-child(4) { display: none; }
+  .position__wert--stueck, .position__wert:nth-child(4), .position__oeffnen { display: none; }
   .position__wert--gv { grid-column: 3 / -1; grid-row: 2; display: flex; justify-content: flex-end; align-items: baseline; gap: 8px; }
   .position__wert--gv small { margin-right: auto; }
 }
