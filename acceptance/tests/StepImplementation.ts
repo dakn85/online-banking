@@ -2084,4 +2084,10 @@ export default class StepImplementation {
     assert.ok(Math.abs(gewinnGesamt - summeGewinn) <= 0.02,
       `Gewinn/Verlust gesamt ${gewinnGesamt.toFixed(2)} € ist nicht die Summe der Positionen (${summeGewinn.toFixed(2)} €)`);
   }
+
+  // Rumpf aus dem Designer erzeugt
+  @Step("Das Depot ist ohne Anmeldung nicht erreichbar")
+  public async dasDepotIstOhneAnmeldungNicht(): Promise<void> {
+    throw new Error("Noch nicht implementiert: Das Depot ist ohne Anmeldung nicht erreichbar");
+  }
 }
