@@ -2053,4 +2053,10 @@ export default class StepImplementation {
     const ist = await this.listenzeilen(liste, spalten);
     assert.deepStrictEqual(ist, erwartet, 'Positionen des Depots');
   }
+
+  // Rumpf aus dem Designer erzeugt
+  @Step("Der Depotwert und der Gewinn/Verlust gesamt entsprechen den Summen der Positionen")
+  public async derDepotwertUndDerGewinnVerlust(): Promise<void> {
+    throw new Error("Noch nicht implementiert: Der Depotwert und der Gewinn/Verlust gesamt entsprechen den Summen der Positionen");
+  }
 }
