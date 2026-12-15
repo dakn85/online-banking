@@ -14,9 +14,12 @@
   /** Die Felder je Position, wie die Maske sie nennt; data-feld trägt genau den angezeigten Text. */
   const FELDER = 'Wertpapier|Art|WKN|ISIN|Stück|Einstandskurs|Aktueller Kurs|Kurswert|Veränderung heute|Gewinn/Verlust in Euro|Gewinn/Verlust in Prozent';
 
+  /** Das Wertpapierdetail einer Position, wie es die Wertpapiersuche öffnet (UC-030). */
+  const detail = isin => `/wertpapier?isin=${encodeURIComponent(isin)}`;
+
   function positionszeile(p) {
     const w = p.wertpapier;
-    return `<li data-zeile data-isin="${html(w.isin)}"><div class="position">
+    return `<li data-zeile data-isin="${html(w.isin)}"><div class="position" data-ziel="${detail(w.isin)}">
       <span class="zeile__symbol position__symbol position__symbol--${w.art === 'ETF' ? 'etf' : 'aktie'}" aria-hidden="true">${html(Aventa.kuerzel(w.name))}</span>
       <div class="position__papier">
         <span class="zeile__titel" data-feld="Wertpapier">${html(w.name)}</span>
@@ -32,6 +35,7 @@
       <div class="position__wert position__wert--gv"><small>Gewinn/Verlust</small>
         <span class="zahl ${richtung(p.gewinnVerlustEuro)}" data-feld="Gewinn/Verlust in Euro">${euroPlus(p.gewinnVerlustEuro)}</span>
         <span class="zahl position__klein ${richtung(p.gewinnVerlustProzent)}" data-feld="Gewinn/Verlust in Prozent">${prozent(p.gewinnVerlustProzent)}</span></div>
+      <a class="knopf knopf--klein knopf--still position__oeffnen" href="${detail(w.isin)}" aria-label="${html(w.name)} öffnen">Öffnen${Aventa.symbol('weiter', 16)}</a>
     </div></li>`;
   }
 
@@ -70,7 +74,7 @@
     }
     return `<div class="flaeche depot__liste">
       <div class="position position--kopf" aria-hidden="true">
-        <span></span><span>Wertpapier</span><span>Stück</span><span>Einstandskurs</span><span>Aktueller Kurs</span><span>Kurswert</span><span>Heute</span><span>Gewinn/Verlust</span>
+        <span></span><span>Wertpapier</span><span>Stück</span><span>Einstandskurs</span><span>Aktueller Kurs</span><span>Kurswert</span><span>Heute</span><span>Gewinn/Verlust</span><span></span>
       </div>
       <ul class="liste" aria-label="Positionen des Wertpapierdepots" data-felder="${FELDER}">${depot.positionen.map(positionszeile).join('')}</ul>
     </div>`;
@@ -128,6 +132,11 @@
     async zeigen(flaeche) {
       let depot = await Aventa.api('/api/depot');
       darstellen(flaeche, depot);
+      // UC-027 A3: die ganze Zeile einer Position öffnet ihr Wertpapierdetail wie „Öffnen“, so wie ein Treffer der Suche.
+      flaeche.addEventListener('click', e => {
+        const zeile = e.target.closest('.position[data-ziel]');
+        if (zeile && !e.target.closest('a')) location.href = zeile.dataset.ziel;
+      });
       // UC-027 Schritt 7: solange die Seite offen ist, im Takt neu abrufen. Eine verpasste Antwort lässt den letzten Stand stehen;
       // ohne Sitzung (401) leitet Aventa.api zur Anmeldung (A1). Im Hintergrund wartet der Abruf, bis die Seite wieder sichtbar ist.
       const takt = async () => {
