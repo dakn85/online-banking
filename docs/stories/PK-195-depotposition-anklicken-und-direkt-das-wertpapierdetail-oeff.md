@@ -21,12 +21,6 @@ Tastatur- oder Screenreader-Bedienung der Zeile: Nicht ausdrücklich gefordert; 
 | UC-027 Wertpapierdepot ansehen | Geändert | Schritt 5 geändert, A3 neu: Position anklicken und ins Wertpapierdetail wechseln |
 | UC-030 Wertpapierdetail ansehen | Geändert | Schritt 1 geändert |
 
-## Akzeptanztests
-
-- `acceptance/specs/depot.spec`: Das Depot ist ohne Anmeldung nicht erreichbar
-- `acceptance/specs/depot.spec`: Die Zeile einer Depotposition öffnet das Wertpapierdetail ihres Wertpapiers
-- `acceptance/specs/wertpapier.spec`: Das Wertpapierdetail ist ohne Anmeldung nicht erreichbar
-
 ## Aufgaben für die Umsetzung
 
 - [ ] Depot: Aktion Öffnen neu
@@ -41,4 +35,4 @@ Tastatur- oder Screenreader-Bedienung der Zeile: Nicht ausdrücklich gefordert; 
 
 - Wenn das Wertpapierdetail aus dem Depot geöffnet wurde: Wohin führt der Weg von dort zurück?
   **Antwort:** Wie heute: Der Knopf „Wertpapiersuche“ bleibt und führt zur Wertpapiersuche, auch wenn das Detail aus dem Depot geöffnet wurde; UC-030 und die Maske Wertpapier bleiben unverändert.
-  _→ eingearbeitet in UC-027, depot, UC-030_
+  _→ eingearbeitet in UC-027, depot, UC-030 · 54f8cf7_
