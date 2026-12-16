@@ -1,0 +1,57 @@
+{
+  "kind": "probe",
+  "triedAt": "2026-12-13T16:13:37.217Z",
+  "environment": "default",
+  "sentBy": "Testautor",
+  "request": {
+    "method": "GET",
+    "url": "http://online-banking.online-banking:8080/api/konten",
+    "headers": {
+      "Cookie": "[REDACTED]"
+    },
+    "template": "${BANKING_URL}/api/konten"
+  },
+  "response": {
+    "status": 200,
+    "statusText": "OK",
+    "ms": 10,
+    "headers": {
+      "connection": "keep-alive",
+      "content-length": "215",
+      "content-type": "application/json; charset=utf-8",
+      "date": "Sun, 13 Dec 2026 16:13:37 GMT",
+      "etag": "W/\"d7-ogKv0d+7x0ObMDLxpZ/stXQf+u8\"",
+      "keep-alive": "timeout=5",
+      "x-powered-by": "Express"
+    },
+    "contentType": "application/json; charset=utf-8",
+    "body": "{\"gesamtvermoegen\":10000,\"konten\":[{\"kontoname\":\"Girokonto\",\"art\":\"Girokonto\",\"iban\":\"DE88500105179900000001\",\"saldo\":10000,\"waehrung\":\"EUR\",\"dispositionsrahmen\":1000,\"eigenerName\":null,\"verfuegbarerBetrag\":11000}]}"
+  },
+  "signIn": {
+    "request": {
+      "method": "POST",
+      "url": "http://online-banking.online-banking:8080/api/anmeldung",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": "{\"kennung\":\"lasttest-001\",\"pin\":\"[REDACTED]\"}"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "24",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Sun, 13 Dec 2026 16:13:37 GMT",
+        "etag": "W/\"18-4NtoxITcAiGu8KJNx/U8x3E9WMw\"",
+        "keep-alive": "timeout=5",
+        "set-cookie": "[REDACTED]",
+        "x-powered-by": "Express"
+      },
+      "contentType": "application/json; charset=utf-8"
+    }
+  },
+  "notes": [
+    "Angemeldet über POST /api/anmeldung (200); mitgenommen: ein Cookie."
+  ]
+}
