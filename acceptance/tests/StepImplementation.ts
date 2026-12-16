@@ -2022,4 +2022,75 @@ export default class StepImplementation {
     assert.strictEqual(nachricht.absender, text(absender), 'Absender der neuesten Nachricht');
     assert.strictEqual(nachricht.versendetAm, this.datum(tag), 'versendetAm der neuesten Nachricht');
   }
+
+  /* ---------------------------------------------------------------- UC-027 Wertpapierdepot */
+
+  /** UC-027 Schritt 1: „Depot“ in der Seitenleiste unter „Wertpapiere“. */
+  @Step('Die Kundin öffnet das Depot')
+  public async depotOeffnen() {
+    const page = await this.seite();
+    await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'Depot', exact: true }).click();
+    await page.waitForURL(/\/depot$/);
+    await page.locator('.depot').waitFor();
+  }
+
+  /** Das Depot der angemeldeten Kundin; öffnet die Seite, wenn sie woanders steht. */
+  private async depotSeite(): Promise<Page> {
+    const page = await this.seite();
+    if (new URL(page.url()).pathname !== '/depot') await this.depotOeffnen();
+    await page.locator('.depot').waitFor();
+    return page;
+  }
+
+  /** UC-027: die Positionen des Depots mit ihren Stammdaten und dem Bestand. */
+  @Step('Die Depotpositionen zeigen die Zeilen <tabelle>')
+  public async depotpositionenZeigen(tabelle: Table) {
+    const page = await this.depotSeite();
+    const spalten = tabelle.getColumnNames();
+    const erwartet = tabelle.getTableRows().map(z => spalten.map(s => sichtbar(text(z.getCell(s)))));
+    const liste = page.locator('.depot [data-felder]');
+    await liste.waitFor();
+    const ist = await this.listenzeilen(liste, spalten);
+    assert.deepStrictEqual(ist, erwartet, 'Positionen des Depots');
+  }
+
+  /** BR-0118: Depotwert und Gewinn/Verlust gesamt sind aus den Positionen gebildet. Karte und Positionsliste werden in einem
+      Schnappschuss gelesen, weil sich die Demo-Kurse im Takt von 5 Sekunden bewegen. */
+  @Step('Der Depotwert und der Gewinn/Verlust gesamt entsprechen den Summen der Positionen')
+  public async depotSummen() {
+    const page = await this.depotSeite();
+    const bild = await page.locator('.depot').evaluate(depot => {
+      const liste = depot.querySelector('[data-felder]');
+      const zeilen = [...(liste?.querySelectorAll('[data-zeile]') ?? [])].map(z => {
+        const felder: Record<string, string> = {};
+        z.querySelectorAll<HTMLElement>('[data-feld]').forEach(e => { felder[e.dataset.feld ?? ''] = e.innerText; });
+        return felder;
+      });
+      return { karte: (depot.querySelector('.depotkarte') as HTMLElement | null)?.innerText ?? '', zeilen };
+    });
+    assert.ok(bild.zeilen.length > 0, 'Das Depot zeigt keine Position');
+    const karte = sichtbar(bild.karte);
+    const betrag = (name: string) => {
+      const treffer = karte.match(new RegExp(`${name}\\s+([-+]?[\\d.]+,\\d{2})\\s*€`));
+      assert.ok(treffer, `„${name}“ steht nicht in der Depotkarte: ${karte.replace(/\s+/g, ' ')}`);
+      return euroZahl(treffer![1]);
+    };
+    const depotwert = betrag('Depotwert');
+    const gewinnGesamt = betrag('Gewinn/Verlust gesamt');
+    const summeKurswert = bild.zeilen.reduce((s, z) => s + euroZahl(sichtbar(z['Kurswert'] ?? '0')), 0);
+    const summeGewinn = bild.zeilen.reduce((s, z) => s + euroZahl(sichtbar(z['Gewinn/Verlust in Euro'] ?? '0')), 0);
+    assert.ok(Math.abs(depotwert - summeKurswert) <= 0.01,
+      `Depotwert ${depotwert.toFixed(2)} € ist nicht die Summe der Kurswerte (${summeKurswert.toFixed(2)} €)`);
+    assert.ok(Math.abs(gewinnGesamt - summeGewinn) <= 0.02,
+      `Gewinn/Verlust gesamt ${gewinnGesamt.toFixed(2)} € ist nicht die Summe der Positionen (${summeGewinn.toFixed(2)} €)`);
+  }
+
+  /** NFR-001: Ohne Sitzung leitet die Seite Depot auf die Anmeldeseite um. */
+  @Step('Das Depot ist ohne Anmeldung nicht erreichbar')
+  public async depotOhneAnmeldung() {
+    const page = await this.seite();
+    await page.context().clearCookies();
+    await page.goto(`${basisUrl}/depot`, { waitUntil: 'domcontentloaded' });
+    await page.waitForURL(/\/anmelden$/);
+  }
 }
