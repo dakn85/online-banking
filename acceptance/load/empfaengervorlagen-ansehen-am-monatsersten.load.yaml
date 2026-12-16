@@ -1,0 +1,32 @@
+# Lastprofil „Empfängervorlagen ansehen am Monatsersten“ (PK-117).
+# Ablauf, Form der Anfragen, Lastmodell und Randbedingungen stehen im Steckbrief
+# (load/kontext/steckbrief.yaml, 4 von 4 geklärt). Die Simulation daneben führt sie aus:
+#   POST /api/anmeldung → GET /api/empfaengervorlagen
+# 40 gleichzeitige Nutzerinnen, 5 min halten (geschlossenes Modell).
+#
+# Antwortzeit-Ziel: „unter einer Sekunde“ aus dem Steckbrief. Die Simulation
+# prüft das als p95 < 1000 ms je benanntem Request und höchstens 1 %
+# Fehlantworten. Keine der Qualitätsanforderungen des Systems nennt diese beiden
+# Operations (NFR-003 gilt für GET /api/konten, PUT /api/konten/{iban}/name und
+# POST /api/ueberweisungen), deshalb trägt das Profil keine NFR-Messung, sondern
+# die Zielwerte des Steckbriefs.
+
+title: Empfängervorlagen ansehen am Monatsersten
+tool: gatling
+simulation: load.EmpfaengervorlagenAnsehenAmMonatserstenSimulation
+dir: load/gatling
+
+# Namen der Requests in der Simulation, je gemessener Operation (Gatling
+# benennt Requests frei; so ordnet die Plattform Messungen den Operations zu).
+names:
+  "POST /api/anmeldung": [POST /api/anmeldung]
+  "GET /api/empfaengervorlagen": [GET /api/empfaengervorlagen]
+
+# Zielwerte aus dem Steckbrief: p95 der Antwortzeit unter 1000 ms je Operation.
+measures:
+  - request: POST /api/anmeldung
+    metric: p95
+    limit: 1000
+  - request: GET /api/empfaengervorlagen
+    metric: p95
+    limit: 1000
