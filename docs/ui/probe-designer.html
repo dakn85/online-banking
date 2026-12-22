@@ -1,4 +1,43 @@
-<!-- maske: {"title":"Probe Designer","useCases":[]} -->
+<!-- maske: {
+  "title": "Probe Designer",
+  "useCases": [],
+  "fields": [
+    {"name":"dauerauftrag-zum-aendern","label":"Dauerauftrag zum Ändern","kind":"text","attribute":"Dauerauftrag.dauerauftragId","rules":{"required":true}},
+    {"name":"eigener-name","label":"Eigener Name","kind":"text","attribute":"Konto.eigenerName"},
+    {"name":"auftraggeber-iban","label":"Auftraggeber Iban","kind":"text","attribute":"Dauerauftrag.auftraggeberIban","rules":{"required":true}},
+    {"name":"empfaenger","label":"Empfänger","kind":"text","attribute":"Dauerauftrag.empfaenger","rules":{"required":true}},
+    {"name":"iban","label":"IBAN","kind":"text","attribute":"Dauerauftrag.empfaengerIban","rules":{"required":true}},
+    {"name":"betrag","label":"Betrag","kind":"betrag","attribute":"Dauerauftrag.betrag","rules":{"required":true}},
+    {"name":"waehrung","label":"Waehrung","kind":"auswahl","attribute":"Dauerauftrag.waehrung","rules":{"required":true,"values":["EUR"]}},
+    {"name":"zweck","label":"Zweck","kind":"text","attribute":"Dauerauftrag.verwendungszweck","rules":{"required":true}},
+    {"name":"turnus","label":"Turnus","kind":"auswahl","attribute":"Dauerauftrag.turnus","rules":{"required":true,"values":["monatlich","vierteljährlich","jährlich"]}},
+    {"name":"erster-ausfuehrungstag","label":"Erster Ausführungstag","kind":"datum","attribute":"Dauerauftrag.ersterAusfuehrungstag","rules":{"required":true}},
+    {"name":"enddatum","label":"Enddatum","kind":"datum","attribute":"Dauerauftrag.enddatum"},
+    {"name":"saldo","label":"Saldo","kind":"betrag","attribute":"Konto.saldo","rules":{"required":true}}
+  ],
+  "actions": [
+    {"label":"Speichern"},
+    {"label":"Abbrechen"}
+  ]
+} -->
 <header data-wf="kopf">
   <h1>Probe Designer</h1>
 </header>
+<form data-wf="formular">
+  <label data-wf="feld"><span>Dauerauftrag zum Ändern</span><input required></label>
+  <label data-wf="feld"><span>Eigener Name</span><input></label>
+  <label data-wf="feld"><span>Auftraggeber Iban</span><input required></label>
+  <label data-wf="feld"><span>Empfänger</span><input required></label>
+  <label data-wf="feld"><span>IBAN</span><input required></label>
+  <label data-wf="feld"><span>Betrag</span><input type="number" step="0.01" required></label>
+  <label data-wf="feld"><span>Waehrung</span><select required><option>EUR</option></select></label>
+  <label data-wf="feld"><span>Zweck</span><input required></label>
+  <label data-wf="feld"><span>Turnus</span><select required><option>monatlich</option><option>vierteljährlich</option><option>jährlich</option></select></label>
+  <label data-wf="feld"><span>Erster Ausführungstag</span><input type="date" required></label>
+  <label data-wf="feld"><span>Enddatum</span><input type="date"></label>
+  <label data-wf="feld"><span>Saldo</span><input type="number" step="0.01" required></label>
+  <div data-wf="aktionen">
+    <button data-wf="primaer">Speichern</button>
+    <button>Abbrechen</button>
+  </div>
+</form>
