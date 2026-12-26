@@ -40,10 +40,10 @@
 
 ### A2: Abmelden ohne gültige Sitzung
 
-**Auslöser:** Die Kundin wählt „Abmelden“, während keine gültige Sitzung mehr besteht, etwa weil sie sich in einem anderen Fenster schon abgemeldet hat. (Schritt 7).  
+**Auslöser:** Die Kundin wählt „Abmelden“, während keine gültige Sitzung mehr besteht, etwa weil sie sich in einem anderen Fenster schon abgemeldet hat (BR-0134). (Schritt 7).  
 **Ablauf:**
 
-1. Der Dienst antwortet auf POST /api/abmeldung auch ohne oder mit abgelaufener Sitzung mit Status 204 und ändert nichts.
+1. Der Dienst antwortet auf POST /api/abmeldung auch ohne oder mit abgelaufener Sitzung mit Status 204 und ändert nichts (BR-0134).
 2. Das System zeigt die Anmeldeseite.
 
 **Danach:** Ende
