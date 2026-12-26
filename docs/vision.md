@@ -35,6 +35,7 @@ Online-Banking der Aventa Bank für Privatkunden. Die Kundin meldet sich mit Ken
 | Z-19 | Wertpapiere im festen Angebot finden | Anteil der Suchvorgänge in der Wertpapiersuche, deren Treffer die Maske Wertpapiersuche nach Name sortiert mit Name, Art, WKN, ISIN, aktuellem Kurs und Veränderung heute in Prozent zeigt | 100 % |
 | Z-20 | Wertpapierdetail mit Kursverlauf und eigenem Bestand einsehen | Anteil der Wertpapierdetails, die die Maske Wertpapierdetail mit Kurs, Veränderung heute, Geld- und Briefkurs, Tageshoch, Tagestief, dem Kursverlauf über 1 Tag, 1 Woche, 1 Monat und 1 Jahr und dem eigenen Bestand zeigen | 100 % |
 | Z-21 | Wertpapierorder selbst erfassen und bestätigen | Anteil der Bestätigungen einer Kauf- oder Verkaufsorder zu einem Wertpapier des festen Angebots, die der Dienst erfasst und genau einmal ausführt oder offen anlegt | 100 % |
+| Z-22 | Nur die angemeldete Kundin sieht ihre Konten | Anteil der Aufrufe von Konten und Umsätzen ohne gültige Sitzung, die auf die Anmeldeseite umgeleitet beziehungsweise mit 401 beantwortet werden | 100 % |
 
 ## Abgrenzung
 
