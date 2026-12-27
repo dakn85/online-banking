@@ -2,7 +2,8 @@ import express from 'express';
 import { join } from 'node:path';
 import { Datenfehler, NAME_LEER, Namensfehler, eigenenNamenSetzen, finanzstatus, kontoMitIban } from './konten';
 import { kundeMitKennung } from './kunden';
-import { Ablehnung, ausfuehren, vormerken, vorgemerkteAuftraege, vorgemerktenLoeschen } from './ueberweisung';
+import { Ablehnung, IBAN_FEHLER, ausfuehren, ibanGueltig, ibanNormal, vormerken, vorgemerkteAuftraege, vorgemerktenLoeschen } from './ueberweisung';
+import { namensabgleich } from './namensabgleich';
 import { Abfragefehler, EXPORT_LEER, ausgabenanalyse, csvAus, filterAus, monatPruefen, seiteAus, trefferseite, umsaetzeVon } from './umsaetze';
 import { Monatsfehler, auszugAus, monatPruefen as auszugMonatPruefen, pdfAus } from './kontoauszug';
 import { Rueckgabefehler, zurueckgeben } from './lastschrift';
@@ -151,6 +152,15 @@ app.post('/api/ueberweisungen', nurAngemeldet('api'), asynchron(async (req, res)
     if (!(fehler instanceof Ablehnung)) throw fehler;
     res.status(fehler.status).json({ fehler: fehler.message });
   }
+}));
+
+// UC-002 Schritt 4, BR-0138: Namensabgleich vor dem Freigeben; liest nur. Die IBAN prüft er zuerst (BR-0003).
+app.get('/api/ueberweisungen/namensabgleich', nurAngemeldet('api'), asynchron(async (req, res) => {
+  const { empfaenger, empfaengerIban } = req.query;
+  if (typeof empfaengerIban !== 'string' || !ibanGueltig(empfaengerIban)) return res.status(400).json({ fehler: IBAN_FEHLER });
+  const name = typeof empfaenger === 'string' ? empfaenger.trim() : '';
+  if (!name || name.length > 70) return res.status(400).json({ fehler: 'Der Name des Empfängers fehlt oder ist länger als 70 Zeichen.' });
+  res.json({ namensabgleich: await namensabgleich(name, ibanNormal(empfaengerIban)) });
 }));
 
 // UC-002 A9: Terminüberweisung vormerken, genau einmal je Auftrags-Kennung (BR-0005, BR-0079); bucht nichts.

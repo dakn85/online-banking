@@ -22,7 +22,7 @@ paths:
       x-use-cases: [ UC-001 ]
   /api/ueberweisungen:
     post:
-      description: "Legt den Überweisungsauftrag an und führt ihn genau einmal aus. Die IBAN des Empfängers muss gültig sein und zu einem SEPA-Land gehören, der Betrag muss mindestens 0,10 Euro betragen und darf den verfügbaren Betrag des Girokontos nicht übersteigen; der Betrag zusammen mit den am laufenden UTC-Tag des Ausführungszeitpunkts (erfasstAm) ausgeführten Überweisungen der Kundin darf ihr Tageslimit nicht übersteigen (BR-0070, auch bei einem Tageslimit von 0,00 Euro; eine Summe genau in Höhe des Limits ist zulässig); sonst wird nichts gebucht. Prüfreihenfolge: IBAN, verfügbarer Betrag (BR-0004), Tageslimit; bei mehreren Verletzungen gilt die Meldung der zuerst verletzten. Übersteigt der Betrag zugleich den verfügbaren Betrag und das Tageslimit, antwortet der Dienst allein mit der Meldung zu BR-0004. Das Tageslimit gilt auch für die Lastkunden im Testbetrieb; ihre Ausgänge des Tages hängen nicht am Fenster der jüngsten 200 auftragsIds. Das Auftraggeberkonto ist ein Girokonto der angemeldeten Kundin. Eine wiederholte Bestätigung mit derselben auftragsId einer bereits ausgeführten sofortigen Überweisung bucht nicht erneut (200). Ist die auftragsId der Kundin schon für eine Terminüberweisung verwendet worden (vorgemerkt oder gelöscht), wird mit 422 und dem Text „Diese Auftrags-Kennung wurde bereits verwendet.“ abgelehnt und nichts gebucht. Die auftragsId gilt je Kundin, dieselbe Kennung einer anderen Kundin ist ein eigener Auftrag. Lastkunden im Testbetrieb: Der Dienst merkt sich je Kundin nur die jüngsten 200 auftragsIds. Beträge in Euro."
+      description: "Legt den Überweisungsauftrag an und führt ihn genau einmal aus. Die IBAN des Empfängers muss gültig sein und zu einem SEPA-Land gehören, der Betrag muss mindestens 0,10 Euro betragen und darf den verfügbaren Betrag des Girokontos nicht übersteigen; der Betrag zusammen mit den am laufenden UTC-Tag des Ausführungszeitpunkts (erfasstAm) ausgeführten Überweisungen der Kundin darf ihr Tageslimit nicht übersteigen (BR-0070, auch bei einem Tageslimit von 0,00 Euro; eine Summe genau in Höhe des Limits ist zulässig); sonst wird nichts gebucht. Prüfreihenfolge: IBAN, verfügbarer Betrag (BR-0004), Tageslimit; bei mehreren Verletzungen gilt die Meldung der zuerst verletzten. Übersteigt der Betrag zugleich den verfügbaren Betrag und das Tageslimit, antwortet der Dienst allein mit der Meldung zu BR-0004. Das Tageslimit gilt auch für die Lastkunden im Testbetrieb; ihre Ausgänge des Tages hängen nicht am Fenster der jüngsten 200 auftragsIds. Das Auftraggeberkonto ist ein Girokonto der angemeldeten Kundin. Eine wiederholte Bestätigung mit derselben auftragsId einer bereits ausgeführten sofortigen Überweisung bucht nicht erneut (200). Ist die auftragsId der Kundin schon für eine Terminüberweisung verwendet worden (vorgemerkt oder gelöscht), wird mit 422 und dem Text „Diese Auftrags-Kennung wurde bereits verwendet.“ abgelehnt und nichts gebucht. Die auftragsId gilt je Kundin, dieselbe Kennung einer anderen Kundin ist ein eigener Auftrag. Lastkunden im Testbetrieb: Der Dienst merkt sich je Kundin nur die jüngsten 200 auftragsIds. Beträge in Euro. Der Dienst ermittelt beim Bestätigen außerdem den Namensabgleich des Empfängernamens zur IBAN erneut (BR-0138) und gibt das Ergebnis als namensabgleich in der Antwort zurück; der Hinweis bei fehlender Übereinstimmung blockiert die Ausführung nicht und ändert weder Status noch Buchung (BR-0138)."
       operationId: ueberweisungAusfuehren
       requestBody:
         content: { application/json: { schema: { $ref: '#/components/schemas/Ueberweisungsauftrag' } } }
@@ -33,7 +33,7 @@ paths:
           description: Auftrag mit dieser auftragsId war bereits ausgeführt; keine weitere Buchung, keine erneute Tageslimitprüfung
         "201":
           content: { application/json: { schema: { $ref: '#/components/schemas/Ueberweisung' } } }
-          description: "Auftrag ausgeführt, Saldo des Girokontos gemindert"
+          description: "Auftrag ausgeführt, Saldo des Girokontos gemindert; namensabgleich nennt das Ergebnis des Namensabgleichs beim Bestätigen"
         "400":
           content: { application/json: { schema: { $ref: '#/components/schemas/Fehler' } } }
           description: "IBAN ungültig oder gehört zu keinem SEPA-Land, oder Betrag kleiner als 0,10 Euro"
@@ -1836,6 +1836,54 @@ paths:
                 $ref: '#/components/schemas/Orderfehler'
       x-use-cases:
         - UC-031
+  /api/ueberweisungen/namensabgleich:
+    get:
+      summary: Namensabgleich des Empfängernamens zur IBAN
+      description: Vergleicht den eingegebenen Empfängernamen mit dem Inhabernamen der eingegebenen IBAN des Empfängers (BR-0138). Der Dienst führt ein Demo-Inhaberverzeichnis mit den Konten der Demo-Kundinnen und festen Demo-Empfängern; steht die IBAN nicht im Verzeichnis, antwortet er mit keine_pruefung_moeglich. Zwei Namen passen, wenn sie ohne Beachtung der Groß-/Kleinschreibung und ohne führende und folgende Leerzeichen gleich sind. Der Vergleich läuft nur bei gültiger IBAN (BR-0003); sonst antwortet der Dienst mit 400 und der Meldung „Die IBAN ist ungültig oder gehört zu keinem SEPA-Land.“. Das Ergebnis blockiert keine Freigabe (BR-0138) und ändert weder Status noch Buchung eines Auftrags.
+      operationId: namensabgleichAbrufen
+      tags:
+        - Überweisung
+      x-use-cases:
+        - UC-002
+      parameters:
+        - name: empfaenger
+          in: query
+          required: true
+          description: Eingegebener Name des Empfängers
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 70
+        - name: empfaengerIban
+          in: query
+          required: true
+          description: IBAN des Empfängers; Länderkennzeichen muss in der SEPA-Länderliste stehen
+          schema:
+            type: string
+            minLength: 15
+            maxLength: 34
+      responses:
+        "200":
+          description: Ergebnis des Namensabgleichs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Namensabgleich'
+        "400":
+          description: IBAN ungültig oder gehört zu keinem SEPA-Land, oder Name des Empfängers fehlt oder ist länger als 70 Zeichen
+          x-rules:
+            - Überweisung.empfaenger
+            - Überweisung.empfaengerIban
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
   /api/version:
     get:
       summary: Im Code vorhanden (src/main.ts:287)
@@ -1949,14 +1997,21 @@ components:
       properties:
         auftragsId:
           type: string
+          minLength: 1
+          maxLength: 36
         auftraggeberIban:
           type: string
         betrag:
           type: number
+          minimum: 0.1
         empfaenger:
           type: string
+          minLength: 1
+          maxLength: 70
         empfaengerIban:
           type: string
+          minLength: 15
+          maxLength: 34
         erfasstAm:
           format: date-time
           type: string
@@ -1966,16 +2021,26 @@ components:
           type: string
         verwendungszweck:
           type: string
+          minLength: 1
+          maxLength: 140
         waehrung:
           enum:
             - EUR
           type: string
+        namensabgleich:
+          type: string
+          enum:
+            - passt
+            - passt_nicht
+            - keine_pruefung_moeglich
+          description: Ergebnis des Namensabgleichs, vom Dienst beim Bestätigen ermittelt
       required:
         - auftragsId
         - betrag
         - waehrung
         - status
         - erfasstAm
+        - namensabgleich
       type: object
       x-entity: Überweisung
     Ueberweisungsauftrag:
@@ -3035,3 +3100,15 @@ components:
         feld:
           type: string
           description: Name des Felds, an dem die Seite die Meldung zeigt (stueck, limit, gueltigBis, isin, auftragsId); fehlt bei Richtung, Orderart oder Handelsplatz
+    Namensabgleich:
+      type: object
+      required:
+        - namensabgleich
+      properties:
+        namensabgleich:
+          type: string
+          enum:
+            - passt
+            - passt_nicht
+            - keine_pruefung_moeglich
+          description: Ergebnis des Namensabgleichs des Empfängernamens zur IBAN
