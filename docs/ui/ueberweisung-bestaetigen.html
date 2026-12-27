@@ -7,8 +7,7 @@
     {"name":"empfaengerIban","label":"IBAN des Empfängers","kind":"anzeige","attribute":"Überweisung.empfaengerIban"},
     {"name":"betrag","label":"Betrag in Euro","kind":"anzeige","attribute":"Überweisung.betrag"},
     {"name":"verwendungszweck","label":"Verwendungszweck","kind":"anzeige","attribute":"Überweisung.verwendungszweck"},
-    {"name":"ausfuehrungstag","label":"Ausführungstag","kind":"anzeige","attribute":"Überweisung.ausfuehrungstag"},
-    {"name":"namensabgleich","label":"Namensabgleich","kind":"anzeige","attribute":"Überweisung.namensabgleich"}
+    {"name":"ausfuehrungstag","label":"Ausführungstag","kind":"anzeige","attribute":"Überweisung.ausfuehrungstag"}
   ],
   "actions": [
     {"label":"Bestätigen","useCase":"UC-002","operation":"POST /api/ueberweisungen","screen":"finanzstatus"},
@@ -30,10 +29,7 @@
       <div><dt>IBAN des Empfängers</dt><dd>DE02 5001 0517 5407 3249 11</dd></div>
       <div><dt>Verwendungszweck</dt><dd>Rechnung 4711</dd></div>
       <div><dt>Ausführungstag</dt><dd>24.12.2026</dd></div>
-      <div><dt>Namensabgleich</dt><dd>Der Name passt zur IBAN des Empfängers.</dd></div>
     </dl>
-    <p data-wf="meldung" role="alert">Der Name passt nicht zur IBAN des Empfängers.</p>
-    <p data-wf="meldung" role="status">Der Name konnte nicht gegen die IBAN geprüft werden.</p>
     <div data-wf="aktionen"><button>Abbrechen</button><button data-wf="primaer">Bestätigen</button></div>
   </section>
   <div data-wf="hauptwert" data-verlauf="tief" data-muster="linien" data-erscheinen="zoomen">

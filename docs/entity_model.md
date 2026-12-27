@@ -87,7 +87,6 @@ Ein einmaliger Überweisungsauftrag von einem Girokonto, wie ihn die Überweisun
 | status | Stand des Auftrags: ausgefuehrt nach der Ausführung, vorgemerkt bei einer Terminüberweisung | String |  | Pflicht; Werte ausgefuehrt, vorgemerkt; Beispiel ausgefuehrt |
 | erfasstAm | Zeitpunkt der Ausführung, bei einem vorgemerkten Auftrag der Zeitpunkt der Vormerkung | DateTime |  | Pflicht; Beispiel 2026-02-14T10:15:00Z |
 | ausfuehrungstag | Kalendertag, an dem eine Terminüberweisung ausgeführt werden soll; nur bei einem vorgemerkten Auftrag belegt | Date |  | Pflicht bei Status vorgemerkt; nur bei Status vorgemerkt; Anzeigeformat TT.MM.JJJJ; Beispiel 2026-12-24 |
-| namensabgleich | Ergebnis des Namensabgleichs zwischen Empfängername und IBAN des Empfängers, das der Dienst beim Bestätigen einer sofortigen Überweisung ermittelt; bei einer Terminüberweisung fehlt das Attribut | String |  | Pflicht bei einer sofortigen Überweisung; Werte passt, passtNicht, keinePruefungMoeglich; nur bei einer sofortigen Überweisung; Beispiel passt |
 
 ### Umsatz
 
