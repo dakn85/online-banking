@@ -236,8 +236,8 @@ export async function pruefen(kennung: string, eingabe: Ordereingabe, jetzt = Da
   const { geld, brief } = geldBrief(stand.kurs, e.papier.art);
   const kurs = e.orderart === 'Limit' ? e.limit! : e.richtung === 'Kauf' ? brief : geld;
   const b = betraege(e.richtung, e.stueck, kurs, e.handelsplatz);
-  // Höchstbetrag: Die Bank lehnt einen Auftrag ab, dessen Kurswert die Grenze erreicht.
-  if (Math.round(b.kurswert * 100) >= AUFTRAGSWERT_MAX * 100) {
+  // Höchstbetrag: Die Bank lehnt einen Auftrag ab, dessen Kurswert die Grenze überschreitet.
+  if (Math.round(b.kurswert * 100) > AUFTRAGSWERT_MAX * 100) {
     throw new Orderfehler(422, AUFTRAGSWERT_FEHLER, 'stueck');
   }
   await deckungPruefen(kennung, e.richtung, e.papier.isin, e.stueck, b.gesamtbetrag);
