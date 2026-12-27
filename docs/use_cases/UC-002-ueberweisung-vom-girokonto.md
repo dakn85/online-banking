@@ -20,10 +20,10 @@
 1. Das System zeigt die Überweisung mit dem Auftraggeberkonto vorbelegt: Kontoname, IBAN und verfügbarer Betrag des Girokontos.
 2. Die Kundin gibt Empfänger, IBAN des Empfängers, Betrag in Euro und Verwendungszweck ein oder wählt im Feld „Vorlage“ eine gespeicherte Empfängervorlage (A7).
 3. Die Kundin wählt „Weiter“.
-4. Das System prüft die IBAN (BR-0003) und den Betrag (BR-0004) und zeigt bei einer Abweichung die Meldung im Formular der Überweisung.
-5. Das System zeigt die Zusammenfassung mit Auftraggeberkonto, Empfänger, IBAN, Betrag in Euro und Verwendungszweck.
+4. Das System prüft die IBAN (BR-0003) und den Betrag (BR-0004) und zeigt bei einer Abweichung die Meldung im Formular der Überweisung. Ist die IBAN gültig und trägt die Kundin keinen Ausführungstag ein, ermittelt der Dienst den Namensabgleich des Empfängernamens zur IBAN des Empfängers (BR-0138).
+5. Das System zeigt die Zusammenfassung mit Auftraggeberkonto, Empfänger, IBAN, Betrag in Euro und Verwendungszweck; bei einer sofortigen Überweisung zeigt die Zusammenfassung außerdem das Ergebnis des Namensabgleichs (BR-0138), bei fehlender Übereinstimmung den Hinweis (BR-0138, A13) und bei nicht möglicher Prüfung die neutrale Anzeige (BR-0138, A14).
 6. Die Kundin bestätigt.
-7. Der Dienst prüft beim Bestätigen die IBAN (BR-0003), den Betrag gegen den aktuellen verfügbaren Betrag des Girokontos (BR-0004) und den Betrag zusammen mit den heutigen Überweisungen der Kundin gegen ihr Tageslimit (BR-0070).
+7. Der Dienst prüft beim Bestätigen die IBAN (BR-0003), den Betrag gegen den aktuellen verfügbaren Betrag des Girokontos (BR-0004) und den Betrag zusammen mit den heutigen Überweisungen der Kundin gegen ihr Tageslimit (BR-0070); bei einer sofortigen Überweisung ermittelt er den Namensabgleich erneut (BR-0138), und der Hinweis bei fehlender Übereinstimmung blockiert die Freigabe nicht (BR-0138). Er gibt das Ergebnis des Namensabgleichs als Feld namensabgleich der Überweisung zurück.
 8. Das System führt den Auftrag genau einmal aus und mindert den Saldo des Girokontos um den Betrag (BR-0005, BR-0006).
 9. Das System zeigt den Finanzstatus mit dem neuen Saldo und der Meldung „Überweisung ausgeführt.“.
 10. Die Kundin sieht den Auftrag als neuesten Umsatz in den Umsätzen des Girokontos (BR-0012).
@@ -45,9 +45,11 @@
 **Ablauf:**
 
 1. Das System führt den Auftrag nicht aus und zeigt die Meldung „Der Betrag übersteigt den verfügbaren Betrag des Girokontos.“.
-2. Lehnt der Dienst den Betrag beim Bestätigen ab (Schritt 7), springt das System auf die Überweisung zurück, zeigt die Meldung im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei.
-2a. Übersteigt der Betrag zugleich das Tageslimit (BR-0070), gilt allein diese Ablehnung: Der Dienst antwortet mit 422 und der Meldung zu BR-0004, die Oberfläche zeigt sie am Betragsfeld, und die Tageslimit-Prüfung (A12) läuft erst, wenn der Betrag den verfügbaren Betrag nicht übersteigt.
-3. Die Kundin ändert den Betrag; der Ablauf geht bei Schritt 2 weiter, oder sie bricht ab.
+2. Übersteigt der Betrag zugleich das Tageslimit der Kundin (BR-0070), gilt allein die Meldung zur Betragsgrenze und der Dienst antwortet mit 422 und diesem Text; die Tageslimitprüfung läuft erst danach.
+3. Lehnt der Dienst den Betrag beim Bestätigen ab (Schritt 7), springt das System auf die Überweisung zurück, zeigt die Meldung im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei.
+4. Die Kundin ändert den Betrag; der Ablauf geht bei Schritt 2 weiter, oder sie bricht ab.
+
+**Danach:** weiter mit Schritt 2
 
 ### A3: Mehrfaches Bestätigen
 
@@ -139,6 +141,28 @@
 2. Das System springt auf die Überweisung zurück, zeigt die Meldung im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei; die nächste Bestätigung trägt eine neue Auftrags-Kennung (BR-0005).
 3. Die Kundin ändert den Betrag; der Ablauf geht bei Schritt 2 weiter, oder sie bricht ab.
 
+### A13: Name passt nicht zur IBAN
+
+**Auslöser:** Der Namensabgleich ergibt, dass der eingegebene Empfängername nicht zur IBAN des Empfängers passt (BR-0138). (Schritt 5).  
+**Ablauf:**
+
+1. Die Zusammenfassung zeigt den Hinweis „Der Name passt nicht zur IBAN. Bitte prüfen Sie, ob Name und IBAN zusammengehören.“ (BR-0138).
+2. Die Kundin bestätigt dennoch; „Bestätigen“ ist ein Klick ohne Rückfrage, der Dienst ermittelt den Namensabgleich beim Bestätigen erneut und führt den Auftrag aus, weil der Hinweis die Freigabe nicht blockiert (BR-0138, BR-0138); der Ablauf geht bei Schritt 6 weiter.
+3. Wählt die Kundin „Abbrechen“, gilt A4.
+
+**Danach:** weiter mit Schritt 6
+
+### A14: Name nicht prüfbar
+
+**Auslöser:** Die IBAN des Empfängers steht nicht im Demo-Inhaberverzeichnis des Dienstes, deshalb kann der Namensabgleich nicht durchgeführt werden (BR-0138). (Schritt 5).  
+**Ablauf:**
+
+1. Die Zusammenfassung zeigt statt des Hinweises die neutrale Anzeige „Der Name konnte nicht geprüft werden.“ (BR-0138); ein Hinweis erscheint nicht.
+2. Die Kundin bestätigt; „Bestätigen“ ist ein Klick ohne Rückfrage, der Dienst ermittelt den Namensabgleich beim Bestätigen erneut und führt den Auftrag aus, ohne dass die Anzeige die Freigabe blockiert (BR-0138); der Ablauf geht bei Schritt 6 weiter.
+3. Wählt die Kundin „Abbrechen“, gilt A4.
+
+**Danach:** weiter mit Schritt 6
+
 ## Sequenzdiagramm
 
 ```mermaid
@@ -221,6 +245,10 @@ Wählt die Kundin eine Empfängervorlage, übernimmt das System den Namen der Vo
 
 Der Ausführungstag einer Terminüberweisung liegt frühestens am Kalendertag nach heute und höchstens 365 Tage nach heute; heute ist der aktuelle Kalendertag in Europe/Berlin. Jeder Kalendertag in diesem Bereich ist erlaubt, auch ein Wochenende oder Feiertag. Sonst legt das System den Auftrag nicht an, der Dienst antwortet mit 422 und das System zeigt „Der Ausführungstag muss zwischen morgen und 365 Tagen ab heute liegen.“. Die Grenzen werden gegen den heutigen Tag gemessen, nie gegen ein festes Datum.
 
+### BR-0138: Namensabgleich des Empfängernamens zur IBAN
+
+Der Dienst führt ein Demo-Inhaberverzeichnis (IBAN zu Inhabername) mit den Konten der Demo-Kundinnen und festen Demo-Empfängern, wie er Konten und Kurse als Demo-Daten führt. Vor dem Freigeben einer sofortigen Überweisung vergleicht der Dienst den eingegebenen Empfängernamen mit dem Inhabernamen der eingegebenen IBAN des Empfängers; zwei Namen passen, wenn sie ohne Beachtung der Groß-/Kleinschreibung und ohne führende und folgende Leerzeichen gleich sind, eine Teilstring- oder Ähnlichkeitsprüfung gibt es nicht. Der Vergleich läuft nur bei gültiger IBAN nach BR-0003; ist die IBAN ungültig, bleibt es bei der Meldung aus BR-0003 und dem Ablauf A1. Das Ergebnis steht im Feld Überweisung.namensabgleich (Werte dort): Es lautet passt, wenn der Vergleich die Namen gleich stellt, passt nicht, wenn er sie unterscheidet, und keine Prüfung möglich, wenn die IBAN des Empfängers nicht im Demo-Inhaberverzeichnis steht. Der Dienst ermittelt das Ergebnis beim „Weiter“ und beim Bestätigen erneut; es ändert weder den Status noch die Buchung des Auftrags und steht beim Bestätigen als namensabgleich in der Antwort von POST /api/ueberweisungen. Die Zusammenfassung zeigt das Ergebnis; kehrt das System mit den Eingaben in die Maske „Überweisung“ zurück, zeigt die Maske es ebenfalls. Die Anzeige lautet bei Übereinstimmung „Der Name passt zur IBAN.“, bei nicht möglicher Prüfung „Der Name konnte nicht geprüft werden.“, sonst der Hinweis aus BR-0138. Bei einer Terminüberweisung (A9) zeigt die Maske keinen Namensabgleich, und POST /api/terminueberweisungen führt keinen Namensabgleich durch; ein solcher Auftrag trägt kein Feld namensabgleich.
+
 ## Weitere Prüfungen
 
 - **WP-1** (Unit-Test): IBAN-Prüfziffer nach ISO 7064 MOD 97-10 und Zugehörigkeit des Länderkennzeichens zur SEPA-Länderliste.
@@ -229,5 +257,7 @@ Der Ausführungstag einer Terminüberweisung liegt frühestens am Kalendertag na
 - **WP-4** (Unit-Test): Tageslimit (BR-0070): Umbuchungen, Lastschriften, Kartenzahlungen und Daueraufträge zählen nicht zu den heutigen Ausgängen.
 
 ## Notizen
+
+**A2:** 2a. Übersteigt der Betrag zugleich das Tageslimit (BR-0070), gilt allein diese Ablehnung: Der Dienst antwortet mit 422 und der Meldung zu BR-0004, die Oberfläche zeigt sie am Betragsfeld, und die Tageslimit-Prüfung (A12) läuft erst, wenn der Betrag den verfügbaren Betrag nicht übersteigt.
 
 Einmalige Überweisung vom Girokonto, sofort oder als Terminüberweisung für einen späteren Ausführungstag (A9, A10); die Ausführung einer Terminüberweisung am Ausführungstag und Daueraufträge sind nicht Teil dieser Story. Die Konten und Salden sind Demo-Daten (C-001), der Dienst schreibt den Saldo selbst fort. Die Grenze der Tageslimit-Prüfung ist das Tageslimit der Kundin, das sie in UC-015 festlegt. Gegen das Tageslimit zählen nur ausgeführte Überweisungen nach diesem Use Case; andere Ausgänge wie Umbuchungen, Lastschriften, Kartenzahlungen und Daueraufträge zählen nicht (BR-0070). Die Grenze der Tageslimit-Prüfung ist das Tageslimit der Kundin, das sie in UC-015 festlegt.
