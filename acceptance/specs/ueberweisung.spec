@@ -2,7 +2,7 @@
 
 ## Überweisen öffnet die Überweisung mit vorbelegtem Girokonto
 
-Tags: UC-002, PK-2
+Tags: UC-002, PK-2, NFR-001
 
 * Testdaten sind zurückgesetzt
 * "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
@@ -10,7 +10,7 @@ Tags: UC-002, PK-2
 
 ## Die Zusammenfassung zeigt die erfasste Überweisung vor dem Absenden
 
-Tags: UC-002, PK-2
+Tags: UC-002, PK-2, NFR-001
 
 * Testdaten sind zurückgesetzt
 * "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
@@ -243,3 +243,71 @@ Tags: UC-002, PK-60, BR-0004, BR-0070
 * Die Kundin öffnet das Tageslimit
 * Die Kundin setzt das Tageslimit auf "100,00"
 * Die Kundin führt die Überweisung an "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00" und Betrag "3.200,00" direkt beim Dienst aus und der Dienst antwortet mit dem Status "422" und der Meldung "Der Betrag übersteigt den verfügbaren Betrag des Girokontos."
+
+## Passt der Name zur IBAN, zeigt die Zusammenfassung die Übereinstimmung
+
+Tags: UC-002, PK-213, BR-0138
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Überweisung vom Girokonto
+* Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
+* Die Überweisung zeigt zum Namensabgleich "Der Name passt zur IBAN."
+
+## Passt der Name nicht zur IBAN, zeigt die Zusammenfassung den Hinweis
+
+Tags: UC-002, PK-213, BR-0138
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Überweisung vom Girokonto
+* Die Kundin erfasst Empfänger "Stadtwerke Nord", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
+* Die Überweisung zeigt zum Namensabgleich "Der Name passt nicht zur IBAN. Bitte prüfen Sie, ob Name und IBAN zusammengehören."
+
+## Trotz Hinweis zum Namensabgleich führt die Kundin die Überweisung aus
+
+Tags: UC-002, PK-213, BR-0138
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Überweisung vom Girokonto
+* Die Kundin erfasst Empfänger "Stadtwerke Nord", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und wählt „Weiter“
+* Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung ausgeführt."
+
+## Steht die IBAN nicht im Inhaberverzeichnis, zeigt die Zusammenfassung die neutrale Anzeige
+
+Tags: UC-002, PK-213, BR-0138
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Überweisung vom Girokonto
+* Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE91 1000 0000 0123 4567 89", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
+* Die Überweisung zeigt zum Namensabgleich "Der Name konnte nicht geprüft werden."
+
+## Nach der Rückkehr in die Überweisung zeigt die Maske den Hinweis zum Namensabgleich
+
+Tags: UC-002, PK-213, BR-0138
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet das Tageslimit
+* Die Kundin setzt das Tageslimit auf "0,00 €"
+* Die Kundin öffnet die Überweisung vom Girokonto
+* Die Kundin erfasst Empfänger "Stadtwerke Nord", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und wählt „Weiter“
+* Die Kundin bestätigt die Überweisung
+* Die Überweisung zeigt zum Namensabgleich "Der Name passt nicht zur IBAN. Bitte prüfen Sie, ob Name und IBAN zusammengehören."
+
+## Der Namensabgleich mit ungültiger IBAN wird mit 400 abgelehnt
+
+Tags: UC-002, PK-213, BR-0003
+
+* Testdaten sind zurückgesetzt
+* Die Kundin meldet sich über die Schnittstelle mit Kennung "{{KUNDE_LENA}}" und PIN "{{KUNDE_LENA_PIN}}" an
+* Die angemeldete Kundin ruft "GET /api/ueberweisungen/namensabgleich" mit Name "Möbel Nord GmbH" und IBAN "DE00 1234 5678 9012 3456 78" auf und erhält den Status "400"
+
+## Der Namensabgleich ohne Anmeldung antwortet mit 401
+
+Tags: UC-002, PK-213, NFR-001
+
+* Testdaten sind zurückgesetzt
+* Der Aufruf "GET /api/ueberweisungen/namensabgleich" ohne Anmeldung antwortet mit dem Status "401"
