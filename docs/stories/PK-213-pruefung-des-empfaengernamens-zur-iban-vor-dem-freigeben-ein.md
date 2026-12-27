@@ -24,6 +24,7 @@ Als Privatkundin möchte ich vor dem Freigeben einer Überweisung sehen, ob der 
 | Namensabgleich | Neu | Schema neu |
 | Überweisung | Geändert | Attribut namensabgleich neu, Feld Namensabgleich neu, Skizze geändert |
 | Zugriffsschutz des Finanzstatus | Geändert | Anforderung geändert, Gilt für geändert |
+| Antwortzeit des Namensabgleichs unter Last | Neu | Qualitätsanforderung neu |
 | Überweisung bestätigen | Geändert | Feld Namensabgleich neu, Skizze neu |
 | UC-002 Überweisung vom Girokonto | Geändert | Schritt 4 geändert, Schritt 5 geändert, Schritt 7 geändert, und 4 weitere |
 | BR-0138 Namensabgleich des Empfängernamens zur IBAN | Neu | Neu in UC-002 |
@@ -56,6 +57,7 @@ Als Privatkundin möchte ich vor dem Freigeben einer Überweisung sehen, ob der 
 - [ ] Überweisung: Attribut namensabgleich neu
 - [ ] Zugriffsschutz des Finanzstatus: Anforderung geändert
 - [ ] Zugriffsschutz des Finanzstatus: Gilt für geändert
+- [ ] Antwortzeit des Namensabgleichs unter Last: Qualitätsanforderung neu
 - [ ] Überweisung bestätigen: Feld Namensabgleich neu
 - [ ] Überweisung bestätigen: Skizze neu
 - [ ] Überweisung: Feld Namensabgleich neu
@@ -80,13 +82,22 @@ Als Privatkundin möchte ich vor dem Freigeben einer Überweisung sehen, ob der 
   _→ ohne Änderung: Bleibt unverändert: Die Grenze des Umfangs nimmt die Terminüberweisung aus; POST /api/terminueberweisungen bleibt deshalb unverändert und trägt kein Ergebnis des Namensabgleichs._
 - Woher nimmt der Dienst den Inhabernamen, gegen den er die eingegebene IBAN prüft?
   **Antwort:** Der Dienst führt ein Demo-Inhaberverzeichnis (IBAN zu Inhabername) mit den Konten der Demo-Kundinnen und festen Demo-Empfängern, wie er Konten und Kurse als Demo-Daten führt.
-  _→ eingearbeitet in UC-002, BR-0138, Überweisung, POST /api/ueberweisungen, GET /api/ueberweisungen/namensabgleich, Schema Ueberweisung, Schema Namensabgleich, ueberweisung, ueberweisung-bestaetigen, vision, NFR-001_
+  _→ eingearbeitet in UC-002, BR-0138, Überweisung, POST /api/ueberweisungen, GET /api/ueberweisungen/namensabgleich, Schema Ueberweisung, Schema Namensabgleich, ueberweisung, ueberweisung-bestaetigen, vision, NFR-001 · e453498_
 - Was sieht die Kundin, wenn der Dienst über den Inhaber der IBAN keine Aussage treffen kann?
   **Antwort:** Drei Ergebnisse: passt, passt nicht und keine Prüfung möglich; bei „keine Prüfung möglich“ erscheint kein Hinweis, sondern eine neutrale Anzeige, dass der Name nicht geprüft werden konnte.
-  _→ eingearbeitet in UC-002, BR-0138, Überweisung, POST /api/ueberweisungen, GET /api/ueberweisungen/namensabgleich, Schema Ueberweisung, Schema Namensabgleich, ueberweisung, ueberweisung-bestaetigen, vision, NFR-001_
+  _→ eingearbeitet in UC-002, BR-0138, Überweisung, POST /api/ueberweisungen, GET /api/ueberweisungen/namensabgleich, Schema Ueberweisung, Schema Namensabgleich, ueberweisung, ueberweisung-bestaetigen, vision, NFR-001 · e453498_
 - Wann ermittelt der Dienst das Ergebnis des Namensabgleichs und wo sieht die Kundin es?
   **Antwort:** Beim „Weiter“: Die Zusammenfassung zeigt das Ergebnis, und kehrt das System mit den Eingaben in die Maske „Überweisung“ zurück, steht es auch dort.
-  _→ eingearbeitet in UC-002, BR-0138, Überweisung, POST /api/ueberweisungen, GET /api/ueberweisungen/namensabgleich, Schema Ueberweisung, Schema Namensabgleich, ueberweisung, ueberweisung-bestaetigen, vision, NFR-001_
+  _→ eingearbeitet in UC-002, BR-0138, Überweisung, POST /api/ueberweisungen, GET /api/ueberweisungen/namensabgleich, Schema Ueberweisung, Schema Namensabgleich, ueberweisung, ueberweisung-bestaetigen, vision, NFR-001 · e453498_
 - Folgende Punkte setze ich wie angegeben um; weicht etwas ab, schreiben Sie es in eigenen Worten dazu. 1. Zwei Namen passen, wenn sie ohne Beachtung der Groß-/Kleinschreibung und ohne führende und folgende Leerzeichen gleich sind; es gibt keine Teilstring- oder Ähnlichkeitsprüfung.: So verglichen, wie BR-0013 es für Vorlagennamen tut. (Grundlage: Geschäftsregel „Namensabgleich Name zu IBAN vor dem Freigeben“) 2. Der Namensabgleich läuft nur bei gültiger IBAN; ist die IBAN ungültig, bleibt es bei der Meldung aus BR-0003 und dem Ablauf A1.: Die IBAN-Prüfung geht vor, wie die Prüfreihenfolge von POST /api/ueberweisungen. (Grundlage: Use Case UC-002 Schritt 4 und A1) 3. Der Dienst ermittelt den Namensabgleich beim Bestätigen erneut; der Hinweis blockiert die Freigabe nicht und ändert weder Status noch Buchung.: Wie ADR-004 es für fachliche Prüfungen verlangt: doppelt geführt, maßgeblich ist der Dienst. (Grundlage: ADR-004 und BR-0005) 4. Bei fehlender Übereinstimmung bleibt „Bestätigen“ ein Klick ohne Rückfrage; „Abbrechen“ führt wie bisher zum Finanzstatus.: Kein Zwischenschritt, damit die Story klein bleibt. (Grundlage: Use Case UC-002 A4) 5. Passt der Name, zeigt die Maske die Übereinstimmung an derselben Stelle wie den Hinweis; im Bereich „Meldungen“ steht nur der Hinweis bei fehlender Übereinstimmung.: Die Anzeige erscheint in beiden Fällen, der Meldungsbereich bleibt den Abweichungen vorbehalten. (Grundlage: Maske ueberweisung) 6. Trägt die Kundin einen Ausführungstag ein (Terminüberweisung), zeigt die Maske keinen Namensabgleich.: So bleibt die Anzeige bei der sofortigen Überweisung, wie die Grenze des Umfangs sie zieht. (Grundlage: Maske ueberweisung, Grenze des Umfangs zu Terminüberweisungen)
   **Antwort:** Alle Punkte wie aufgeführt übernehmen
-  _→ eingearbeitet in UC-002, BR-0138, Überweisung, POST /api/ueberweisungen, GET /api/ueberweisungen/namensabgleich, Schema Ueberweisung, Schema Namensabgleich, ueberweisung, ueberweisung-bestaetigen, vision, NFR-001_
+  _→ eingearbeitet in UC-002, BR-0138, Überweisung, POST /api/ueberweisungen, GET /api/ueberweisungen/namensabgleich, Schema Ueberweisung, Schema Namensabgleich, ueberweisung, ueberweisung-bestaetigen, vision, NFR-001 · e453498_
+- PK-119 „UC-002 A13: Terminüberweisung am Ausführungsdatum ausführen“ ändert vision an derselben Stelle anders als diese Story. Welche Fassung gilt? PK-119: „… 365 Tage voraus; eine Terminüberweisung wird vorgemerkt, in der Liste angezeigt und an ihrem Ausführungstag vom Lauf des Dienstes genau einmal ausgeführt und als Umsatz gebucht, auch wenn keine Kundin angemeldet ist; reicht an diesem Tag…“ PK-213: „… 365 Tage voraus; eine Terminüberweisung wird nur vorgemerkt, angezeigt und gelöscht, die Ausführung am Ausführungstag, das Ändern eines vorgemerkten Auftrags folgen später. Den Namensabgleich des Empfängernamens zur IBAN gibt es nur bei …“
+  **Antwort:** So wie PK-213
+  _→ ohne Änderung: Die Fassung von PK-213 an vision gilt; so steht sie schon in dieser Story._
+- Mit welcher Last soll der Namensabgleich gemessen werden?
+  **Antwort:** 200 gleichzeitige Kundinnen über 5 Minuten, wie das Überweisungs-Lastprofil.
+  _→ noch nicht in der Spezifikation_
+- Welcher Zielwert gilt für Antwortzeit und Fehleranteil des Namensabgleichs unter Last?
+  **Antwort:** 95 % in höchstens 500 ms, wie die Überweisung in NFR-003, und höchstens 1 % 5xx.
+  _→ noch nicht in der Spezifikation_
