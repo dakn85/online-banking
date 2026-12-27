@@ -36,7 +36,7 @@ Protokollierung und Auswertung der Anmeldungen: Kein Bericht und keine Administr
 - [ ] UC-032: Use Case neu
 - [ ] BR-0133: Neu in UC-032
 - [ ] BR-0134: Neu in UC-032
-- [ ] Vision: Z-22 neu
+- [ ] Vision: Z-29 neu
 - [ ] Fehlende Steps der Akzeptanztests mit Tag PK-211 implementieren
 - [ ] Alle Akzeptanztests mit Tag PK-211 grün
 

@@ -7,7 +7,7 @@
 **Bereich:** Anmeldung  
 **Primärakteur:** Privatkundin  
 **Ziel:** Die Kundin meldet sich mit ihrer Kennung und ihrer PIN am Online-Banking an, sieht danach nur ihre eigenen Konten und meldet sich wieder ab; danach ist die Anmeldeseite zu sehen.  
-**Ziele:** Z-4, Z-22  
+**Ziele:** Z-4, Z-29  
 **Anforderungen:** NFR-001, C-001
 
 ## Vorbedingungen
