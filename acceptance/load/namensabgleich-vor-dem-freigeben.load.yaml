@@ -1,0 +1,16 @@
+# Lastprofil „Namensabgleich vor dem Freigeben“ (PK-213), misst NFR-012.
+# Ablauf, Anfragen, Lastmodell und Randbedingungen stehen im Steckbrief
+# (load/kontext/steckbrief.yaml, 4 von 4 geklärt). Das Skript daneben führt sie aus:
+#   POST /api/anmeldung → GET /api/ueberweisungen/namensabgleich
+# 200 gleichzeitige Nutzerinnen, 5 min halten (geschlossenes Modell).
+# NFR-012: p95 ≤ 500 ms auf GET /api/ueberweisungen/namensabgleich, Fehlerquote ≤ 1 %.
+
+title: Namensabgleich vor dem Freigeben
+tool: k6
+script: load/namensabgleich-vor-dem-freigeben.js
+
+# NFR-012 gilt genau für den Namensabgleich (GET /api/ueberweisungen/namensabgleich),
+# den das Skript als einzige gemessene Operation sendet.
+measures:
+  - nfr: NFR-012
+    request: GET /api/ueberweisungen/namensabgleich
