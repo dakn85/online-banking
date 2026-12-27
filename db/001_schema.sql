@@ -78,6 +78,8 @@ CREATE TABLE IF NOT EXISTS ueberweisung (
   erfasst_am         timestamptz NOT NULL,
   UNIQUE (kennung, auftrags_id)
 );
+-- BR-0138: Ergebnis des Namensabgleichs beim Bestätigen; leer bei Aufträgen von vor PK-213.
+ALTER TABLE ueberweisung ADD COLUMN IF NOT EXISTS namensabgleich text CHECK (namensabgleich IN ('passt', 'passt_nicht', 'keine_pruefung_moeglich'));
 
 -- Vorgemerkte Terminüberweisung (UC-002 A9, UC-017). Gelöschte bleiben mit geloescht_am stehen: Ihre Kennung ist verbraucht (BR-0005).
 CREATE TABLE IF NOT EXISTS terminueberweisung (
