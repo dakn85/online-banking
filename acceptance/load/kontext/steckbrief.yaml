@@ -35,6 +35,14 @@ tests:
       from: frei
       by: Admin Mandant
       at: 2026-12-27T20:15:01.995Z
+    answers:
+      - questionId: ablauf.anfragen
+        question: Welche Anfragen soll der Test schicken?
+        value: GET /api/ueberweisungen/namensabgleich
+        by: Admin Mandant
+        at: 2026-12-27T20:16:23.010Z
+        basis:
+          - GET /api/ueberweisungen/namensabgleich
   load/ueberweisen-aus-vorlagen-am-monatsersten.load.yaml:
     draft:
       title: Überweisen aus Vorlagen am Monatsersten
