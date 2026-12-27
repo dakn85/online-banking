@@ -1717,7 +1717,7 @@ paths:
       tags:
         - Depot
       summary: Kurswert, Kosten und Gesamtbetrag einer Wertpapierorder vor dem Bestätigen
-      description: "„Weiter“ der Seite /wertpapierorder. Prüft die Angaben (Feldregeln der Entität Wertpapierorder), rechnet Kurs, Kurswert, Orderprovision, Handelsplatzentgelt, Kosten und Gesamtbetrag mit dem Kurs des aktuellen Takts (BR-0126) und prüft beim Kauf die Deckung (BR-0127), beim Verkauf den verkaufbaren Bestand und den Erlös (BR-0128). Legt keine Order an und bucht nichts. Prüfreihenfolge: Wertpapier (404), Richtung, Orderart und Handelsplatz, Stück, Limit, Gültigkeit (400), Deckung oder Bestand, dann Erlös (422). Ohne gültige Sitzung 401. Beträge in Euro."
+      description: "„Weiter“ der Seite /wertpapierorder. Prüft die Angaben (Feldregeln der Entität Wertpapierorder), rechnet Kurs, Kurswert, Orderprovision, Handelsplatzentgelt, Kosten und Gesamtbetrag mit dem Kurs des aktuellen Takts (BR-0126), prüft den Kurswert gegen die Grenze von 250.000 € (BR-0135), beim Kauf die Deckung (BR-0127), beim Verkauf den verkaufbaren Bestand und den Erlös (BR-0128). Legt keine Order an und bucht nichts. Prüfreihenfolge: Wertpapier (404), Richtung, Orderart und Handelsplatz, Stück, Limit, Gültigkeit (400), Grenze des Kurswerts (BR-0135), Deckung oder Bestand, dann Erlös (422). Ohne gültige Sitzung 401. Beträge in Euro."
       requestBody:
         required: true
         content:
@@ -1759,8 +1759,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Orderfehler'
         "422":
-          description: "„Der Gesamtbetrag übersteigt den verfügbaren Betrag des Verrechnungskontos.“ (BR-0127), „Die Stückzahl übersteigt Ihren verkaufbaren Bestand.“ oder „Der Verkaufserlös deckt die Kosten nicht.“ (BR-0128); jeweils feld stueck"
+          description: "„Der Kurswert der Order übersteigt die Grenze von 250.000 €. Die Order wird abgelehnt.“ (BR-0135), „Der Gesamtbetrag übersteigt den verfügbaren Betrag des Verrechnungskontos.“ (BR-0127), „Die Stückzahl übersteigt Ihren verkaufbaren Bestand.“ oder „Der Verkaufserlös deckt die Kosten nicht.“ (BR-0128); jeweils feld stueck"
           x-rules:
+            - BR-0135
             - BR-0127
             - BR-0128
           content:
@@ -1775,7 +1776,7 @@ paths:
       tags:
         - Depot
       summary: Wertpapierorder bestätigen, genau einmal erfassen und ausführen oder offen anlegen
-      description: "„Bestätigen“ der Seite /wertpapierorder. Prüft wie die Vorschau erneut mit dem Kurs des aktuellen Takts (BR-0126, BR-0127, BR-0128), erfasst die Order genau einmal (BR-0131) und führt sie aus oder legt sie offen an (BR-0129). Bei der Ausführung bucht der Dienst Depotposition und Saldo des Girokontos (BR-0130) und einen Umsatz (BR-0132). Eine offene Order führt der Dienst in einem späteren Kurstakt aus oder setzt sie auf abgelaufen oder abgelehnt (BR-0129). Ohne gültige Sitzung 401. Beträge in Euro."
+      description: "„Bestätigen“ der Seite /wertpapierorder. Prüft wie die Vorschau erneut mit dem Kurs des aktuellen Takts (BR-0126), prüft den Kurswert gegen die Grenze von 250.000 € (BR-0135), beim Kauf die Deckung (BR-0127), beim Verkauf den verkaufbaren Bestand und den Erlös (BR-0128), erfasst die Order genau einmal (BR-0131) und führt sie aus oder legt sie offen an (BR-0129). Prüfreihenfolge: Wertpapier (404), Feldregeln (400), Grenze des Kurswerts (BR-0135), dann Deckung oder Bestand und Erlös (422). Bei einer Ablehnung nach BR-0135, BR-0127 oder BR-0128 entsteht keine Order. Bei der Ausführung bucht der Dienst Depotposition und Saldo des Girokontos (BR-0130) und einen Umsatz (BR-0132). Eine offene Order führt der Dienst in einem späteren Kurstakt aus oder setzt sie auf abgelaufen oder abgelehnt (BR-0129). Ohne gültige Sitzung 401. Beträge in Euro."
       requestBody:
         required: true
         content:
@@ -1826,8 +1827,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Orderfehler'
         "422":
-          description: Wie bei der Vorschau (BR-0127, BR-0128); es entsteht keine Order
+          description: „Der Kurswert der Order übersteigt die Grenze von 250.000 €. Die Order wird abgelehnt.“ (BR-0135), „Der Gesamtbetrag übersteigt den verfügbaren Betrag des Verrechnungskontos.“ (BR-0127), „Die Stückzahl übersteigt Ihren verkaufbaren Bestand.“ oder „Der Verkaufserlös deckt die Kosten nicht.“ (BR-0128); jeweils feld stueck; es entsteht keine Order
           x-rules:
+            - BR-0135
             - BR-0127
             - BR-0128
           content:
@@ -2979,14 +2981,23 @@ components:
         stueck: { type: integer, minimum: 1, maximum: 10000 }
         orderart: { type: string, enum: [ Market, Limit ] }
         limit: { type: number, nullable: true, description: bei Market null }
-        gueltigBis: { type: string, format: date, description: "In der Antwort immer belegt: der letzte Tag der Gültigkeit, bei Market und bei Limit ohne Tag der heutige" }
+        gueltigBis:
+          type: string
+          format: date
+          description: "In der Antwort immer belegt: der letzte Tag der Gültigkeit, bei Market und bei Limit ohne Tag der heutige"
         handelsplatz: { type: string, enum: [ Börse, Direkthandel ] }
-        kurs: { type: number, description: "Briefkurs (Kauf) oder Geldkurs (Verkauf) des Takts bei Market, das Limit bei Limit (BR-0126)" }
+        kurs:
+          type: number
+          description: "Briefkurs (Kauf) oder Geldkurs (Verkauf) des Takts bei Market, das Limit bei Limit (BR-0126)"
         kurswert: { type: number, description: Stück mal Kurs (BR-0126) }
-        provision: { type: number, description: "0,25 % des Kurswerts, mindestens 4,90, höchstens 29,90 (BR-0126)" }
+        provision:
+          type: number
+          description: "0,25 % des Kurswerts, mindestens 4,90, höchstens 29,90 (BR-0126)"
         handelsplatzentgelt: { type: number, description: "Börse 1,50, Direkthandel 0,00 (BR-0126)" }
         kosten: { type: number, description: Provision plus Handelsplatzentgelt (BR-0126) }
-        gesamtbetrag: { type: number, description: "Kauf Kurswert plus Kosten, Verkauf Kurswert minus Kosten (BR-0126)" }
+        gesamtbetrag:
+          type: number
+          description: "Kauf Kurswert plus Kosten, Verkauf Kurswert minus Kosten (BR-0126)"
         verrechnungskonto: { type: string, description: IBAN des Girokontos der Kundin (BR-0116) }
     Wertpapierorder:
       x-entity: Wertpapierorder
@@ -3002,7 +3013,10 @@ components:
           properties:
             auftragsId: { type: string, minLength: 1, maxLength: 64 }
             status: { type: string, enum: [ ausgeführt, offen, abgelaufen, abgelehnt ], description: BR-0129 }
-            ausfuehrungskurs: { type: number, nullable: true, description: "nur bei status ausgeführt; Kurswert, Kosten und Gesamtbetrag gelten dann zu diesem Kurs" }
+            ausfuehrungskurs:
+              type: number
+              nullable: true
+              description: "nur bei status ausgeführt; Kurswert, Kosten und Gesamtbetrag gelten dann zu diesem Kurs"
             erfasstAm: { type: string, format: date-time }
             ausgefuehrtAm: { type: string, format: date-time, nullable: true }
     Orderfehler:

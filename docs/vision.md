@@ -34,7 +34,7 @@ Online-Banking der Aventa Bank für Privatkunden. Die Kundin meldet sich mit Ken
 | Z-18 | Wertpapierdepot einsehen | Anteil der Depots, die die Maske Depot mit Depotwert, Veränderung heute in Euro und Prozent, Gewinn/Verlust gesamt in Euro und Prozent und je Position Wertpapier, Stück, Einstandskurs, aktuellem Kurs, Kurswert, Veränderung heute in Prozent und Gewinn/Verlust in Euro und Prozent zeigt | 100 % |
 | Z-19 | Wertpapiere im festen Angebot finden | Anteil der Suchvorgänge in der Wertpapiersuche, deren Treffer die Maske Wertpapiersuche nach Name sortiert mit Name, Art, WKN, ISIN, aktuellem Kurs und Veränderung heute in Prozent zeigt | 100 % |
 | Z-20 | Wertpapierdetail mit Kursverlauf und eigenem Bestand einsehen | Anteil der Wertpapierdetails, die die Maske Wertpapierdetail mit Kurs, Veränderung heute, Geld- und Briefkurs, Tageshoch, Tagestief, dem Kursverlauf über 1 Tag, 1 Woche, 1 Monat und 1 Jahr und dem eigenen Bestand zeigen | 100 % |
-| Z-21 | Wertpapierorder selbst erfassen und bestätigen | Anteil der Bestätigungen einer Kauf- oder Verkaufsorder zu einem Wertpapier des festen Angebots, die der Dienst erfasst und genau einmal ausführt oder offen anlegt | 100 % |
+| Z-21 | Wertpapierorder selbst erfassen und bestätigen | Anteil der Bestätigungen einer Kauf- oder Verkaufsorder zu einem Wertpapier des festen Angebots mit einem Kurswert bis 250.000 €, die der Dienst erfasst und genau einmal ausführt oder offen anlegt, und der Bestätigungen mit einem Kurswert über 250.000 €, die er mit der Meldung zur Grenze ablehnt | 100 % |
 
 ## Abgrenzung
 

@@ -20,10 +20,10 @@
 1. Das System öffnet die Seite /wertpapierorder zum Wertpapier, mit Kauf oder Verkauf vorbelegt, und zeigt Name und ISIN, Geldkurs und Briefkurs im Takt von 5 Sekunden (BR-0117, BR-0125), die Stücke der Kundin im Depot, den verfügbaren Betrag und das Verrechnungskonto, ihr Girokonto (BR-0116).
 2. Die Kundin wählt Richtung, Orderart und Handelsplatz, gibt Stück ein und bei Orderart Limit das Limit in Euro und die Gültigkeit „Heute“ oder „Bis Datum“ mit dem letzten Tag (A1); die Seite zeigt dabei voraussichtlich Kurswert, Kosten und Gesamtbetrag (BR-0126).
 3. Die Kundin wählt „Weiter“.
-4. Der Dienst prüft die Angaben (Feldregeln der Entität Wertpapierorder), rechnet Kurswert, Kosten und Gesamtbetrag mit dem Kurs des aktuellen Takts (BR-0126) und prüft beim Kauf die Deckung (BR-0127), beim Verkauf den verkaufbaren Bestand und den Erlös (BR-0128); er legt dabei keine Order an (A1, A2, A3, A4).
+4. Der Dienst prüft die Angaben (Feldregeln der Entität Wertpapierorder), rechnet Kurswert, Kosten und Gesamtbetrag mit dem Kurs des aktuellen Takts (BR-0126), prüft den Kurswert gegen die Grenze von 250.000 € (BR-0135), beim Kauf die Deckung (BR-0127), beim Verkauf den verkaufbaren Bestand und den Erlös (BR-0128); er legt dabei keine Order an (A1, A2, A3, A4, A11).
 5. Das System zeigt die Zusammenfassung mit Wertpapier und ISIN, Richtung, Stück, Orderart, bei Limit Limit und Gültigkeit, Handelsplatz, Kurs, Kurswert, Orderprovision, Handelsplatzentgelt, Kosten, Gesamtbetrag und Verrechnungskonto (A5, A6).
 6. Die Kundin wählt „Bestätigen“.
-7. Der Dienst prüft die Angaben mit dem Kurs des aktuellen Takts erneut (BR-0126, BR-0127, BR-0128), erfasst die Order genau einmal (BR-0131) und führt sie aus (BR-0129); bei der Ausführung bucht er Depot und Girokonto (BR-0130) und einen Umsatz (BR-0132) (A7, A8, A9).
+7. Der Dienst prüft die Angaben mit dem Kurs des aktuellen Takts erneut (BR-0126, BR-0135, BR-0127, BR-0128), erfasst die Order genau einmal (BR-0131) und führt sie aus (BR-0129); bei der Ausführung bucht er Depot und Girokonto (BR-0130) und einen Umsatz (BR-0132) (A7, A8, A9, A11).
 8. Das System zeigt „Order ausgeführt.“ mit Ausführungskurs und Gesamtbetrag und die Knöpfe „Zum Wertpapier“ und „Zum Depot“.
 
 ## Alternativabläufe
@@ -123,6 +123,16 @@
 
 **Danach:** Ende
 
+### A11: Kurswert der Order über der Grenze von 250.000 €
+
+**Auslöser:** Der Kurswert der Order übersteigt die Grenze von 250.000 € (Schritt 4 oder 7).  
+**Ablauf:**
+
+1. Der Dienst antwortet mit 422 und im Feld fehler mit „Der Kurswert der Order übersteigt die Grenze von 250.000 €. Die Order wird abgelehnt.“ und im Feld feld mit stueck (BR-0135); er legt keine Order an und bucht nichts.
+2. Das System zeigt die Meldung am Feld Stück und bleibt bei den Angaben.
+
+**Danach:** weiter mit Schritt 2
+
 ## Sequenzdiagramm
 
 ```mermaid
@@ -183,6 +193,10 @@ Die Seite vergibt je Order eine Auftrags-Kennung auftragsId und schickt sie mit 
 ### BR-0132: Umsatz einer ausgeführten Wertpapierorder
 
 Bei der Ausführung einer Order bucht der Dienst genau einen Umsatz auf dem Girokonto der Kundin, auch wenn er eine offene Limit-Order erst später ausführt (BR-0129): Buchungstag der Tag der Ausführung, gebuchtAm der Ausführungszeitpunkt, Gegenpartei „Wertpapierkauf“ oder „Wertpapierverkauf“, Verwendungszweck Name des Wertpapiers, Stück und Ausführungskurs in der Form „Quantis Software SE, 10 Stück zu 176,39 €“, Betrag der Gesamtbetrag (beim Kauf negativ, beim Verkauf positiv), Kategorie Sonstiges und Saldo danach der Saldo nach BR-0130. Offene, abgelaufene und abgelehnte Orders erzeugen keinen Umsatz.
+
+### BR-0135: Betragsgrenze von 250.000 Euro für Wertpapierorders
+
+Der Kurswert der Order übersteigt die Grenze von 250.000 € nicht; ein Kurswert genau in Höhe von 250.000 € ist zulässig. Der Kurswert ist Stück mal Kurs (BR-0126), bei Orderart Limit also Stück mal Limit, ohne Kosten, für Kauf und Verkauf gleich. Der Dienst prüft die Grenze in der Vorschau und beim Bestätigen, nach den Feldregeln und vor der Deckung (BR-0127) und dem verkaufbaren Bestand (BR-0128). Sonst antwortet er auf Vorschau und Anlegen mit 422, im Feld fehler mit „Der Kurswert der Order übersteigt die Grenze von 250.000 €. Die Order wird abgelehnt.“ und im Feld feld mit stueck, und er legt keine Order an, auch keine mit Status abgelehnt. Offene Orders führt er weiter nach BR-0129 aus; die Grenze prüft er nur beim Bestätigen gegen den Auftragswert.
 
 ## Notizen
 
