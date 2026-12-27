@@ -42,38 +42,24 @@ Als Privatkundin möchte ich vor dem Freigeben einer Überweisung sehen, ob der 
 - `acceptance/specs/ueberweisung.spec`: Trotz Hinweis zum Namensabgleich führt die Kundin die Überweisung aus
 - `acceptance/specs/ueberweisung.spec`: Überweisen öffnet die Überweisung mit vorbelegtem Girokonto
 
-## Aufgaben für die Umsetzung
+## Technischer Entwurf
 
-- [ ] Überweisung vom Girokonto ausführen: Beschreibung geändert
-- [ ] Überweisung vom Girokonto ausführen: Antwort 201 geändert
-- [ ] Namensabgleich des Empfängernamens zur IBAN: Endpunkt neu
-- [ ] Ueberweisung: Eigenschaft auftragsId geändert
-- [ ] Ueberweisung: Eigenschaft betrag geändert
-- [ ] Ueberweisung: Eigenschaft empfaenger geändert
-- [ ] Ueberweisung: Eigenschaft empfaengerIban geändert
-- [ ] Ueberweisung: Eigenschaft verwendungszweck geändert
-- [ ] Ueberweisung: Eigenschaft namensabgleich neu
-- [ ] Namensabgleich: Schema neu
-- [ ] Überweisung: Attribut namensabgleich neu
-- [ ] Zugriffsschutz des Finanzstatus: Anforderung geändert
-- [ ] Zugriffsschutz des Finanzstatus: Gilt für geändert
-- [ ] Antwortzeit des Namensabgleichs unter Last: Qualitätsanforderung neu
-- [ ] Überweisung bestätigen: Feld Namensabgleich neu
-- [ ] Überweisung bestätigen: Skizze neu
-- [ ] Überweisung: Feld Namensabgleich neu
-- [ ] Überweisung: Skizze geändert
-- [ ] UC-002: Schritt 4 geändert
-- [ ] UC-002: Schritt 5 geändert
-- [ ] UC-002: Schritt 7 geändert
-- [ ] UC-002: A2 geändert
-- [ ] UC-002: A13 neu: Name passt nicht zur IBAN
-- [ ] UC-002: A14 neu: Name nicht prüfbar
-- [ ] UC-002: BR-0138 neu: Namensabgleich des Empfängernamens zur IBAN
-- [ ] BR-0138: Neu in UC-002
-- [ ] Vision: Z-22 neu
-- [ ] Vision: Abgrenzung geändert
-- [ ] Fehlende Steps der Akzeptanztests mit Tag PK-213 implementieren
-- [ ] Alle Akzeptanztests mit Tag PK-213 grün
+_Platform Admin (Agent „coding laptop“), 2026-12-27_
+
+**Bausteine** (keine neue Component, keine Bibliothek)
+
+- Überweisungsauftrag (`src/ueberweisung.ts`, neues Modul `src/namensabgleich.ts`): Demo-Inhaberverzeichnis und Vergleich; liest die Konten der Demo-Kundinnen aus „Konten und Finanzstatus“.
+- Seitenauslieferung (`src/main.ts`): neuer Endpunkt.
+- Oberfläche (`public/seiten/ueberweisung.js`).
+- Ablage (`db/001_schema.sql`): Spalte `ueberweisung.namensabgleich`, idempotent per `ADD COLUMN IF NOT EXISTS`, keine nummerierte Migration.
+
+**Schritte**
+
+1. BR-0138: Verzeichnis = Konten der Demo-Kundinnen (Inhaber „Vorname Nachname“) plus fester Demo-Empfänger „Möbel Nord GmbH“ (DE89 3704 0044 0532 0130 00). Vergleich ohne Groß-/Kleinschreibung und ohne Rand-Leerzeichen.
+2. UC-002 Schritt 4, BR-0003: `GET /api/ueberweisungen/namensabgleich` mit Sitzung (NFR-001), 400 bei fehlendem oder zu langem Namen und bei ungültiger IBAN.
+3. UC-002 Schritt 7, BR-0138: `POST /api/ueberweisungen` ermittelt das Ergebnis erneut, speichert es an der Überweisung und gibt es zurück; keine Wirkung auf Status oder Buchung. Terminüberweisung unverändert.
+4. UC-002 Schritt 5, A13, A14: „Weiter“ ohne Ausführungstag holt das Ergebnis, die Zusammenfassung zeigt es; bei Rückkehr in die Maske steht es dort, bis Empfänger oder IBAN geändert werden.
+5. Unit-Tests zu BR-0138, fehlende Gauge-Steps.
 
 ## Entscheidungen
 
