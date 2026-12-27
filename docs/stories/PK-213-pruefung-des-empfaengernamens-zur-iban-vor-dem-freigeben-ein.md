@@ -97,7 +97,7 @@ Als Privatkundin möchte ich vor dem Freigeben einer Überweisung sehen, ob der 
   _→ ohne Änderung: Die Fassung von PK-213 an vision gilt; so steht sie schon in dieser Story._
 - Mit welcher Last soll der Namensabgleich gemessen werden?
   **Antwort:** 200 gleichzeitige Kundinnen über 5 Minuten, wie das Überweisungs-Lastprofil.
-  _→ noch nicht in der Spezifikation_
+  _→ eingearbeitet durch Commit 3f002c4 „PK-213: KI-Vorschlag übernommen: Antwortzeit des Namensabgleichs unter Last als prüfbare Qualitätsanforderung“ in NFR-012_
 - Welcher Zielwert gilt für Antwortzeit und Fehleranteil des Namensabgleichs unter Last?
   **Antwort:** 95 % in höchstens 500 ms, wie die Überweisung in NFR-003, und höchstens 1 % 5xx.
-  _→ noch nicht in der Spezifikation_
+  _→ eingearbeitet durch Commit 3f002c4 „PK-213: KI-Vorschlag übernommen: Antwortzeit des Namensabgleichs unter Last als prüfbare Qualitätsanforderung“ in NFR-012_
