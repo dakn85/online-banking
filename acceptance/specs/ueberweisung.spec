@@ -2,7 +2,7 @@
 
 ## Überweisen öffnet die Überweisung mit vorbelegtem Girokonto
 
-Tags: UC-002, PK-2
+Tags: UC-002, PK-2, NFR-001
 
 * Testdaten sind zurückgesetzt
 * "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
@@ -10,7 +10,7 @@ Tags: UC-002, PK-2
 
 ## Die Zusammenfassung zeigt die erfasste Überweisung vor dem Absenden
 
-Tags: UC-002, PK-2
+Tags: UC-002, PK-2, NFR-001
 
 * Testdaten sind zurückgesetzt
 * "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
@@ -243,3 +243,49 @@ Tags: UC-002, PK-60, BR-0004, BR-0070
 * Die Kundin öffnet das Tageslimit
 * Die Kundin setzt das Tageslimit auf "100,00"
 * Die Kundin führt die Überweisung an "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00" und Betrag "3.200,00" direkt beim Dienst aus und der Dienst antwortet mit dem Status "422" und der Meldung "Der Betrag übersteigt den verfügbaren Betrag des Girokontos."
+
+## Der Namensabgleich zeigt die Übereinstimmung vor dem Freigeben
+
+Tags: UC-002, PK-213, BR-0136
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Überweisung vom Girokonto
+* Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
+* Die Zusammenfassung zeigt die Zeile "Namensabgleich" mit "Der Name passt zur IBAN des Empfängers."
+
+## Der Namensabgleich zeigt bei fehlender Übereinstimmung den Hinweis und die Überweisung bleibt freigebbar
+
+Tags: UC-002, PK-213, BR-0137
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Überweisung vom Girokonto
+* Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE44 5001 0517 5407 3249 31", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
+* Die Zusammenfassung zeigt die Zeile "Namensabgleich" mit "Der Name passt nicht zur IBAN des Empfängers."
+* Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung ausgeführt."
+
+## Ist zu der IBAN kein Inhaber bekannt, zeigt der Namensabgleich die neutrale Anzeige
+
+Tags: UC-002, PK-213, BR-0136
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin öffnet die Überweisung vom Girokonto
+* Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE62 3704 0044 0532 0130 01", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und prüft die Zusammenfassung
+* Die Zusammenfassung zeigt die Zeile "Namensabgleich" mit "Der Name konnte nicht gegen die IBAN geprüft werden."
+
+## Der Namensabgleich lehnt eine ungültige IBAN mit 400 ab
+
+Tags: UC-002, PK-213, BR-0003
+
+* Testdaten sind zurückgesetzt
+* Die Kundin meldet sich über die Schnittstelle mit der Kennung "{{KUNDE_LENA}}" und der PIN "{{KUNDE_LENA_PIN}}" an
+* Der Namensabgleich über "GET /api/ueberweisungen/namensabgleich" mit Empfänger "Möbel Nord GmbH" und IBAN "DE00 1234 5678 9012 3456 78" wird mit dem Status "400" abgelehnt
+
+## Der Namensabgleich ist ohne Anmeldung nicht erreichbar
+
+Tags: UC-002, PK-213
+
+* Testdaten sind zurückgesetzt
+* Der Aufruf "GET" "/api/ueberweisungen/namensabgleich" ohne Anmeldung antwortet mit dem Status "401"

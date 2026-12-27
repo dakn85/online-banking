@@ -2,17 +2,18 @@
   "title": "Überweisung",
   "useCases": ["UC-002","UC-015","UC-017"],
   "fields": [
-    {"name":"auftraggeberkonto","label":"Auftraggeberkonto","kind":"anzeige","attribute":"Konto.iban"},
+    {"name":"auftraggeberkonto","label":"Auftraggeberkonto","kind":"text","attribute":"Konto.iban"},
     {"name":"verfuegbarerBetrag","label":"Verfügbarer Betrag","kind":"anzeige","attribute":"Konto.verfuegbarerBetrag"},
     {"name":"vorlage","label":"Vorlage","kind":"auswahl","attribute":"Empfaengervorlage.name"},
-    {"name":"empfaenger","label":"Empfänger","kind":"text","attribute":"Überweisung.empfaenger","rules":{"required":true,"maxLength":70}},
+    {"name":"empfaenger","label":"Empfänger","kind":"text","attribute":"Überweisung.empfaenger","rules":{"required":true,"minLength":1,"maxLength":70}},
     {"name":"empfaengerIban","label":"IBAN des Empfängers","kind":"text","attribute":"Überweisung.empfaengerIban","rules":{"required":true,"minLength":15,"maxLength":34}},
-    {"name":"betrag","label":"Betrag in Euro","kind":"betrag","attribute":"Überweisung.betrag","rules":{"required":true,"min":"0.10","max":"Konto.verfuegbarerBetrag"}},
-    {"name":"verwendungszweck","label":"Verwendungszweck","kind":"mehrzeilig","attribute":"Überweisung.verwendungszweck","rules":{"required":true,"maxLength":140}},
-    {"name":"ausfuehrungstag","label":"Ausführungstag","kind":"datum","attribute":"Überweisung.ausfuehrungstag"}
+    {"name":"betrag","label":"Betrag in Euro","kind":"betrag","attribute":"Überweisung.betrag","rules":{"required":true,"min":"0.10"}},
+    {"name":"verwendungszweck","label":"Verwendungszweck","kind":"mehrzeilig","attribute":"Überweisung.verwendungszweck","rules":{"required":true,"minLength":1,"maxLength":140}},
+    {"name":"ausfuehrungstag","label":"Ausführungstag","kind":"datum","attribute":"Überweisung.ausfuehrungstag"},
+    {"name":"namensabgleich","label":"Namensabgleich","kind":"anzeige","attribute":"Überweisung.namensabgleich"}
   ],
   "actions": [
-    {"label":"Weiter","screen":"ueberweisung-bestaetigen"},
+    {"label":"Weiter","operation":"GET /api/ueberweisungen/namensabgleich","screen":"ueberweisung-bestaetigen"},
     {"label":"Abbrechen","screen":"finanzstatus"},
     {"label":"Vorlagen verwalten","screen":"empfaengervorlagen"},
     {"label":"Vorgemerkte Überweisungen","useCase":"UC-017#1","screen":"vorgemerkte-ueberweisungen"},
@@ -45,6 +46,12 @@
     <div data-wf="aktionen"><button data-symbol="uhr">Vorgemerkte Überweisungen</button><button data-symbol="schild">Tageslimit</button><button data-symbol="gruppe">Vorlagen verwalten</button></div>
   </section>
 </div>
+<section data-wf="flaeche" data-erscheinen="aufsteigen">
+  <h3>Prüfung vor dem Freigeben</h3>
+  <dl data-wf="werte">
+    <div><dt>Namensabgleich</dt><dd>Der Name passt zur IBAN des Empfängers.</dd></div>
+  </dl>
+</section>
 <details data-wf="klappe">
   <summary>Meldungen</summary>
   <p data-wf="meldung" role="alert">Der Betrag übersteigt den verfügbaren Betrag des Girokontos.</p>
@@ -52,4 +59,6 @@
   <p data-wf="meldung" role="alert">Der Betrag muss mindestens 0,10 € betragen.</p>
   <p data-wf="meldung" role="alert">Mit dieser Überweisung würde Ihr Tageslimit überschritten.</p>
   <p data-wf="meldung" role="alert">Der Ausführungstag muss zwischen morgen und 365 Tagen ab heute liegen.</p>
+  <p data-wf="meldung" role="alert">Der Name passt nicht zur IBAN des Empfängers.</p>
+  <p data-wf="meldung" role="status">Der Name konnte nicht gegen die IBAN geprüft werden.</p>
 </details>

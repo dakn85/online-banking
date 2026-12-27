@@ -22,7 +22,7 @@ paths:
       x-use-cases: [ UC-001 ]
   /api/ueberweisungen:
     post:
-      description: "Legt den Überweisungsauftrag an und führt ihn genau einmal aus. Die IBAN des Empfängers muss gültig sein und zu einem SEPA-Land gehören, der Betrag muss mindestens 0,10 Euro betragen und darf den verfügbaren Betrag des Girokontos nicht übersteigen; der Betrag zusammen mit den am laufenden UTC-Tag des Ausführungszeitpunkts (erfasstAm) ausgeführten Überweisungen der Kundin darf ihr Tageslimit nicht übersteigen (BR-0070, auch bei einem Tageslimit von 0,00 Euro; eine Summe genau in Höhe des Limits ist zulässig); sonst wird nichts gebucht. Prüfreihenfolge: IBAN, verfügbarer Betrag (BR-0004), Tageslimit; bei mehreren Verletzungen gilt die Meldung der zuerst verletzten. Übersteigt der Betrag zugleich den verfügbaren Betrag und das Tageslimit, antwortet der Dienst allein mit der Meldung zu BR-0004. Das Tageslimit gilt auch für die Lastkunden im Testbetrieb; ihre Ausgänge des Tages hängen nicht am Fenster der jüngsten 200 auftragsIds. Das Auftraggeberkonto ist ein Girokonto der angemeldeten Kundin. Eine wiederholte Bestätigung mit derselben auftragsId einer bereits ausgeführten sofortigen Überweisung bucht nicht erneut (200). Ist die auftragsId der Kundin schon für eine Terminüberweisung verwendet worden (vorgemerkt oder gelöscht), wird mit 422 und dem Text „Diese Auftrags-Kennung wurde bereits verwendet.“ abgelehnt und nichts gebucht. Die auftragsId gilt je Kundin, dieselbe Kennung einer anderen Kundin ist ein eigener Auftrag. Lastkunden im Testbetrieb: Der Dienst merkt sich je Kundin nur die jüngsten 200 auftragsIds. Beträge in Euro."
+      description: "Legt den Überweisungsauftrag an und führt ihn genau einmal aus. Die IBAN des Empfängers muss gültig sein und zu einem SEPA-Land gehören, der Betrag muss mindestens 0,10 Euro betragen und darf den verfügbaren Betrag des Girokontos nicht übersteigen; der Betrag zusammen mit den am laufenden UTC-Tag des Ausführungszeitpunkts (erfasstAm) ausgeführten Überweisungen der Kundin darf ihr Tageslimit nicht übersteigen (BR-0070, auch bei einem Tageslimit von 0,00 Euro; eine Summe genau in Höhe des Limits ist zulässig); sonst wird nichts gebucht. Prüfreihenfolge: IBAN, verfügbarer Betrag (BR-0004), Tageslimit; bei mehreren Verletzungen gilt die Meldung der zuerst verletzten. Übersteigt der Betrag zugleich den verfügbaren Betrag und das Tageslimit, antwortet der Dienst allein mit der Meldung zu BR-0004. Das Tageslimit gilt auch für die Lastkunden im Testbetrieb; ihre Ausgänge des Tages hängen nicht am Fenster der jüngsten 200 auftragsIds. Das Auftraggeberkonto ist ein Girokonto der angemeldeten Kundin. Eine wiederholte Bestätigung mit derselben auftragsId einer bereits ausgeführten sofortigen Überweisung bucht nicht erneut (200). Ist die auftragsId der Kundin schon für eine Terminüberweisung verwendet worden (vorgemerkt oder gelöscht), wird mit 422 und dem Text „Diese Auftrags-Kennung wurde bereits verwendet.“ abgelehnt und nichts gebucht. Die auftragsId gilt je Kundin, dieselbe Kennung einer anderen Kundin ist ein eigener Auftrag. Lastkunden im Testbetrieb: Der Dienst merkt sich je Kundin nur die jüngsten 200 auftragsIds. Der Dienst ermittelt beim Bestätigen außerdem den Namensabgleich zwischen Empfängername und IBAN des Empfängers erneut (BR-0136) und gibt das Ergebnis im Feld namensabgleich zurück; bei fehlender Übereinstimmung gilt der Hinweis „Der Name passt nicht zur IBAN des Empfängers.“ (BR-0137), der Dienst bucht aber wie angefordert und die Freigabe bleibt unverändert. Eine wiederholte Bestätigung mit derselben auftragsId gibt das zuerst gespeicherte Ergebnis samt namensabgleich zurück. Beträge in Euro."
       operationId: ueberweisungAusfuehren
       requestBody:
         content: { application/json: { schema: { $ref: '#/components/schemas/Ueberweisungsauftrag' } } }
@@ -1836,6 +1836,56 @@ paths:
                 $ref: '#/components/schemas/Orderfehler'
       x-use-cases:
         - UC-031
+  /api/ueberweisungen/namensabgleich:
+    get:
+      summary: Namensabgleich zwischen Empfängername und IBAN des Empfängers vor dem Freigeben
+      description: Ermittelt vor dem Freigeben einer sofortigen Überweisung, ob der eingegebene Empfängername zum Inhaber der IBAN des Empfängers passt (BR-0136). Die Oberfläche ruft den Endpunkt beim „Weiter“ auf und zeigt das Ergebnis in der Zusammenfassung. Der Dienst vergleicht den Namen mit dem Inhaber der IBAN aus dem Demo-Inhaberverzeichnis (C-001) ohne Beachtung der Groß-/Kleinschreibung und ohne führende und folgende Leerzeichen; kennt er zu der IBAN keinen Inhaber, lautet das Ergebnis keinePruefungMoeglich. Die IBAN muss gültig sein und zu einem SEPA-Land gehören (BR-0003); sonst antwortet der Dienst mit 400. Der Endpunkt bucht nichts und ändert keinen Auftrag; eine fehlende Übereinstimmung sperrt die Freigabe nicht (BR-0137).
+      operationId: namensabgleichPruefen
+      parameters:
+        - name: empfaenger
+          in: query
+          required: true
+          description: Empfängername, wie ihn die Kundin eingegeben hat
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 70
+          x-attribute: Überweisung.empfaenger
+        - name: empfaengerIban
+          in: query
+          required: true
+          description: IBAN des Empfängers; Länderkennzeichen muss in der SEPA-Länderliste stehen
+          schema:
+            type: string
+            minLength: 15
+            maxLength: 34
+          x-attribute: Überweisung.empfaengerIban
+      responses:
+        "200":
+          description: Ergebnis des Namensabgleichs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Namensabgleich'
+        "400":
+          description: Empfänger fehlt oder ist leer, oder die IBAN ist ungültig oder gehört zu keinem SEPA-Land
+          x-rules:
+            - Überweisung.empfaenger
+            - Überweisung.empfaengerIban
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+      tags:
+        - Überweisung
+      x-use-cases:
+        - UC-002
 components:
   schemas:
     Anmeldedaten:
@@ -2979,14 +3029,23 @@ components:
         stueck: { type: integer, minimum: 1, maximum: 10000 }
         orderart: { type: string, enum: [ Market, Limit ] }
         limit: { type: number, nullable: true, description: bei Market null }
-        gueltigBis: { type: string, format: date, description: "In der Antwort immer belegt: der letzte Tag der Gültigkeit, bei Market und bei Limit ohne Tag der heutige" }
+        gueltigBis:
+          type: string
+          format: date
+          description: "In der Antwort immer belegt: der letzte Tag der Gültigkeit, bei Market und bei Limit ohne Tag der heutige"
         handelsplatz: { type: string, enum: [ Börse, Direkthandel ] }
-        kurs: { type: number, description: "Briefkurs (Kauf) oder Geldkurs (Verkauf) des Takts bei Market, das Limit bei Limit (BR-0126)" }
+        kurs:
+          type: number
+          description: "Briefkurs (Kauf) oder Geldkurs (Verkauf) des Takts bei Market, das Limit bei Limit (BR-0126)"
         kurswert: { type: number, description: Stück mal Kurs (BR-0126) }
-        provision: { type: number, description: "0,25 % des Kurswerts, mindestens 4,90, höchstens 29,90 (BR-0126)" }
+        provision:
+          type: number
+          description: "0,25 % des Kurswerts, mindestens 4,90, höchstens 29,90 (BR-0126)"
         handelsplatzentgelt: { type: number, description: "Börse 1,50, Direkthandel 0,00 (BR-0126)" }
         kosten: { type: number, description: Provision plus Handelsplatzentgelt (BR-0126) }
-        gesamtbetrag: { type: number, description: "Kauf Kurswert plus Kosten, Verkauf Kurswert minus Kosten (BR-0126)" }
+        gesamtbetrag:
+          type: number
+          description: "Kauf Kurswert plus Kosten, Verkauf Kurswert minus Kosten (BR-0126)"
         verrechnungskonto: { type: string, description: IBAN des Girokontos der Kundin (BR-0116) }
     Wertpapierorder:
       x-entity: Wertpapierorder
@@ -3002,7 +3061,10 @@ components:
           properties:
             auftragsId: { type: string, minLength: 1, maxLength: 64 }
             status: { type: string, enum: [ ausgeführt, offen, abgelaufen, abgelehnt ], description: BR-0129 }
-            ausfuehrungskurs: { type: number, nullable: true, description: "nur bei status ausgeführt; Kurswert, Kosten und Gesamtbetrag gelten dann zu diesem Kurs" }
+            ausfuehrungskurs:
+              type: number
+              nullable: true
+              description: "nur bei status ausgeführt; Kurswert, Kosten und Gesamtbetrag gelten dann zu diesem Kurs"
             erfasstAm: { type: string, format: date-time }
             ausgefuehrtAm: { type: string, format: date-time, nullable: true }
     Orderfehler:
@@ -3016,3 +3078,15 @@ components:
         feld:
           type: string
           description: Name des Felds, an dem die Seite die Meldung zeigt (stueck, limit, gueltigBis, isin, auftragsId); fehlt bei Richtung, Orderart oder Handelsplatz
+    Namensabgleich:
+      type: object
+      required:
+        - ergebnis
+      properties:
+        ergebnis:
+          type: string
+          enum:
+            - passt
+            - passtNicht
+            - keinePruefungMoeglich
+          description: Ergebnis des Namensabgleichs (BR-0136)

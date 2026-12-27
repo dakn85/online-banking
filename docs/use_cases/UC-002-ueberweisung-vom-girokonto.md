@@ -21,12 +21,13 @@
 2. Die Kundin gibt Empfänger, IBAN des Empfängers, Betrag in Euro und Verwendungszweck ein oder wählt im Feld „Vorlage“ eine gespeicherte Empfängervorlage (A7).
 3. Die Kundin wählt „Weiter“.
 4. Das System prüft die IBAN (BR-0003) und den Betrag (BR-0004) und zeigt bei einer Abweichung die Meldung im Formular der Überweisung.
-5. Das System zeigt die Zusammenfassung mit Auftraggeberkonto, Empfänger, IBAN, Betrag in Euro und Verwendungszweck.
-6. Die Kundin bestätigt.
-7. Der Dienst prüft beim Bestätigen die IBAN (BR-0003), den Betrag gegen den aktuellen verfügbaren Betrag des Girokontos (BR-0004) und den Betrag zusammen mit den heutigen Überweisungen der Kundin gegen ihr Tageslimit (BR-0070).
-8. Das System führt den Auftrag genau einmal aus und mindert den Saldo des Girokontos um den Betrag (BR-0005, BR-0006).
-9. Das System zeigt den Finanzstatus mit dem neuen Saldo und der Meldung „Überweisung ausgeführt.“.
-10. Die Kundin sieht den Auftrag als neuesten Umsatz in den Umsätzen des Girokontos (BR-0012).
+5. Ist die IBAN gültig, der Betrag zulässig und bleibt das Feld „Ausführungstag“ leer, ermittelt der Dienst den Namensabgleich zwischen dem eingegebenen Empfängernamen und der IBAN des Empfängers und liefert passt, passtNicht oder keinePruefungMoeglich (BR-0136); bei passtNicht nennt das System den Hinweis „Der Name passt nicht zur IBAN des Empfängers.“ (BR-0137). Trägt die Kundin einen Ausführungstag ein, entfällt der Namensabgleich.
+6. Das System zeigt die Zusammenfassung mit Auftraggeberkonto, Empfänger, IBAN, Betrag in Euro und Verwendungszweck; bei einer sofortigen Überweisung nennt sie außerdem das Ergebnis des Namensabgleichs (BR-0136), und kehrt das System mit den Eingaben in die Maske „Überweisung“ zurück, steht das Ergebnis dort ebenfalls.
+7. Die Kundin bestätigt.
+8. Der Dienst prüft beim Bestätigen die IBAN (BR-0003), den Betrag gegen den aktuellen verfügbaren Betrag des Girokontos (BR-0004) und den Betrag zusammen mit den heutigen Überweisungen der Kundin gegen ihr Tageslimit (BR-0070); er ermittelt den Namensabgleich erneut (BR-0136), und der Hinweis nach BR-0137 blockiert die Freigabe nicht.
+9. Das System führt den Auftrag genau einmal aus und mindert den Saldo des Girokontos um den Betrag (BR-0005, BR-0006).
+10. Das System zeigt den Finanzstatus mit dem neuen Saldo und der Meldung „Überweisung ausgeführt.“.
+11. Die Kundin sieht den Auftrag als neuesten Umsatz in den Umsätzen des Girokontos (BR-0012).
 
 ## Alternativabläufe
 
@@ -36,8 +37,10 @@
 **Ablauf:**
 
 1. Das System führt den Auftrag nicht aus, zeigt die Meldung „Die IBAN ist ungültig oder gehört zu keinem SEPA-Land.“ und zeigt keine Zusammenfassung.
-2. Lehnt der Dienst die IBAN beim Bestätigen ab (Schritt 7), springt das System auf die Überweisung zurück, zeigt die Meldung im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei.
+2. Lehnt der Dienst die IBAN beim Bestätigen ab (Schritt 8), springt das System auf die Überweisung zurück, zeigt die Meldung im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei.
 3. Die Kundin korrigiert die IBAN; der Ablauf geht bei Schritt 2 weiter, oder sie bricht ab.
+
+**Danach:** weiter mit Schritt 2
 
 ### A2: Betrag über dem verfügbaren Betrag
 
@@ -45,17 +48,21 @@
 **Ablauf:**
 
 1. Das System führt den Auftrag nicht aus und zeigt die Meldung „Der Betrag übersteigt den verfügbaren Betrag des Girokontos.“.
-2. Lehnt der Dienst den Betrag beim Bestätigen ab (Schritt 7), springt das System auf die Überweisung zurück, zeigt die Meldung im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei.
-2a. Übersteigt der Betrag zugleich das Tageslimit (BR-0070), gilt allein diese Ablehnung: Der Dienst antwortet mit 422 und der Meldung zu BR-0004, die Oberfläche zeigt sie am Betragsfeld, und die Tageslimit-Prüfung (A12) läuft erst, wenn der Betrag den verfügbaren Betrag nicht übersteigt.
-3. Die Kundin ändert den Betrag; der Ablauf geht bei Schritt 2 weiter, oder sie bricht ab.
+2. Übersteigt der Betrag zugleich das Tageslimit (BR-0070), gilt allein diese Ablehnung: Der Dienst antwortet mit 422 und der Meldung zu BR-0004, die Oberfläche zeigt sie am Betragsfeld, und die Tageslimit-Prüfung (A12) läuft erst, wenn der Betrag den verfügbaren Betrag nicht übersteigt.
+3. Lehnt der Dienst den Betrag beim Bestätigen ab (Schritt 8), springt das System auf die Überweisung zurück, zeigt die Meldung im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei.
+4. Die Kundin ändert den Betrag; der Ablauf geht bei Schritt 2 weiter, oder sie bricht ab.
+
+**Danach:** weiter mit Schritt 2
 
 ### A3: Mehrfaches Bestätigen
 
-**Auslöser:** Die Kundin bestätigt denselben Auftrag mehrfach, etwa durch einen Doppelklick. (Schritt 6).  
+**Auslöser:** Die Kundin bestätigt denselben Auftrag mehrfach, etwa durch einen Doppelklick. (Schritt 7).  
 **Ablauf:**
 
 1. Das System führt den Auftrag nur einmal aus; weitere Bestätigungen mit derselben Auftrags-Kennung buchen nicht erneut (BR-0005).
 2. Die Kundin sieht den Finanzstatus mit dem einmal geminderten Saldo und der Meldung „Überweisung ausgeführt.“.
+
+**Danach:** weiter mit Schritt 10
 
 ### A4: Abbrechen
 
@@ -74,12 +81,14 @@
 
 ### A6: Bestätigung abgelehnt
 
-**Auslöser:** Der Dienst lehnt das Auftraggeberkonto ab (403) oder antwortet mit einem Fehler außerhalb von 400, 401 und 422. (Schritt 7).  
+**Auslöser:** Der Dienst lehnt das Auftraggeberkonto ab (403) oder antwortet mit einem Fehler außerhalb von 400, 401 und 422. (Schritt 8).  
 **Ablauf:**
 
 1. Das System führt den Auftrag nicht aus und springt auf die Überweisung zurück; die bisherigen Eingaben bleiben stehen.
 2. Das System zeigt die Meldung „Die Überweisung konnte nicht ausgeführt werden.“ und gibt den Knopf „Bestätigen“ wieder frei.
 3. Antwortet der Dienst mit 401, leitet das System auf die Anmeldeseite um (A5); es wird nichts gebucht.
+
+**Danach:** weiter mit Schritt 7
 
 ### A7: Empfänger aus Vorlage wählen
 
@@ -96,8 +105,10 @@
 **Ablauf:**
 
 1. Das System führt den Auftrag nicht aus, zeigt die Meldung „Der Betrag muss mindestens 0,10 € betragen.“ im Formular und zeigt keine Zusammenfassung.
-2. Lehnt der Dienst den Betrag beim Bestätigen mit 400 ab (Schritt 7), springt das System auf die Überweisung zurück, zeigt die Meldung im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei.
+2. Lehnt der Dienst den Betrag beim Bestätigen mit 400 ab (Schritt 8), springt das System auf die Überweisung zurück, zeigt die Meldung im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei.
 3. Die Kundin ändert den Betrag; der Ablauf geht bei Schritt 2 weiter, oder sie bricht ab.
+
+**Danach:** weiter mit Schritt 2
 
 ### A9: Terminüberweisung vormerken
 
@@ -117,27 +128,53 @@
 **Ablauf:**
 
 1. Das System legt den Auftrag nicht an, zeigt die Meldung „Der Ausführungstag muss zwischen morgen und 365 Tagen ab heute liegen.“ im Formular und zeigt keine Zusammenfassung.
-2. Lehnt der Dienst den Ausführungstag beim Bestätigen mit 422 ab (Schritt 7), springt das System auf die Überweisung zurück, zeigt die Meldung im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei.
+2. Lehnt der Dienst den Ausführungstag beim Bestätigen mit 422 ab (Schritt 8), springt das System auf die Überweisung zurück, zeigt die Meldung im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei.
 3. Ist der Ausführungstag kein gültiges Datum (Feldregel von Überweisung.ausfuehrungstag im Datenmodell), lehnt der Dienst mit 400 ab; die Datumseingabe der Maske lässt nur gültige Tage zu.
 4. Die Kundin wählt einen anderen Tag; der Ablauf geht bei Schritt 2 weiter, oder sie bricht ab.
 
+**Danach:** weiter mit Schritt 2
+
 ### A11: Auftrags-Kennung bereits verwendet
 
-**Auslöser:** Der Dienst lehnt den Auftrag beim Bestätigen mit 422 und dem Text „Diese Auftrags-Kennung wurde bereits verwendet.“ ab, weil die Kennung für eine andere Überweisung der Kundin verbraucht ist (BR-0005). (Schritt 7).  
+**Auslöser:** Der Dienst lehnt den Auftrag beim Bestätigen mit 422 und dem Text „Diese Auftrags-Kennung wurde bereits verwendet.“ ab, weil die Kennung für eine andere Überweisung der Kundin verbraucht ist (BR-0005). (Schritt 8).  
 **Ablauf:**
 
 1. Das System legt keinen Auftrag an und bucht nichts, springt auf die Überweisung zurück, zeigt den Text des Dienstes im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei; für die nächste Bestätigung vergibt die Seite eine neue Auftrags-Kennung (BR-0005).
 2. Die Wiederholung derselben Überweisung am selben Endpunkt beantwortet der Dienst wie bisher mit 200 ohne weitere Buchung oder weiteren Auftrag (A3, A9 Schritt 4). 422 gilt nur, wenn die Kennung für eine andere Überweisung verbraucht ist: bei einer Terminüberweisung durch eine sofortige Überweisung oder einen gelöschten Auftrag, bei einer sofortigen Überweisung durch einen Terminauftrag (vorgemerkt oder gelöscht).
 3. Die Kundin bestätigt erneut oder bricht ab; die Seite vergibt je Überweisung eine neue Kennung, deshalb tritt dieser Fall über die Oberfläche nicht auf.
 
+**Danach:** weiter mit Schritt 7
+
 ### A12: Tageslimit überschritten
 
-**Auslöser:** Der Betrag zusammen mit den am laufenden Kalendertag ausgeführten Überweisungen der Kundin übersteigt ihr Tageslimit (BR-0070), auch bei einem Tageslimit von 0,00 EUR, und der Betrag übersteigt den verfügbaren Betrag des Girokontos nicht (sonst gilt A2). (Schritt 7).  
+**Auslöser:** Der Betrag zusammen mit den am laufenden Kalendertag ausgeführten Überweisungen der Kundin übersteigt ihr Tageslimit (BR-0070), auch bei einem Tageslimit von 0,00 EUR, und der Betrag übersteigt den verfügbaren Betrag des Girokontos nicht (sonst gilt A2). (Schritt 8).  
 **Ablauf:**
 
 1. Der Dienst führt den Auftrag nicht aus, bucht keinen Umsatz, lässt den Saldo des Girokontos unverändert und antwortet mit Status 422 und der Meldung „Mit dieser Überweisung würde Ihr Tageslimit überschritten.“.
 2. Das System springt auf die Überweisung zurück, zeigt die Meldung im Formular mit den bisherigen Eingaben und gibt den Knopf „Bestätigen“ wieder frei; die nächste Bestätigung trägt eine neue Auftrags-Kennung (BR-0005).
 3. Die Kundin ändert den Betrag; der Ablauf geht bei Schritt 2 weiter, oder sie bricht ab.
+
+**Danach:** weiter mit Schritt 2
+
+### A13: Name passt nicht zur IBAN
+
+**Auslöser:** Der Namensabgleich liefert das Ergebnis passtNicht (BR-0136). (Schritt 6).  
+**Ablauf:**
+
+1. Die Maske „Überweisung bestätigen“ zeigt in der Zusammenfassung die Zeile „Namensabgleich“ mit dem Hinweis „Der Name passt nicht zur IBAN des Empfängers.“; die Maske „Überweisung“ zeigt denselben Hinweis in ihrem Bereich „Meldungen“ (BR-0137).
+2. Der Hinweis verlangt keine Rückfrage und sperrt die Freigabe nicht: Wählt die Kundin „Bestätigen“, führt das System die Überweisung wie bestätigt aus und der Ablauf geht bei Schritt 8 weiter; wählt sie „Abbrechen“, gilt A4.
+
+**Danach:** weiter mit Schritt 8
+
+### A14: Name nicht prüfbar
+
+**Auslöser:** Der Namensabgleich liefert das Ergebnis keinePruefungMoeglich, weil der Dienst zu der IBAN keinen Inhaber führt (BR-0136). (Schritt 6).  
+**Ablauf:**
+
+1. Die Maske „Überweisung bestätigen“ zeigt in der Zusammenfassung die Zeile „Namensabgleich“ mit der neutralen Anzeige „Der Name konnte nicht gegen die IBAN geprüft werden.“; die Maske „Überweisung“ zeigt dieselbe Anzeige und keinen Hinweis (BR-0137).
+2. Die Anzeige verlangt keine Rückfrage und sperrt die Freigabe nicht: Wählt die Kundin „Bestätigen“, führt das System die Überweisung wie bestätigt aus und der Ablauf geht bei Schritt 8 weiter; wählt sie „Abbrechen“, gilt A4.
+
+**Danach:** weiter mit Schritt 8
 
 ## Sequenzdiagramm
 
@@ -220,6 +257,14 @@ Wählt die Kundin eine Empfängervorlage, übernimmt das System den Namen der Vo
 ### BR-0079: Ausführungstag der Terminüberweisung
 
 Der Ausführungstag einer Terminüberweisung liegt frühestens am Kalendertag nach heute und höchstens 365 Tage nach heute; heute ist der aktuelle Kalendertag in Europe/Berlin. Jeder Kalendertag in diesem Bereich ist erlaubt, auch ein Wochenende oder Feiertag. Sonst legt das System den Auftrag nicht an, der Dienst antwortet mit 422 und das System zeigt „Der Ausführungstag muss zwischen morgen und 365 Tagen ab heute liegen.“. Die Grenzen werden gegen den heutigen Tag gemessen, nie gegen ein festes Datum.
+
+### BR-0136: Namensabgleich Name zu IBAN vor dem Freigeben
+
+Trägt die Kundin keinen Ausführungstag ein, ermittelt der Dienst vor dem Freigeben einer Überweisung den Namensabgleich zwischen dem eingegebenen Empfängernamen und der IBAN des Empfängers. Er vergleicht den Namen mit dem Inhaber der IBAN aus dem Demo-Inhaberverzeichnis des Dienstes, das die Konten der Demo-Kundinnen und die festen Demo-Empfänger führt (C-001). Zwei Namen passen, wenn sie ohne Beachtung der Groß-/Kleinschreibung und ohne führende und folgende Leerzeichen gleich sind; eine Teilstring- oder Ähnlichkeitsprüfung gibt es nicht. Das Ergebnis ist passt, passtNicht oder keinePruefungMoeglich; keinePruefungMoeglich gilt, wenn der Dienst zu der IBAN keinen Inhaber führt. Der Abgleich läuft nur bei gültiger IBAN (BR-0003): die IBAN-Prüfung geht vor. Der Dienst ermittelt das Ergebnis beim „Weiter“ (GET /api/ueberweisungen/namensabgleich) und beim Bestätigen erneut (ADR-004) und trägt es an der Überweisung. Die Maske zeigt es vor dem Freigeben an: passt als „Der Name passt zur IBAN des Empfängers.“, keinePruefungMoeglich als „Der Name konnte nicht gegen die IBAN geprüft werden.“, passtNicht als Hinweis nach der Regel „Hinweis bei fehlender Übereinstimmung und Freigabe trotzdem möglich“.
+
+### BR-0137: Hinweis bei fehlender Übereinstimmung und Freigabe trotzdem möglich
+
+Passt der Name nicht zur IBAN des Empfängers (Ergebnis passtNicht), zeigt das System den Hinweis „Der Name passt nicht zur IBAN des Empfängers.“ in der Zusammenfassung und im Bereich „Meldungen“ der Maske „Überweisung“; bei den Ergebnissen passt und keinePruefungMoeglich steht im Bereich „Meldungen“ kein Hinweis. Der Hinweis verlangt keine Rückfrage und sperrt die Freigabe nicht: „Bestätigen“ führt die Überweisung wie bestätigt aus, ohne dass der Dienst Status oder Buchung ändert, „Abbrechen“ führt wie bisher zum Finanzstatus (A4).
 
 ## Weitere Prüfungen
 
