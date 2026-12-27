@@ -67,6 +67,9 @@ export const BESTAND_FEHLER = 'Die Stückzahl übersteigt Ihren verkaufbaren Bes
 export const ERLOES_FEHLER = 'Der Verkaufserlös deckt die Kosten nicht.';
 export const ANGEBOT_FEHLER = 'Das Wertpapier gehört nicht zum festen Angebot.';
 export const ANGABE_FEHLER = 'Bitte prüfen Sie Richtung, Orderart und Handelsplatz.';
+/** BR-NEU1: Grenze für den Kurswert einer Wertpapierorder in Euro; genau 250.000 € sind zulässig. */
+export const AUFTRAGSWERT_MAX = 250_000;
+export const AUFTRAGSWERT_FEHLER = 'Der Kurswert der Order übersteigt die Grenze von 250.000 €. Die Order wird abgelehnt.';
 
 export class Orderfehler extends Error {
   constructor(readonly status: 400 | 404 | 422, meldung: string, readonly feld?: string) {
@@ -233,6 +236,10 @@ export async function pruefen(kennung: string, eingabe: Ordereingabe, jetzt = Da
   const { geld, brief } = geldBrief(stand.kurs, e.papier.art);
   const kurs = e.orderart === 'Limit' ? e.limit! : e.richtung === 'Kauf' ? brief : geld;
   const b = betraege(e.richtung, e.stueck, kurs, e.handelsplatz);
+  // Höchstbetrag: Die Bank lehnt einen Auftrag ab, dessen Kurswert die Grenze erreicht.
+  if (Math.round(b.kurswert * 100) >= AUFTRAGSWERT_MAX * 100) {
+    throw new Orderfehler(422, AUFTRAGSWERT_FEHLER, 'stueck');
+  }
   await deckungPruefen(kennung, e.richtung, e.papier.isin, e.stueck, b.gesamtbetrag);
   const konto = await verrechnungskonto(kennung);
   return {

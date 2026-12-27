@@ -2093,4 +2093,47 @@ export default class StepImplementation {
     await page.goto(`${basisUrl}/depot`, { waitUntil: 'domcontentloaded' });
     await page.waitForURL(/\/anmelden$/);
   }
+
+  /** Antwort auf die zuletzt aufgegebene Wertpapierorder (Status und Rumpf). */
+  /** UC-031, BR-NEU1: Antworten der zuletzt aufgegebenen Orders, eine je Zeile der Angaben. */
+  private static orderantworten: { stueck: number; limit: string; status: number; rumpf: { status?: string; fehler?: string } }[] = [];
+
+  /** UC-031: je Zeile der Tabelle eine Order mit Stück und Limit an die genannte Operation (Vorschau oder Anlegen), jede mit
+      eigener Auftrags-Kennung. Bei einem Stück ist der Kurswert gleich dem Limit; der nächste Step prüft die Antworten Zeile für Zeile. */
+  @Step('Die angemeldete Kundin ruft zu <isin> die Order mit Richtung <richtung>, Orderart <orderart> und Handelsplatz <handelsplatz> über <operation> mit den Angaben <tabelle>')
+  public async orderMitAngaben(isin: string, richtung: string, orderart: string, handelsplatz: string, operation: string, tabelle: Table) {
+    const page = await this.seite();
+    const [methode, pfad] = text(operation).trim().split(/\s+/);
+    StepImplementation.orderantworten = [];
+    for (const zeile of tabelle.getTableRows()) {
+      const stueck = Number(text(zeile.getCell('Stück')).trim());
+      const limit = text(zeile.getCell('Limit in Euro')).trim();
+      // page.request teilt die Cookies der Seite, also die Sitzung der angemeldeten Kundin.
+      const antwort = await page.request.fetch(`${basisUrl}${pfad}`, {
+        method: methode,
+        data: {
+          auftragsId: `test-${Date.now()}-${Math.random().toString(16).slice(2)}`, isin: text(isin).trim(), richtung: text(richtung).trim(),
+          orderart: text(orderart).trim(), limit: StepImplementation.betrag(limit), stueck, handelsplatz: text(handelsplatz).trim(),
+        },
+      });
+      StepImplementation.orderantworten.push({ stueck, limit, status: antwort.status(), rumpf: await antwort.json() });
+    }
+  }
+
+  /** Vergleicht je Zeile Status, Orderstatus und Meldung; ein roter Test nennt die Order und beide Entscheidungen in Worten. */
+  @Step('Die Antworten der Wertpapierorder zeigen je Zeile Status, Orderstatus und Meldung <tabelle>')
+  public async orderantwortenZeigen(tabelle: Table) {
+    const soll = tabelle.getTableRows();
+    const ist = StepImplementation.orderantworten;
+    assert.strictEqual(ist.length, soll.length, `Aufgegeben wurden ${ist.length} Orders, die Tabelle erwartet ${soll.length}`);
+    const inWorten = (x: { status: number; orderstatus: string; meldung: string }) =>
+      x.meldung ? `abgelehnt mit Status ${x.status} und der Meldung „${x.meldung}“` : `angenommen mit Status ${x.status}${x.orderstatus ? `, Order ${x.orderstatus}` : ''}`;
+    soll.forEach((zeile, i) => {
+      const a = ist[i];
+      const erwartet = { status: Number(text(zeile.getCell('Status')).trim()), orderstatus: text(zeile.getCell('Orderstatus')).trim(), meldung: text(zeile.getCell('Meldung')).trim() };
+      const tatsaechlich = { status: a.status, orderstatus: a.rumpf.fehler ? '' : a.rumpf.status ?? '', meldung: a.rumpf.fehler ?? '' };
+      const gleich = tatsaechlich.status === erwartet.status && tatsaechlich.orderstatus === erwartet.orderstatus && tatsaechlich.meldung === erwartet.meldung;
+      assert.ok(gleich, `Order über ${a.stueck} Stück mit Limit ${a.limit}. Erwartet: ${inWorten(erwartet)}. Tatsächlich: ${inWorten(tatsaechlich)}.`);
+    });
+  }
 }
