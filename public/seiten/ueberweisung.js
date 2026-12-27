@@ -10,6 +10,16 @@
   const AUSFUEHRUNGSTAG_FEHLER = 'Der Ausführungstag muss zwischen morgen und 365 Tagen ab heute liegen.';
   const KENNUNG_FEHLER = 'Diese Auftrags-Kennung wurde bereits verwendet.';
   const NICHT_VORGEMERKT = 'Die Terminüberweisung konnte nicht vorgemerkt werden.';
+  /** BR-0138: Anzeige je Ergebnis des Namensabgleichs. */
+  const NAMENSABGLEICH = {
+    passt: { text: 'Der Name passt zur IBAN.', klasse: 'meldung meldung--erfolg', rolle: 'status' },
+    passt_nicht: { text: 'Der Name passt nicht zur IBAN. Bitte prüfen Sie, ob Name und IBAN zusammengehören.', klasse: 'meldung meldung--fehler', rolle: 'alert' },
+    keine_pruefung_moeglich: { text: 'Der Name konnte nicht geprüft werden.', klasse: 'meldung', rolle: 'status' },
+  };
+  const abgleichMeldung = ergebnis => {
+    const { text, klasse, rolle } = NAMENSABGLEICH[ergebnis];
+    return `<p class="${klasse}" role="${rolle}" data-feld="Namensabgleich">${text}</p>`;
+  };
   /** BR-0079: heute ist der Kalendertag in Europe/Berlin (JJJJ-MM-TT), wie im Dienst. */
   const heute = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const plusTage = (tag, n) => { const d = new Date(`${tag}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -58,7 +68,8 @@
       const vorgabe = vorlagen.find(v => v.vorlagenId === (parameter && parameter.get('vorlage')));
       if (vorgabe) eingabe = { ...eingabe, vorlage: vorgabe.vorlagenId, empfaenger: vorgabe.name, empfaengerIban: gruppiert(vorgabe.empfaengerIban), verwendungszweck: vorgabe.verwendungszweck ?? '' };
 
-      function auftrag(meldung = '', fehlerfeld = '') {
+      // BR-0138: `abgleich` steht nur bei der Rückkehr aus der Zusammenfassung einer sofortigen Überweisung.
+      function auftrag(meldung = '', fehlerfeld = '', abgleich = '') {
         const feld = (name, label, attr, hinweis = '', klasse = '') => `
           <div class="feld ${klasse}${fehlerfeld === name ? ' feld--fehler' : ''}">
             <label for="${name}">${label}</label>
@@ -66,6 +77,7 @@
             ${hinweis ? `<p class="hinweis">${hinweis}</p>` : ''}
           </div>`;
         flaeche.innerHTML = `<div class="formseite ueberweisung"><div class="seite">${schritte(0)}
+          ${abgleich ? `<section class="formkarte" aria-label="Namensabgleich"><h3>Namensabgleich</h3>${abgleichMeldung(abgleich)}</section>` : ''}
           <form class="formkarte" novalidate aria-label="Überweisung">
             <div class="formkarte__kopf"><div><h2>Empfänger und Betrag</h2><p>Einmalige Überweisung von Ihrem Girokonto.</p></div>
 </div>
@@ -86,10 +98,15 @@
             <div class="formkarte__aktionen"><a class="knopf knopf--still" href="/finanzstatus">Abbrechen</a><button class="knopf knopf--haupt" type="submit">Weiter</button></div>
           </form></div>${kontoKarte}</div>`;
         const form = flaeche.querySelector('form');
+        // BR-0138: Das Ergebnis gilt nur für den geprüften Namen und die geprüfte IBAN.
+        const abgleichVerwerfen = () => flaeche.querySelector('section[aria-label="Namensabgleich"]')?.remove();
+        form.empfaenger.addEventListener('input', abgleichVerwerfen);
+        form.empfaengerIban.addEventListener('input', abgleichVerwerfen);
         // BR-0017: Name, IBAN und, falls vorhanden, Verwendungszweck übernehmen; den Betrag nicht. Alles bleibt änderbar.
         form.vorlage.addEventListener('change', () => {
           const v = vorlagen.find(x => x.vorlagenId === form.vorlage.value);
           if (!v) return;
+          abgleichVerwerfen();
           form.empfaenger.value = v.name;
           form.empfaengerIban.value = gruppiert(v.empfaengerIban);
           form.verwendungszweck.value = v.verwendungszweck ?? '';
@@ -108,12 +125,24 @@
           // UC-002 A10, BR-0079: frühestens morgen, höchstens 365 Tage nach heute; ohne Tag sofortige Überweisung
           const tag = eingabe.ausfuehrungstag;
           if (tagUngueltig || (tag && !(tag > heute() && tag <= plusTage(heute(), 365)))) return auftrag(AUSFUEHRUNGSTAG_FEHLER, 'ausfuehrungstag');
-          bestaetigen(betrag);
+          if (tag) return bestaetigen(betrag);
+          form.querySelector('[type="submit"]').disabled = true;
+          abgleichen(betrag);
         });
-        if (meldung) (flaeche.querySelector('[aria-invalid="true"]') || flaeche.querySelector('[role="alert"]')).focus?.();
+        if (meldung) (form.querySelector('[aria-invalid="true"]') || form.querySelector('[role="alert"]')).focus?.();
       }
 
-      function bestaetigen(betrag) {
+      // UC-002 Schritt 4: der Namensabgleich vor der Zusammenfassung. Er hält die Freigabe nie auf (BR-0138).
+      async function abgleichen(betrag) {
+        const abfrage = new URLSearchParams({ empfaenger: eingabe.empfaenger, empfaengerIban: normal(eingabe.empfaengerIban) });
+        let ergebnis = 'keine_pruefung_moeglich';
+        try {
+          ergebnis = (await Aventa.api(`/api/ueberweisungen/namensabgleich?${abfrage}`)).namensabgleich;
+        } catch { /* Ohne Antwort bleibt es bei „keine Prüfung möglich“. */ }
+        bestaetigen(betrag, ergebnis);
+      }
+
+      function bestaetigen(betrag, abgleich = '') {
         const auftragsId = kennung();
         const tag = eingabe.ausfuehrungstag; // UC-002 A9: mit Ausführungstag nur vormerken
         flaeche.innerHTML = `<div class="formseite ueberweisung"><div class="seite">${schritte(1)}
@@ -127,6 +156,7 @@
               <div><dt>Betrag in Euro</dt><dd>${Aventa.euro(betrag)}</dd></div>
               <div><dt>Verwendungszweck</dt><dd>${html(eingabe.verwendungszweck)}</dd></div>
               ${tag ? `<div><dt>Ausführungstag</dt><dd>${datum(tag)}</dd></div>` : ''}
+              ${abgleich ? `<div><dt>Namensabgleich</dt><dd>${abgleichMeldung(abgleich)}</dd></div>` : ''}
             </dl>
             <div class="formkarte__aktionen"><a class="knopf knopf--still" href="/finanzstatus">Abbrechen</a><button class="knopf knopf--haupt" type="button" id="bestaetigen">Bestätigen</button></div>
           </section></div>${kontoKarte}</div>`;
@@ -142,19 +172,21 @@
             });
             location.href = tag ? '/finanzstatus?vorgemerkt=1' : '/finanzstatus?ausgefuehrt=1';
           } catch (fehler) {
+            // Zurück in die Maske mit den Eingaben; das Ergebnis des Namensabgleichs bleibt sichtbar (BR-0138).
+            const zurueck = (meldung, fehlerfeld = '') => auftrag(meldung, fehlerfeld, abgleich);
             // UC-002 A8.2: den Mindestbetrag lehnt der Dienst ebenfalls mit 400 ab, erkennbar an der Meldung
-            if (fehler.status === 400 && fehler.message === MINDESTBETRAG_FEHLER) return auftrag(MINDESTBETRAG_FEHLER, 'betrag');
+            if (fehler.status === 400 && fehler.message === MINDESTBETRAG_FEHLER) return zurueck(MINDESTBETRAG_FEHLER, 'betrag');
             // UC-002 A10 Schritt 3: kein gültiges Datum
-            if (fehler.status === 400 && tag && fehler.message !== IBAN_FEHLER) return auftrag(fehler.message, 'ausfuehrungstag');
-            if (fehler.status === 400) return auftrag(IBAN_FEHLER, 'empfaengerIban');
+            if (fehler.status === 400 && tag && fehler.message !== IBAN_FEHLER) return zurueck(fehler.message, 'ausfuehrungstag');
+            if (fehler.status === 400) return zurueck(IBAN_FEHLER, 'empfaengerIban');
             // UC-002 A11: Kennung verbraucht; die nächste Zusammenfassung vergibt eine neue
-            if (fehler.status === 422 && fehler.message === KENNUNG_FEHLER) return auftrag(KENNUNG_FEHLER);
+            if (fehler.status === 422 && fehler.message === KENNUNG_FEHLER) return zurueck(KENNUNG_FEHLER);
             // UC-002 A10 Schritt 2
-            if (fehler.status === 422 && fehler.message === AUSFUEHRUNGSTAG_FEHLER) return auftrag(AUSFUEHRUNGSTAG_FEHLER, 'ausfuehrungstag');
+            if (fehler.status === 422 && fehler.message === AUSFUEHRUNGSTAG_FEHLER) return zurueck(AUSFUEHRUNGSTAG_FEHLER, 'ausfuehrungstag');
             // UC-002 A12, ADR-004: Meldung des Dienstes im Formular, ohne Feldbezug
-            if (fehler.status === 422 && fehler.message === TAGESLIMIT_FEHLER) return auftrag(TAGESLIMIT_FEHLER);
-            if (fehler.status === 422) return auftrag(BETRAG_FEHLER, 'betrag');
-            auftrag(tag ? NICHT_VORGEMERKT : ABGELEHNT); // A6, bei der Terminüberweisung A9 Schritt 5
+            if (fehler.status === 422 && fehler.message === TAGESLIMIT_FEHLER) return zurueck(TAGESLIMIT_FEHLER);
+            if (fehler.status === 422) return zurueck(BETRAG_FEHLER, 'betrag');
+            zurueck(tag ? NICHT_VORGEMERKT : ABGELEHNT); // A6, bei der Terminüberweisung A9 Schritt 5
           }
         });
       }

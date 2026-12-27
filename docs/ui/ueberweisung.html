@@ -9,7 +9,8 @@
     {"name":"empfaengerIban","label":"IBAN des Empfängers","kind":"text","attribute":"Überweisung.empfaengerIban","rules":{"required":true,"minLength":15,"maxLength":34}},
     {"name":"betrag","label":"Betrag in Euro","kind":"betrag","attribute":"Überweisung.betrag","rules":{"required":true,"min":"0.10","max":"Konto.verfuegbarerBetrag"}},
     {"name":"verwendungszweck","label":"Verwendungszweck","kind":"mehrzeilig","attribute":"Überweisung.verwendungszweck","rules":{"required":true,"maxLength":140}},
-    {"name":"ausfuehrungstag","label":"Ausführungstag","kind":"datum","attribute":"Überweisung.ausfuehrungstag"}
+    {"name":"ausfuehrungstag","label":"Ausführungstag","kind":"datum","attribute":"Überweisung.ausfuehrungstag"},
+    {"name":"namensabgleich","label":"Namensabgleich","kind":"anzeige","attribute":"Überweisung.namensabgleich"}
   ],
   "actions": [
     {"label":"Weiter","screen":"ueberweisung-bestaetigen"},
@@ -44,6 +45,12 @@
     </dl>
     <div data-wf="aktionen"><button data-symbol="uhr">Vorgemerkte Überweisungen</button><button data-symbol="schild">Tageslimit</button><button data-symbol="gruppe">Vorlagen verwalten</button></div>
   </section>
+  <section data-wf="flaeche" data-erscheinen="aufsteigen">
+    <h3>Namensabgleich</h3>
+    <p data-wf="meldung" role="status" data-zustand="passt">Der Name passt zur IBAN.</p>
+    <p data-wf="meldung" role="alert" data-zustand="passt_nicht">Der Name passt nicht zur IBAN. Bitte prüfen Sie, ob Name und IBAN zusammengehören.</p>
+    <p data-wf="meldung" role="status" data-zustand="keine_pruefung_moeglich">Der Name konnte nicht geprüft werden.</p>
+  </section>
 </div>
 <details data-wf="klappe">
   <summary>Meldungen</summary>
@@ -52,4 +59,5 @@
   <p data-wf="meldung" role="alert">Der Betrag muss mindestens 0,10 € betragen.</p>
   <p data-wf="meldung" role="alert">Mit dieser Überweisung würde Ihr Tageslimit überschritten.</p>
   <p data-wf="meldung" role="alert">Der Ausführungstag muss zwischen morgen und 365 Tagen ab heute liegen.</p>
+  <p data-wf="meldung" role="alert">Der Name passt nicht zur IBAN. Bitte prüfen Sie, ob Name und IBAN zusammengehören.</p>
 </details>

@@ -7,7 +7,8 @@
     {"name":"empfaengerIban","label":"IBAN des Empfängers","kind":"anzeige","attribute":"Überweisung.empfaengerIban"},
     {"name":"betrag","label":"Betrag in Euro","kind":"anzeige","attribute":"Überweisung.betrag"},
     {"name":"verwendungszweck","label":"Verwendungszweck","kind":"anzeige","attribute":"Überweisung.verwendungszweck"},
-    {"name":"ausfuehrungstag","label":"Ausführungstag","kind":"anzeige","attribute":"Überweisung.ausfuehrungstag"}
+    {"name":"ausfuehrungstag","label":"Ausführungstag","kind":"anzeige","attribute":"Überweisung.ausfuehrungstag"},
+    {"name":"namensabgleich","label":"Namensabgleich","kind":"anzeige","attribute":"Überweisung.namensabgleich"}
   ],
   "actions": [
     {"label":"Bestätigen","useCase":"UC-002","operation":"POST /api/ueberweisungen","screen":"finanzstatus"},
@@ -29,6 +30,7 @@
       <div><dt>IBAN des Empfängers</dt><dd>DE02 5001 0517 5407 3249 11</dd></div>
       <div><dt>Verwendungszweck</dt><dd>Rechnung 4711</dd></div>
       <div><dt>Ausführungstag</dt><dd>24.12.2026</dd></div>
+      <div><dt>Namensabgleich</dt><dd>Der Name passt nicht zur IBAN. Bitte prüfen Sie, ob Name und IBAN zusammengehören.</dd></div>
     </dl>
     <div data-wf="aktionen"><button>Abbrechen</button><button data-wf="primaer">Bestätigen</button></div>
   </section>

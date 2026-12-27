@@ -286,6 +286,32 @@ export default class StepImplementation {
   }
 
   /** „2“ Mal: beide Klicks gehen an den Knopf, bevor die Seite wechselt (Doppelklick). */
+  @Step('Die Überweisung zeigt zum Namensabgleich <meldung>')
+  public async ueberweisungZeigtNamensabgleich(meldung: string) {
+    const page = await this.seite();
+    // BR-0138: genau eine sichtbare Anzeige, in der Zusammenfassung oder nach der Rückkehr in der Maske.
+    const anzeige = page.locator('[data-feld="Namensabgleich"]');
+    await anzeige.waitFor();
+    assert.strictEqual(sichtbar(await anzeige.innerText()), text(meldung));
+  }
+
+  @Step('Die Kundin meldet sich über die Schnittstelle mit Kennung <kennung> und PIN <pin> an')
+  public async anmeldenUeberSchnittstelle(kennung: string, pin: string) {
+    const page = await this.seite();
+    // page.request teilt die Cookies der Seite: die Sitzung gilt für die folgenden Aufrufe.
+    const antwort = await page.request.post(`${basisUrl}/api/anmeldung`, { data: { kennung: text(kennung), pin: text(pin) } });
+    assert.strictEqual(antwort.status(), 200, 'POST /api/anmeldung');
+  }
+
+  @Step('Die angemeldete Kundin ruft <operation> mit Name <name> und IBAN <iban> auf und erhält den Status <status>')
+  public async namensabgleichAufrufen(operation: string, name: string, iban: string, status: string) {
+    const page = await this.seite();
+    const [methode, pfad] = text(operation).trim().split(' ');
+    const abfrage = new URLSearchParams({ empfaenger: text(name), empfaengerIban: text(iban) });
+    const antwort = await page.request.fetch(`${basisUrl}${pfad}?${abfrage}`, { method: methode });
+    assert.strictEqual(antwort.status(), Number(status), `${methode} ${pfad}: ${await antwort.text()}`);
+  }
+
   @Step('Die Kundin bestätigt die Überweisung <anzahl> Mal und sieht die Meldung <meldung>')
   public async bestaetigen(anzahl: string, meldung: string) {
     const page = await this.seite();
