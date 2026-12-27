@@ -3,6 +3,7 @@
 import { abfrage, mitDatenbank, transaktion, zuruecksetzen as datenbankZuruecksetzen } from './datenbank';
 import { belasten, girokonto } from './konten';
 import { Auswahl, istDemokunde, Kunde } from './kunden';
+import { Namensabgleich, namensabgleich } from './namensabgleich';
 import * as tageslimit from './tageslimit';
 import { buchen } from './umsaetze';
 
@@ -34,6 +35,8 @@ export interface Ueberweisung extends Ueberweisungsauftrag {
   waehrung: 'EUR';
   status: 'ausgefuehrt';
   erfasstAm: string;
+  /** BR-0138: beim Bestätigen ermittelt; fehlt nur bei Aufträgen, die vor PK-213 in der Datenbank stehen. */
+  namensabgleich?: Namensabgleich;
 }
 
 export interface Terminueberweisungsauftrag extends Ueberweisungsauftrag {
@@ -98,8 +101,9 @@ const auftragAus = (z: Auftragszeile) => ({
 /** BR-0005: die schon ausgeführte Überweisung der Kundin mit dieser Auftrags-Kennung. */
 async function ausgefuehrteUeberweisung(kennung: string, auftragsId: string): Promise<Ueberweisung | undefined> {
   if (!mitDatenbank) return ausgefuehrt.get(kennung)?.get(auftragsId);
-  const [zeile] = await abfrage<Auftragszeile>(`SELECT ${AUFTRAGSSPALTEN} FROM ueberweisung WHERE kennung = $1 AND auftrags_id = $2`, [kennung, auftragsId]);
-  return zeile && { ...auftragAus(zeile), status: 'ausgefuehrt' };
+  const [zeile] = await abfrage<Auftragszeile & { namensabgleich: Namensabgleich | null }>(
+    `SELECT ${AUFTRAGSSPALTEN}, namensabgleich FROM ueberweisung WHERE kennung = $1 AND auftrags_id = $2`, [kennung, auftragsId]);
+  return zeile && { ...auftragAus(zeile), status: 'ausgefuehrt', ...(zeile.namensabgleich && { namensabgleich: zeile.namensabgleich }) };
 }
 
 /** BR-0005: die Terminüberweisung der Kundin mit dieser Auftrags-Kennung und ob sie gelöscht ist (die Kennung bleibt verbraucht). */
@@ -124,9 +128,9 @@ async function tagesausgang(kennung: string, tag: string): Promise<number> {
 async function ausgefuehrtMerken(kunde: Pick<Kunde, 'kennung' | 'speichergrenze'>, ueberweisung: Ueberweisung, tag: string, tagesCent: number): Promise<void> {
   if (mitDatenbank) {
     const u = ueberweisung;
-    await abfrage(`INSERT INTO ueberweisung (kennung, auftrags_id, auftraggeber_iban, empfaenger, empfaenger_iban, betrag, waehrung, verwendungszweck, status, erfasst_am)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-    [kunde.kennung, u.auftragsId, u.auftraggeberIban, u.empfaenger, u.empfaengerIban, u.betrag, u.waehrung, u.verwendungszweck, u.status, u.erfasstAm]);
+    await abfrage(`INSERT INTO ueberweisung (kennung, auftrags_id, auftraggeber_iban, empfaenger, empfaenger_iban, betrag, waehrung, verwendungszweck, status, erfasst_am, namensabgleich)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+    [kunde.kennung, u.auftragsId, u.auftraggeberIban, u.empfaenger, u.empfaengerIban, u.betrag, u.waehrung, u.verwendungszweck, u.status, u.erfasstAm, u.namensabgleich]);
     await abfrage(`INSERT INTO tagesausgang (kennung, tag, summe) VALUES ($1, $2, $3)
       ON CONFLICT (kennung, tag) DO UPDATE SET summe = EXCLUDED.summe`, [kunde.kennung, tag, tagesCent / 100]);
     if (kunde.speichergrenze !== undefined) {
@@ -181,6 +185,8 @@ export function ausfuehren(kunde: Pick<Kunde, 'kennung' | 'speichergrenze'>, auf
     const ueberweisung: Ueberweisung = {
       ...auftrag, empfaengerIban: ibanNormal(auftrag.empfaengerIban), betrag: cent / 100,
       waehrung: 'EUR', status: 'ausgefuehrt', erfasstAm,
+      // UC-002 Schritt 7, BR-0138: erneut ermittelt; ändert weder Status noch Buchung
+      namensabgleich: await namensabgleich(auftrag.empfaenger, ibanNormal(auftrag.empfaengerIban)),
     };
     // BR-0012: genau ein Umsatz je Auftrag; Buchungstag ist der Tag der Ausführung (UTC), Saldo danach der geminderte Saldo.
     await buchen(konto.iban, {
