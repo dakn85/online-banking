@@ -13,6 +13,7 @@ Nachricht als gelesen markieren ohne Öffnen: Das Öffnen setzt den Lesestatus b
 Benachrichtigung oder Erinnerung an ungelesene Nachrichten: Die Idee will nur das Markieren ermöglichen, keine Push- oder E-Mail-Erinnerung.
 Automatisches Zurücksetzen des Lesestatus nach Zeitablauf: Ein Hintergrundprozess ist nicht Teil der Idee.
 Filter oder Ansicht nur ungelesener Nachrichten: Die Idee nennt keine Filterung der Liste.
+Aufklappbare Meldung als eigene Komponente im Postfach: Die Meldung bleibt als Meldungszeile über der Liste stehen, der Baustein klappe bleibt ohne Komponente.
 
 ## Änderungen
 
