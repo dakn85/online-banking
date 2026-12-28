@@ -1,5 +1,20 @@
 {
   "name": "Aventa Bank",
+  "bausteine": {
+    "kopf": { "code": "header.inhalt__kopf in public/app.html (#seitentitel, #kopf-aktion); Titel aus Aventa.seite(pfad, { titel }) in public/app.js" },
+    "gruppe": { "code": "section.abschnitt mit .abschnitt__kopf (h2) in public/styles.css; Gruppen einer Liste: section.tag[data-gruppe]" },
+    "kennzahl": { "code": "dl.kennzahlen in public/styles.css; eine einzelne Zahl im Abschnittskopf als .abschnitt__kopf .zusatz" },
+    "spalten": { "code": "keine eigene Komponente: die Grid-Klasse des Seitenmusters in public/styles.css (.postfach__raster, .formseite, .uebersicht), sonst .raster-2" },
+    "liste": { "code": "ul.liste > li > .zeile in public/styles.css, mit data-felder und data-feld; Kürzel Aventa.kuerzel, Datum Aventa.datum aus public/app.js" },
+    "flaeche": { "code": ".flaeche in public/styles.css; in Formularen .formkarte, im Postfach .lesen" },
+    "formular": { "code": "form mit .feld und .raster-2 in public/styles.css, Aktionen .knopf mit .knopf--haupt" },
+    "aktionen": { "code": ".zeile__aktionen an der Listenzeile, .lesen__aktionen, #kopf-aktion im Seitenkopf; Knöpfe .knopf und .symbolknopf" },
+    "werte": { "code": "dl.werte mit .werte dt/dd in public/styles.css" },
+    "leer": { "code": ".flaeche.leer mit Aventa.symbol aus public/app.js" },
+    "klappe": { "code": "keine Entsprechung in public/: kein details-Element; die Meldungen stehen als Aventa.meldungen über der Liste" },
+    "meldung": { "code": "Aventa.meldungen in public/app.js: p.meldung[role=status] und p.meldung--fehler[role=alert]" },
+    "rueckfrage": { "code": "Aventa.rueckfrage in public/app.js: dialog.rueckfrage, Sicherheitsabfrage" }
+  },
   "navigation": [
     { "name": "Finanzstatus", "maske": "finanzstatus", "symbol": "balken" },
     { "name": "Überweisung", "gruppe": "Zahlungen", "maske": "ueberweisung", "symbol": "tausch" },
