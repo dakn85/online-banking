@@ -136,7 +136,7 @@ Historie oder Report ausgeführter Sammelaufträge: Die Idee nennt keine Auswert
   _→ eingearbeitet in POST /api/sammelauftraege, UC-033, BR-0140 · 380917f_
 - Soll der Test-Reset nur begonnene, nicht freigegebene Sammelaufträge verwerfen oder auch die ausgeführten?
   **Antwort:** Alle Sammelaufträge samt Posten der Gruppe, begonnene wie ausgeführte.
-  _→ noch nicht in der Spezifikation_
+  _→ eingearbeitet in architektur_
 - Was sieht die Kundin in der Maske „Überweisung“, wenn der Dienst das Hinzufügen eines Postens mit 404 ablehnt?
   **Antwort:** Die Meldung „Der Sammelauftrag wurde nicht gefunden.“ erscheint im Formular, die Postenliste bleibt stehen; neue Posten legt die Oberfläche in einem neuen offenen Sammelauftrag an.
   _→ noch nicht in der Spezifikation_
