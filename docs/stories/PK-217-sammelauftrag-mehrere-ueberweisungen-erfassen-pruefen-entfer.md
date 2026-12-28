@@ -127,7 +127,13 @@ Historie oder Report ausgeführter Sammelaufträge: Die Idee nennt keine Auswert
   _→ ohne Änderung: Die Fassung von PK-217 an Überweisung gilt; so steht sie schon in dieser Story._
 - Was geschieht, wenn die Kundin einen Posten mit einer sammelauftragId hinzufügt, die zu einem bereits ausgeführten Sammelauftrag gehört oder zu einem Sammelauftrag einer anderen Kundin?
   **Antwort:** Der Dienst legt einen neuen offenen Sammelauftrag mit dieser Kennung an und fügt den Posten hinzu (201); die Kennung ist je Kundin eindeutig und ein ausgeführter Sammelauftrag bleibt unter seiner Kennung gespeichert, sodass eine erneute Freigabe mit derselben Kennung nicht erneut bucht.
-  _→ eingearbeitet in POST /api/sammelauftraege, UC-033, BR-0140_
+  _→ eingearbeitet in POST /api/sammelauftraege, UC-033, BR-0140 · 380917f_
 - Was geschieht, wenn die Kundin einen Posten hinzufügt, während der Sammelauftrag bereits ausgeführt ist, oder wenn sie einen Posten entfernt, nachdem der Sammelauftrag freigegeben wurde?
   **Antwort:** Der Dienst antwortet mit 404 und der Meldung „Der Sammelauftrag wurde nicht gefunden.“; ein ausgeführter Sammelauftrag ist für die Kundin nicht mehr vorhanden, und es wird nichts geändert.
-  _→ eingearbeitet in POST /api/sammelauftraege, UC-033, BR-0140_
+  _→ eingearbeitet in POST /api/sammelauftraege, UC-033, BR-0140 · 380917f_
+- Soll der Test-Reset nur begonnene, nicht freigegebene Sammelaufträge verwerfen oder auch die ausgeführten?
+  **Antwort:** Alle Sammelaufträge samt Posten der Gruppe, begonnene wie ausgeführte.
+  _→ noch nicht in der Spezifikation_
+- Was sieht die Kundin in der Maske „Überweisung“, wenn der Dienst das Hinzufügen eines Postens mit 404 ablehnt?
+  **Antwort:** Die Meldung „Der Sammelauftrag wurde nicht gefunden.“ erscheint im Formular, die Postenliste bleibt stehen; neue Posten legt die Oberfläche in einem neuen offenen Sammelauftrag an.
+  _→ noch nicht in der Spezifikation_

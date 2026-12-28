@@ -199,11 +199,35 @@ Tags: UC-033, PK-217, BR-0140
 | feld            | wert        |
 |-----------------|-------------|
 | sammelauftragId | S-geteilt-1 |
+* Der Sammelauftrag in der Antwort zeigt die Summe "50,00 €" und die Posten
+| Empfänger       | Betrag  | Verwendungszweck |
+|-----------------|---------|------------------|
+| Möbel Nord GmbH | 50,00 € | Rechnung 4711    |
 * Die Kundin meldet sich über die Schnittstelle mit Kennung "{{KUNDE_LENA}}" und PIN "{{KUNDE_LENA_PIN}}" an
 * Die angemeldete Kundin ruft "POST /api/sammelauftraege" mit den Angaben auf und erhält den Status "201"
-| feld            | wert        |
-|-----------------|-------------|
-| sammelauftragId | S-geteilt-1 |
+| feld             | wert              |
+|------------------|-------------------|
+| sammelauftragId  | S-geteilt-1       |
+| empfaenger       | Stadtwerke Nord   |
+| betrag           | 120,00 €          |
+| verwendungszweck | Abschlag Dezember |
+* Der Sammelauftrag in der Antwort zeigt die Summe "120,00 €" und die Posten
+| Empfänger       | Betrag   | Verwendungszweck  |
+|-----------------|----------|-------------------|
+| Stadtwerke Nord | 120,00 € | Abschlag Dezember |
+* Die Kundin meldet sich über die Schnittstelle mit Kennung "{{KUNDE_JONAS}}" und PIN "{{KUNDE_JONAS_PIN}}" an
+* Die angemeldete Kundin ruft "POST /api/sammelauftraege" mit den Angaben auf und erhält den Status "201"
+| feld             | wert              |
+|------------------|-------------------|
+| sammelauftragId  | S-geteilt-1       |
+| empfaenger       | Stadtwerke Nord   |
+| betrag           | 120,00 €          |
+| verwendungszweck | Abschlag Dezember |
+* Der Sammelauftrag in der Antwort zeigt die Summe "170,00 €" und die Posten
+| Empfänger       | Betrag   | Verwendungszweck  |
+|-----------------|----------|-------------------|
+| Möbel Nord GmbH | 50,00 €  | Rechnung 4711     |
+| Stadtwerke Nord | 120,00 € | Abschlag Dezember |
 
 ## Ein Posten zu einem ausgeführten Sammelauftrag wird mit 404 abgelehnt
 
@@ -215,14 +239,29 @@ Tags: UC-033, PK-217, BR-0140
 | feld            | wert            |
 |-----------------|-----------------|
 | sammelauftragId | S-ausgefuehrt-1 |
+* Der Sammelauftrag in der Antwort zeigt die Summe "50,00 €" und die Posten
+| Empfänger       | Betrag  | Verwendungszweck |
+|-----------------|---------|------------------|
+| Möbel Nord GmbH | 50,00 € | Rechnung 4711    |
 * Die angemeldete Kundin ruft "POST /api/sammelauftraege/S-ausgefuehrt-1/freigabe" mit den Angaben auf und erhält den Status "200"
 | feld            | wert            |
 |-----------------|-----------------|
 | sammelauftragId | S-ausgefuehrt-1 |
-* Die angemeldete Kundin ruft "POST /api/sammelauftraege" mit den Angaben auf und erhält den Status "404"
+* Die angemeldete Kundin ruft "POST /api/sammelauftraege" mit den Angaben auf und erhält den Status "404" mit der Meldung "Der Sammelauftrag wurde nicht gefunden."
+| feld             | wert              |
+|------------------|-------------------|
+| sammelauftragId  | S-ausgefuehrt-1   |
+| empfaenger       | Stadtwerke Nord   |
+| betrag           | 120,00 €          |
+| verwendungszweck | Abschlag Dezember |
+* Die angemeldete Kundin ruft "POST /api/sammelauftraege/S-ausgefuehrt-1/freigabe" mit den Angaben auf und erhält den Status "200"
 | feld            | wert            |
 |-----------------|-----------------|
 | sammelauftragId | S-ausgefuehrt-1 |
+* Der Sammelauftrag in der Antwort zeigt die Summe "50,00 €" und die Posten
+| Empfänger       | Betrag  | Verwendungszweck |
+|-----------------|---------|------------------|
+| Möbel Nord GmbH | 50,00 € | Rechnung 4711    |
 
 ## Ein Posten eines ausgeführten Sammelauftrags lässt sich nicht entfernen
 
