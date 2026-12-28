@@ -676,7 +676,7 @@ paths:
   /api/terminueberweisungen:
     post:
       summary: Terminüberweisung vormerken
-      description: "Legt einen Überweisungsauftrag für einen späteren Ausführungstag mit Status vorgemerkt an. Es wird nichts gebucht, der Saldo bleibt unverändert und es entsteht kein Umsatz; das Tageslimit prüft der Dienst hier nicht. Die IBAN des Empfängers muss gültig sein und zu einem SEPA-Land gehören (BR-0003), der Betrag muss mindestens 0,10 Euro betragen und darf den aktuellen verfügbaren Betrag des Girokontos nicht übersteigen (BR-0004), der Ausführungstag liegt frühestens morgen und höchstens 365 Tage nach heute (BR-0079). Das Auftraggeberkonto ist ein Girokonto der angemeldeten Kundin (BR-0007). Eine wiederholte Bestätigung mit derselben auftragsId legt keinen weiteren Auftrag an, solange der Auftrag vorgemerkt ist; die auftragsId gilt je Kundin für sofortige und Terminüberweisungen und bleibt dauerhaft verbraucht, auch nach dem Löschen (BR-0005). Beträge in Euro. Status 422 hat drei Gründe, die die Oberfläche am Feld „fehler“ unterscheidet: bei BR-0004 lautet der Text „Der Betrag übersteigt den verfügbaren Betrag des Girokontos.“, bei BR-0079 „Der Ausführungstag muss zwischen morgen und 365 Tagen ab heute liegen.“, bei BR-0005 „Diese Auftrags-Kennung wurde bereits verwendet.“."
+      description: "Legt einen Überweisungsauftrag für einen späteren Ausführungstag mit Status vorgemerkt an. Es wird nichts gebucht, der Saldo bleibt unverändert und es entsteht kein Umsatz; das Tageslimit prüft der Dienst hier nicht. Die IBAN des Empfängers muss gültig sein und zu einem SEPA-Land gehören (BR-0003), der Betrag muss mindestens 0,10 Euro betragen und darf den aktuellen verfügbaren Betrag des Girokontos nicht übersteigen (BR-0004), der Ausführungstag liegt frühestens morgen und höchstens 365 Tage nach heute (BR-0079). Das Auftraggeberkonto ist ein Girokonto der angemeldeten Kundin (BR-0007). Eine wiederholte Bestätigung mit derselben auftragsId legt keinen weiteren Auftrag an, solange der Auftrag vorgemerkt und nicht gelöscht ist; die auftragsId gilt je Kundin für sofortige und Terminüberweisungen und bleibt dauerhaft verbraucht, auch nach dem Löschen (BR-0005). Beträge in Euro. Status 422 hat drei Gründe, die die Oberfläche am Feld „fehler“ unterscheidet: bei BR-0004 lautet der Text „Der Betrag übersteigt den verfügbaren Betrag des Girokontos.“, bei BR-0079 „Der Ausführungstag muss zwischen morgen und 365 Tagen ab heute liegen.“, bei BR-0005 „Diese Auftrags-Kennung wurde bereits verwendet.“."
       operationId: terminueberweisungVormerken
       tags:
         - Überweisung
@@ -690,7 +690,7 @@ paths:
               $ref: "#/components/schemas/Terminueberweisungsauftrag"
       responses:
         "200":
-          description: Auftrag mit dieser auftragsId war bereits vorgemerkt; kein weiterer Auftrag
+          description: Auftrag mit dieser auftragsId war bereits vorgemerkt und ist nicht gelöscht; kein weiterer Auftrag
           content:
             application/json:
               schema:
@@ -761,7 +761,7 @@ paths:
   /api/terminueberweisungen/{auftragsId}:
     delete:
       summary: Vorgemerkten Auftrag löschen
-      description: Löscht den vorgemerkten Auftrag der angemeldeten Kundin endgültig; er wird nicht ausgeführt. Eine unbekannte Auftrags-Kennung, ein Auftrag einer anderen Kundin und ein bereits ausgeführter Auftrag beantwortet der Dienst mit 404, ohne gültige Sitzung mit 401 (BR-0080).
+      description: Löscht den vorgemerkten Auftrag der angemeldeten Kundin endgültig; er wird nicht ausgeführt und es entsteht kein Umsatz. Der Auftrag bleibt mit seinem Löschzeitpunkt geloescht_am gespeichert, sein Status bleibt vorgemerkt, die Liste liefert ihn nicht mehr (BR-0080), und seine auftragsId bleibt dauerhaft verbraucht (BR-0005). Löschbar ist jeder Auftrag mit Status vorgemerkt, auch wenn sein Ausführungstag erreicht oder verstrichen ist, solange keine Ausführung stattgefunden hat. Eine unbekannte Auftrags-Kennung, ein Auftrag einer anderen Kundin, ein bereits gelöschter oder ein bereits ausgeführter Auftrag wird mit 404 und dem Text „Der vorgemerkte Auftrag existiert nicht mehr.“ im Feld fehler beantwortet, ohne gültige Sitzung mit 401 (BR-0080).
       operationId: terminueberweisungLoeschen
       tags:
         - Überweisung
@@ -784,7 +784,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Fehler"
         "404":
-          description: Kein vorgemerkter Auftrag der Kundin mit dieser Kennung
+          description: Kein vorgemerkter Auftrag der Kundin mit dieser Kennung; das Feld fehler enthält „Der vorgemerkte Auftrag existiert nicht mehr.“ (UC-017 A4)
           x-rules:
             - BR-0080
           content:

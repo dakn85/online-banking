@@ -74,7 +74,7 @@ Ein Konto der Kundin, wie es der Finanzstatus in einer Zeile zeigt. Eine Kreditk
 
 **Bereich:** Überweisung  
 
-Ein einmaliger Überweisungsauftrag von einem Girokonto, wie ihn die Überweisung erfasst und genau einmal ausführt. Ein Auftrag für einen späteren Ausführungstag (Terminüberweisung) ist bis zu seiner Ausführung oder Löschung vorgemerkt und bucht nichts.
+Ein einmaliger Überweisungsauftrag von einem Girokonto, wie ihn die Überweisung erfasst und genau einmal ausführt. Ein Auftrag für einen späteren Ausführungstag (Terminüberweisung) ist bis zu seiner Ausführung vorgemerkt und bucht nichts; ein gelöschter Auftrag bleibt mit seinem Löschzeitpunkt geloescht_am gespeichert, behält den Status vorgemerkt, steht nicht mehr in der Liste und wird nicht ausgeführt.
 
 | Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
 |---|---|---|---|---|
@@ -84,10 +84,11 @@ Ein einmaliger Überweisungsauftrag von einem Girokonto, wie ihn die Überweisun
 | betrag | Überweisungsbetrag in Euro, mindestens 0,10 | Decimal |  | Pflicht; Wertebereich 0.10..; Beispiel 50.00 |
 | waehrung | Währung des Betrags | String |  | Pflicht; Werte EUR; Standard EUR |
 | verwendungszweck | Verwendungszweck der Überweisung | String | 1..140 | Pflicht; Länge 1..140; Beispiel Rechnung 4711 |
-| status | Stand des Auftrags: ausgefuehrt nach der Ausführung, vorgemerkt bei einer Terminüberweisung | String |  | Pflicht; Werte ausgefuehrt, vorgemerkt; Beispiel ausgefuehrt |
+| status | Stand des Auftrags: ausgefuehrt nach der Ausführung, vorgemerkt bei einer Terminüberweisung und auch bei einem gelöschten Auftrag; den gelöschten Auftrag unterscheidet geloescht_am | String |  | Pflicht; Werte ausgefuehrt, vorgemerkt; Beispiel ausgefuehrt |
 | erfasstAm | Zeitpunkt der Ausführung, bei einem vorgemerkten Auftrag der Zeitpunkt der Vormerkung | DateTime |  | Pflicht; Beispiel 2026-02-14T10:15:00Z |
 | ausfuehrungstag | Kalendertag, an dem eine Terminüberweisung ausgeführt werden soll; nur bei einem vorgemerkten Auftrag belegt | Date |  | Pflicht bei Status vorgemerkt; nur bei Status vorgemerkt; Anzeigeformat TT.MM.JJJJ; Beispiel 2026-12-24 |
 | namensabgleich | Ergebnis des Namensabgleichs des Empfängernamens zur IBAN, das der Dienst beim Bestätigen einer sofortigen Überweisung ermittelt und das die Überweisung trägt; eine Terminüberweisung trägt es nicht, auch nicht nach ihrer Ausführung. | String |  | Werte passt, passt_nicht, keine_pruefung_moeglich; Beispiel passt; Pflicht bei einer sofortigen Überweisung, die der Dienst beim Bestätigen ausführt, und nur dort belegt |
+| geloescht_am | Zeitpunkt, an dem die Kundin den vorgemerkten Auftrag gelöscht hat; der Auftrag bleibt gespeichert, sein Status bleibt vorgemerkt, die Liste der vorgemerkten Überweisungen liefert ihn nicht mehr und er wird nicht ausgeführt. | DateTime |  | nur bei einem gelöschten vorgemerkten Auftrag belegt; Beispiel 2026-12-28T09:30:00Z |
 
 ### Umsatz
 
