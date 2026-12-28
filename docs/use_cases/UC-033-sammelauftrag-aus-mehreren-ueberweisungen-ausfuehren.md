@@ -205,7 +205,8 @@
 **Ablauf:**
 
 1. Der Dienst legt keinen Posten an, ändert den Sammelauftrag nicht und antwortet mit Status 404 und der Meldung „Der Sammelauftrag wurde nicht gefunden.“; der ausgeführte Sammelauftrag ist für die Kundin nicht mehr vorhanden.
-2. Die Kundin erfasst in der Überweisung neue Posten ohne diese Kennung (Schritt 2) oder bricht ab (A4).
+2. Das System zeigt die Meldung „Der Sammelauftrag wurde nicht gefunden.“ im Formular der Überweisung und ändert die Postenliste mit Summe nicht.
+3. Die Kundin erfasst in der Überweisung neue Posten ohne diese Kennung (Schritt 2) oder bricht ab (A4).
 
 **Danach:** weiter mit Schritt 2
 
