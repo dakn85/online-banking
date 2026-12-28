@@ -22,7 +22,7 @@ paths:
       x-use-cases: [ UC-001 ]
   /api/ueberweisungen:
     post:
-      description: "Legt den Überweisungsauftrag an und führt ihn genau einmal aus. Die IBAN des Empfängers muss gültig sein und zu einem SEPA-Land gehören, der Betrag muss mindestens 0,10 Euro betragen und darf den verfügbaren Betrag des Girokontos nicht übersteigen; der Betrag zusammen mit den am laufenden UTC-Tag des Ausführungszeitpunkts (erfasstAm) ausgeführten Überweisungen der Kundin darf ihr Tageslimit nicht übersteigen (BR-0070, auch bei einem Tageslimit von 0,00 Euro; eine Summe genau in Höhe des Limits ist zulässig); sonst wird nichts gebucht. Prüfreihenfolge: IBAN, verfügbarer Betrag (BR-0004), Tageslimit; bei mehreren Verletzungen gilt die Meldung der zuerst verletzten. Übersteigt der Betrag zugleich den verfügbaren Betrag und das Tageslimit, antwortet der Dienst allein mit der Meldung zu BR-0004. Das Tageslimit gilt auch für die Lastkunden im Testbetrieb; ihre Ausgänge des Tages hängen nicht am Fenster der jüngsten 200 auftragsIds. Das Auftraggeberkonto ist ein Girokonto der angemeldeten Kundin. Eine wiederholte Bestätigung mit derselben auftragsId einer bereits ausgeführten sofortigen Überweisung bucht nicht erneut (200). Ist die auftragsId der Kundin schon für eine Terminüberweisung verwendet worden (vorgemerkt oder gelöscht), wird mit 422 und dem Text „Diese Auftrags-Kennung wurde bereits verwendet.“ abgelehnt und nichts gebucht. Die auftragsId gilt je Kundin, dieselbe Kennung einer anderen Kundin ist ein eigener Auftrag. Lastkunden im Testbetrieb: Der Dienst merkt sich je Kundin nur die jüngsten 200 auftragsIds. Beträge in Euro. Der Dienst ermittelt beim Bestätigen außerdem den Namensabgleich des Empfängernamens zur IBAN erneut (BR-0138) und gibt das Ergebnis als namensabgleich in der Antwort zurück; der Hinweis bei fehlender Übereinstimmung blockiert die Ausführung nicht und ändert weder Status noch Buchung (BR-0138)."
+      description: "Legt den Überweisungsauftrag an und führt ihn genau einmal aus. Die IBAN des Empfängers muss gültig sein und zu einem SEPA-Land gehören, der Betrag muss mindestens 0,10 Euro betragen und darf den verfügbaren Betrag des Girokontos nicht übersteigen; der Betrag zusammen mit den am laufenden UTC-Tag des Ausführungszeitpunkts (erfasstAm) ausgeführten Überweisungen der Kundin darf ihr Tageslimit nicht übersteigen (BR-0070, auch bei einem Tageslimit von 0,00 Euro; eine Summe genau in Höhe des Limits ist zulässig); zu den ausgeführten Überweisungen zählen auch die mit einer Freigabe ausgeführten Sammelaufträge der Kundin mit der Summe ihrer Posten (BR-0142); sonst wird nichts gebucht. Prüfreihenfolge: IBAN, verfügbarer Betrag (BR-0004), Tageslimit; bei mehreren Verletzungen gilt die Meldung der zuerst verletzten. Übersteigt der Betrag zugleich den verfügbaren Betrag und das Tageslimit, antwortet der Dienst allein mit der Meldung zu BR-0004. Das Tageslimit gilt auch für die Lastkunden im Testbetrieb; ihre Ausgänge des Tages hängen nicht am Fenster der jüngsten 200 auftragsIds. Das Auftraggeberkonto ist ein Girokonto der angemeldeten Kundin. Eine wiederholte Bestätigung mit derselben auftragsId einer bereits ausgeführten sofortigen Überweisung bucht nicht erneut (200). Ist die auftragsId der Kundin schon für eine Terminüberweisung verwendet worden (vorgemerkt oder gelöscht), wird mit 422 und dem Text „Diese Auftrags-Kennung wurde bereits verwendet.“ abgelehnt und nichts gebucht. Die auftragsId gilt je Kundin, dieselbe Kennung einer anderen Kundin ist ein eigener Auftrag. Lastkunden im Testbetrieb: Der Dienst merkt sich je Kundin nur die jüngsten 200 auftragsIds. Beträge in Euro. Der Dienst ermittelt beim Bestätigen außerdem den Namensabgleich des Empfängernamens zur IBAN erneut (BR-0138) und gibt das Ergebnis als namensabgleich in der Antwort zurück; der Hinweis bei fehlender Übereinstimmung blockiert die Ausführung nicht und ändert weder Status noch Buchung (BR-0138)."
       operationId: ueberweisungAusfuehren
       requestBody:
         content: { application/json: { schema: { $ref: '#/components/schemas/Ueberweisungsauftrag' } } }
@@ -1884,6 +1884,166 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Fehler'
+  /api/sammelauftraege:
+    post:
+      summary: Sammelauftrag anlegen und einen Posten hinzufügen
+      description: Legt den Sammelauftrag der angemeldeten Kundin an, wenn noch keiner offen ist, und fügt ihm den Posten hinzu. Die sammelauftragId vergibt die Seite beim Anlegen des Sammelauftrags und schickt sie mit jedem weiteren Posten und mit der Freigabe; sie bleibt für denselben Sammelauftrag unverändert (BR-0141). Die IBAN des Empfängers muss gültig sein und zu einem SEPA-Land gehören (BR-0003), der Betrag mindestens 0,10 Euro betragen und darf den verfügbaren Betrag des Girokontos nicht übersteigen (BR-0004); sonst wird kein Posten angelegt. Der Dienst ermittelt den Namensabgleich des Empfängernamens zur IBAN (BR-0138) und gibt das Ergebnis als namensabgleich des Postens zurück; der Hinweis bei fehlender Übereinstimmung blockiert das Hinzufügen nicht. Das Tageslimit prüft der Dienst hier nicht; es gilt erst bei der Freigabe (BR-0142). Das Auftraggeberkonto ist ein Girokonto der angemeldeten Kundin (BR-0007).
+      operationId: sammelauftragPostenHinzufuegen
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SammelauftragspostenAuftrag'
+      responses:
+        "201":
+          description: Posten angelegt; Antwort nennt den Sammelauftrag mit allen Posten in der Reihenfolge der Erfassung und der Summe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sammelauftrag'
+        "400":
+          description: IBAN ungültig oder gehört zu keinem SEPA-Land, oder Betrag kleiner als 0,10 Euro
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+          x-rules:
+            - Sammelauftragsposten.empfaengerIban
+            - Sammelauftragsposten.betrag
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "403":
+          description: Auftraggeberkonto gehört nicht zu einem Girokonto der angemeldeten Kundin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+          x-rules:
+            - BR-0007
+        "422":
+          description: Betrag übersteigt den verfügbaren Betrag des Girokontos (BR-0004)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+          x-rules:
+            - BR-0004
+      tags:
+        - Überweisung
+      x-use-cases:
+        - UC-033
+  /api/sammelauftraege/{sammelauftragId}/posten/{postenId}:
+    delete:
+      summary: Einzelnen Posten aus dem Sammelauftrag entfernen
+      description: Entfernt den Posten aus dem offenen Sammelauftrag der angemeldeten Kundin; die Antwort nennt den Sammelauftrag mit den verbleibenden Posten und der neuen Summe. Der letzte Posten lässt sich ebenfalls entfernen; der Sammelauftrag hat danach keine Posten und die Antwort nennt die leere Liste und die Summe 0,00 Euro (BR-0140). Ein Sammelauftrag einer anderen Kundin oder ein bereits ausgeführter Sammelauftrag ist für die Kundin nicht vorhanden; der Dienst antwortet mit Status 404 und der Meldung „Der Sammelauftrag wurde nicht gefunden.“.
+      operationId: sammelauftragPostenEntfernen
+      parameters:
+        - name: sammelauftragId
+          in: path
+          required: true
+          x-attribute: Sammelauftrag.sammelauftragId
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 36
+        - name: postenId
+          in: path
+          required: true
+          x-attribute: Sammelauftragsposten.postenId
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 36
+      responses:
+        "200":
+          description: Posten entfernt; Antwort nennt den Sammelauftrag mit den verbleibenden Posten und der Summe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sammelauftrag'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "404":
+          description: Sammelauftrag oder Posten ist für die angemeldete Kundin nicht vorhanden; Meldung „Der Sammelauftrag wurde nicht gefunden.“
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+      tags:
+        - Überweisung
+      x-use-cases:
+        - UC-033
+  /api/sammelauftraege/{sammelauftragId}/freigabe:
+    post:
+      summary: Sammelauftrag mit einer Freigabe ausführen
+      description: "Führt den ganzen Sammelauftrag der angemeldeten Kundin mit einer Freigabe genau einmal aus: jeder Posten wird als Überweisung ausgeführt, der Saldo des Girokontos um die Summe der Posten gemindert und jeder Posten erzeugt einen Umsatz (BR-0006, BR-0012, BR-0141). Der Dienst prüft, dass der Sammelauftrag mindestens einen Posten hat (BR-0139), die Summe aller Posten den verfügbaren Betrag des Girokontos nicht übersteigt (BR-0004) und die Summe zusammen mit den am laufenden UTC-Tag des Ausführungszeitpunkts (erfasstAm) ausgeführten Überweisungen der Kundin ihr Tageslimit nicht übersteigt (BR-0070, BR-0142; auch bei einem Tageslimit von 0,00 Euro; eine Summe genau in Höhe des Limits ist zulässig). Prüfreihenfolge: mindestens ein Posten, verfügbarer Betrag, Tageslimit; bei mehreren Verletzungen gilt die Meldung der zuerst verletzten. Übersteigt die Summe zugleich den verfügbaren Betrag und das Tageslimit, antwortet der Dienst allein mit der Meldung zu BR-0004. Eine wiederholte Freigabe mit derselben sammelauftragId bucht nicht erneut und antwortet mit 200 wie beim ersten Mal (BR-0005, BR-0141); eine abgelehnte Freigabe verbraucht die sammelauftragId nicht. Ist der Sammelauftrag für die angemeldete Kundin nicht vorhanden, antwortet der Dienst mit Status 404 und der Meldung „Der Sammelauftrag wurde nicht gefunden.“."
+      operationId: sammelauftragFreigeben
+      parameters:
+        - name: sammelauftragId
+          in: path
+          required: true
+          x-attribute: Sammelauftrag.sammelauftragId
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 36
+      responses:
+        "200":
+          description: Sammelauftrag mit dieser sammelauftragId war bereits ausgeführt; keine weitere Buchung, keine erneute Tageslimitprüfung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sammelauftrag'
+        "201":
+          description: Sammelauftrag ausgeführt, Saldo des Girokontos um die Summe der Posten gemindert; jeder Posten ist als Überweisung ausgeführt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sammelauftrag'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "403":
+          description: Auftraggeberkonto gehört nicht zu einem Girokonto der angemeldeten Kundin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+          x-rules:
+            - BR-0007
+        "404":
+          description: Sammelauftrag ist für die angemeldete Kundin nicht vorhanden; Meldung „Der Sammelauftrag wurde nicht gefunden.“
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "422":
+          description: Der Sammelauftrag enthält keine Posten („Der Sammelauftrag enthält keine Posten.“, BR-0139), die Summe übersteigt den verfügbaren Betrag des Girokontos (BR-0004; übersteigt sie zugleich das Tageslimit, kommt allein diese Meldung), oder die Summe überschreitet das Tageslimit („Mit diesem Sammelauftrag würde Ihr Tageslimit überschritten.“, BR-0070, BR-0142)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+          x-rules:
+            - BR-0004
+            - BR-0070
+            - BR-0139
+            - BR-0142
+      tags:
+        - Überweisung
+      x-use-cases:
+        - UC-033
 components:
   schemas:
     Anmeldedaten:
@@ -2027,6 +2187,11 @@ components:
             - passt_nicht
             - keine_pruefung_moeglich
           description: Ergebnis des Namensabgleichs, vom Dienst beim Bestätigen ermittelt
+        sammelauftragId:
+          type: string
+          minLength: 1
+          maxLength: 36
+          description: Kennung des Sammelauftrags, aus dem die Überweisung als Posten ausgeführt wurde; fehlt bei einer Einzel- oder Terminüberweisung
       required:
         - auftragsId
         - betrag
@@ -3105,3 +3270,122 @@ components:
             - passt_nicht
             - keine_pruefung_moeglich
           description: Ergebnis des Namensabgleichs des Empfängernamens zur IBAN
+    SammelauftragspostenAuftrag:
+      type: object
+      properties:
+        sammelauftragId:
+          type: string
+          minLength: 1
+          maxLength: 36
+          description: Kennung des Sammelauftrags, von der Seite beim Anlegen vergeben; fehlt sie, legt der Dienst einen neuen Sammelauftrag an
+        auftraggeberIban:
+          type: string
+          minLength: 22
+          maxLength: 22
+          description: IBAN des Girokontos der Kundin
+        empfaenger:
+          type: string
+          minLength: 1
+          maxLength: 70
+        empfaengerIban:
+          type: string
+          minLength: 15
+          maxLength: 34
+          description: IBAN des Empfängers; Länderkennzeichen muss in der SEPA-Länderliste stehen
+        betrag:
+          type: number
+          minimum: 0.1
+          description: Betrag in Euro, mindestens 0,10; höchstens der verfügbare Betrag des Girokontos
+        verwendungszweck:
+          type: string
+          minLength: 1
+          maxLength: 140
+        waehrung:
+          type: string
+          enum:
+            - EUR
+          default: EUR
+      required:
+        - auftraggeberIban
+        - empfaenger
+        - empfaengerIban
+        - betrag
+        - verwendungszweck
+    Sammelauftrag:
+      type: object
+      x-entity: Sammelauftrag
+      properties:
+        sammelauftragId:
+          type: string
+          minLength: 1
+          maxLength: 36
+        auftraggeberIban:
+          type: string
+          minLength: 22
+          maxLength: 22
+        summe:
+          type: number
+        waehrung:
+          type: string
+          enum:
+            - EUR
+        status:
+          type: string
+          enum:
+            - offen
+            - ausgefuehrt
+        erfasstAm:
+          type: string
+          format: date-time
+        posten:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sammelauftragsposten'
+      required:
+        - sammelauftragId
+        - auftraggeberIban
+        - summe
+        - waehrung
+        - status
+        - posten
+    Sammelauftragsposten:
+      type: object
+      x-entity: Sammelauftragsposten
+      properties:
+        postenId:
+          type: string
+          minLength: 1
+          maxLength: 36
+        empfaenger:
+          type: string
+          minLength: 1
+          maxLength: 70
+        empfaengerIban:
+          type: string
+          minLength: 15
+          maxLength: 34
+        betrag:
+          type: number
+          minimum: 0.1
+        waehrung:
+          type: string
+          enum:
+            - EUR
+        verwendungszweck:
+          type: string
+          minLength: 1
+          maxLength: 140
+        namensabgleich:
+          type: string
+          enum:
+            - passt
+            - passt_nicht
+            - keine_pruefung_moeglich
+      required:
+        - postenId
+        - empfaenger
+        - empfaengerIban
+        - betrag
+        - waehrung
+        - verwendungszweck
+        - namensabgleich

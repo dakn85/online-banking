@@ -6,6 +6,7 @@
 erDiagram
     Konto }o--|| Kunde : "gehört zu"
     "Überweisung" }o--|| Konto : "geht ab von"
+    "Überweisung" }o--o| Sammelauftrag : "wird ausgeführt aus"
     Umsatz }o--|| Konto : "gehört zu"
     Empfaengervorlage }o--|| Kunde : "gehört zu"
     Umbuchung }o--|| Konto : "bucht ab von"
@@ -24,6 +25,9 @@ erDiagram
     Depotposition }o--|| Wertpapier : "bezieht sich auf"
     Kursverlaufspunkt }o--|| Wertpapier : "bezieht sich auf"
     Wertpapierorder }o--|| Wertpapier : "bezieht sich auf"
+    Sammelauftragsposten }o--|| Sammelauftrag : "gehört zu"
+    Sammelauftrag ||--o{ Sammelauftragsposten : "bündelt"
+    Sammelauftrag }o--|| Konto : "geht ab von"
 ```
 
 ## Entitäten
@@ -74,11 +78,11 @@ Ein Konto der Kundin, wie es der Finanzstatus in einer Zeile zeigt. Eine Kreditk
 
 **Bereich:** Überweisung  
 
-Ein einmaliger Überweisungsauftrag von einem Girokonto, wie ihn die Überweisung erfasst und genau einmal ausführt. Ein Auftrag für einen späteren Ausführungstag (Terminüberweisung) ist bis zu seiner Ausführung oder Löschung vorgemerkt und bucht nichts.
+Ein einmaliger Überweisungsauftrag von einem Girokonto, wie ihn die Überweisung erfasst und genau einmal ausführt. Ein Auftrag für einen späteren Ausführungstag (Terminüberweisung) ist bis zu seiner Ausführung oder Löschung vorgemerkt und bucht nichts. Ein Posten eines Sammelauftrags wird als Überweisung ausgeführt (BR-0141).
 
 | Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
 |---|---|---|---|---|
-| auftragsId | Kennung des Auftrags, von der Seite je Überweisung vergeben; Träger der Einmalbuchung | String | 1..36 | Pflicht; Eindeutig; Länge 1..36; Beispiel A-2026-00007 |
+| auftragsId | Kennung des Auftrags, von der Seite je Überweisung vergeben; Träger der Einmalbuchung; bei einer als Posten eines Sammelauftrags ausgeführten Überweisung bildet der Dienst sie aus sammelauftragId und postenId | String | 1..36 | Pflicht; Eindeutig; Länge 1..36; Beispiel A-2026-00007 |
 | empfaenger | Name des Empfängers | String | 1..70 | Pflicht; Länge 1..70; Beispiel Möbel Nord GmbH |
 | empfaengerIban | IBAN des Empfängers im SEPA-Raum | String | 15..34 | Pflicht; Länge 15..34; Beispiel DE02 5001 0517 5407 3249 11 |
 | betrag | Überweisungsbetrag in Euro, mindestens 0,10 | Decimal |  | Pflicht; Wertebereich 0.10..; Beispiel 50.00 |
@@ -87,7 +91,8 @@ Ein einmaliger Überweisungsauftrag von einem Girokonto, wie ihn die Überweisun
 | status | Stand des Auftrags: ausgefuehrt nach der Ausführung, vorgemerkt bei einer Terminüberweisung | String |  | Pflicht; Werte ausgefuehrt, vorgemerkt; Beispiel ausgefuehrt |
 | erfasstAm | Zeitpunkt der Ausführung, bei einem vorgemerkten Auftrag der Zeitpunkt der Vormerkung | DateTime |  | Pflicht; Beispiel 2026-02-14T10:15:00Z |
 | ausfuehrungstag | Kalendertag, an dem eine Terminüberweisung ausgeführt werden soll; nur bei einem vorgemerkten Auftrag belegt | Date |  | Pflicht bei Status vorgemerkt; nur bei Status vorgemerkt; Anzeigeformat TT.MM.JJJJ; Beispiel 2026-12-24 |
-| namensabgleich | Ergebnis des Namensabgleichs des Empfängernamens zur IBAN, das der Dienst beim Bestätigen einer sofortigen Überweisung ermittelt und das die Überweisung trägt; eine Terminüberweisung trägt es nicht, auch nicht nach ihrer Ausführung. | String |  | Werte passt, passt_nicht, keine_pruefung_moeglich; Beispiel passt; Pflicht bei einer sofortigen Überweisung, die der Dienst beim Bestätigen ausführt, und nur dort belegt |
+| namensabgleich | Ergebnis des Namensabgleichs des Empfängernamens zur IBAN, das der Dienst beim Bestätigen einer sofortigen Überweisung ermittelt und das die Überweisung trägt; eine Terminüberweisung trägt es nicht, auch nicht nach ihrer Ausführung; bei einer als Posten eines Sammelauftrags ausgeführten Überweisung ist es das Ergebnis des Namensabgleichs des Postens (BR-0141). | String |  | Werte passt, passt_nicht, keine_pruefung_moeglich; Beispiel passt; Pflicht bei einer sofortigen Überweisung, die der Dienst beim Bestätigen ausführt, und bei einer Überweisung, die als Posten eines Sammelauftrags ausgeführt wurde; nur dort belegt |
+| sammelauftragId | Kennung des Sammelauftrags, aus dem die Überweisung als Posten ausgeführt wurde; das Attribut fehlt bei einer Einzel- oder Terminüberweisung | String | 1..36 | Länge 1..36; Beispiel S-2026-00007; nur bei einer Überweisung, die als Posten eines Sammelauftrags ausgeführt wurde |
 
 ### Umsatz
 
@@ -343,3 +348,38 @@ Eine Kauf- oder Verkaufsorder der angemeldeten Privatkundin zu einem Wertpapier 
 | ausgefuehrtAm | Zeitpunkt der Ausführung in UTC | DateTime |  | nur bei Status ausgeführt belegt |
 
 **Einschränkungen:** Orders gehören zu der angemeldeten Kundin und ihrem Depot (BR-0116). Der Dienst speichert sie wie Konten und Depotpositionen; der Test-Reset (POST /api/test/reset) entfernt die Orders der Demo-Kundinnen und stellt Depot und Girokonto auf den Ausgangsstand zurück, der Last-Reset (POST /api/test/lasttest/reset) dasselbe für die Lastkunden. Für die Kundin ist eine Order nur über die Bestätigung und ihr Ergebnis sichtbar; eine Liste der Orders gehört nicht zu dieser Story.
+
+### Sammelauftragsposten
+
+**Bereich:** Überweisung  
+
+Ein Posten eines Sammelauftrags: eine Überweisung, die die Kundin erfasst, als Listeneintrag prüft, einzeln entfernt und mit der Freigabe des Sammelauftrags ausführt.
+
+| Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
+|---|---|---|---|---|
+| postenId | Kennung des Postens innerhalb des Sammelauftrags | String | 1..36 | Pflicht; Eindeutig; Länge 1..36; Beispiel P-0001 |
+| empfaenger | Name des Empfängers | String | 1..70 | Pflicht; Länge 1..70; Beispiel Möbel Nord GmbH |
+| empfaengerIban | IBAN des Empfängers im SEPA-Raum | String | 15..34 | Pflicht; Länge 15..34; Beispiel DE02 5001 0517 5407 3249 11 |
+| betrag | Betrag des Postens in Euro, mindestens 0,10 | Decimal |  | Pflicht; Wertebereich 0.10..; Beispiel 50.00 |
+| waehrung | Währung des Betrags | String |  | Pflicht; Werte EUR; Standard EUR |
+| verwendungszweck | Verwendungszweck des Postens | String | 1..140 | Pflicht; Länge 1..140; Beispiel Rechnung 4711 |
+| namensabgleich | Ergebnis des Namensabgleichs des Empfängernamens zur IBAN, das der Dienst beim Hinzufügen des Postens ermittelt (BR-0138) | String |  | Werte passt, passt_nicht, keine_pruefung_moeglich; Beispiel passt |
+
+**Einschränkungen:** Die IBAN jedes Postens ist gültig (BR-0003), der Betrag jedes Postens übersteigt den verfügbaren Betrag des Girokontos nicht (BR-0004).
+
+### Sammelauftrag
+
+**Bereich:** Überweisung  
+
+Ein Sammelauftrag bündelt mehrere Überweisungen als Posten, die die Kundin erfasst, als Liste mit Summe prüft, einzeln entfernt und mit einer Freigabe ausführt. Ein begonnener, nicht freigegebener Sammelauftrag bleibt im Speicher des Dienstes und ist für die Kundin nicht wieder aufrufbar.
+
+| Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
+|---|---|---|---|---|
+| sammelauftragId | Kennung des Sammelauftrags, von der Seite beim Anlegen vergeben; bleibt für denselben Sammelauftrag unverändert und trägt die einmalige Freigabe | String | 1..36 | Pflicht; Eindeutig; Länge 1..36; Beispiel S-2026-00007 |
+| auftraggeberIban | IBAN des Girokontos der Kundin, von dem der Sammelauftrag ausgeht | String | 22..22 | Pflicht; Länge 22..22; Beispiel DE02500105175407324911 |
+| summe | Summe aller Posten in Euro, auf Cent gerundet (ADR-005) | Decimal |  | Pflicht; Beispiel 1250.00 |
+| waehrung | Währung der Summe | String |  | Pflicht; Werte EUR; Standard EUR |
+| status | Stand des Sammelauftrags: offen, solange er nicht freigegeben ist, ausgefuehrt nach der Freigabe | String |  | Pflicht; Werte offen, ausgefuehrt; Beispiel offen |
+| erfasstAm | Zeitpunkt des Anlegens bei einem offenen Sammelauftrag, Zeitpunkt der Freigabe und Ausführung nach der Freigabe | DateTime |  | Pflicht; Beispiel 2026-02-14T10:15:00Z; bei Status offen der Zeitpunkt des Anlegens, bei Status ausgefuehrt der Zeitpunkt der Freigabe und Ausführung |
+
+**Einschränkungen:** Ein Sammelauftrag ohne Posten lässt sich nicht freigeben (BR-0139). Die Summe ist die Summe der Beträge seiner Posten, auf Cent gerundet (ADR-005).

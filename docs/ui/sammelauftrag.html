@@ -1,0 +1,41 @@
+<!-- maske: {
+  "title": "Sammelauftrag",
+  "useCases": ["UC-033"],
+  "fields": [
+    {"name":"posten","label":"Posten","kind":"anzeige","attribute":"Sammelauftragsposten.empfaenger"},
+    {"name":"summe","label":"Summe aller Posten","kind":"anzeige","attribute":"Sammelauftrag.summe"}
+  ],
+  "actions": [
+    {"label":"Freigeben","useCase":"UC-033#8","operation":"POST /api/sammelauftraege/{sammelauftragId}/freigabe"},
+    {"label":"Abbrechen","screen":"finanzstatus"}
+  ]
+} -->
+<header data-wf="kopf">
+  <h1>Sammelauftrag</h1>
+  <p>Mehrere Überweisungen mit einer Freigabe ausführen.</p>
+</header>
+<ol data-wf="schritte"><li>Posten</li><li aria-current="step">Prüfen und freigeben</li></ol>
+<div data-wf="spalten" data-teilung="2-1">
+  <section data-wf="gruppe">
+    <h2>Posten</h2>
+    <ul data-wf="liste" data-kann="auswaehlen">
+      <li><strong title="Empfänger">Möbel Nord GmbH</strong><span title="Verwendungszweck">Rechnung 4711</span><b title="Betrag">50,00 €</b><button>Entfernen</button></li>
+      <li><strong title="Empfänger">Stadtwerke Nord</strong><span title="Verwendungszweck">Abschlag Dezember</span><b title="Betrag">120,00 €</b><button>Entfernen</button></li>
+    </ul>
+    <div data-wf="leer" data-zustand="Leer"><p>Der Sammelauftrag enthält keine Posten.</p></div>
+  </section>
+  <section data-wf="flaeche">
+    <h3>Summe</h3>
+    <dl data-wf="hauptwert"><div><dt>Summe aller Posten</dt><dd>170,00 €</dd></div></dl>
+    <div data-wf="aktionen"><button>Abbrechen</button><button data-wf="primaer">Freigeben</button></div>
+  </section>
+</div>
+<details data-wf="klappe">
+  <summary>Meldungen</summary>
+  <p data-wf="meldung" role="alert">Der Sammelauftrag enthält keine Posten.</p>
+  <p data-wf="meldung" role="alert">Der Betrag übersteigt den verfügbaren Betrag des Girokontos.</p>
+  <p data-wf="meldung" role="alert">Mit diesem Sammelauftrag würde Ihr Tageslimit überschritten.</p>
+  <p data-wf="meldung" role="alert">Der Sammelauftrag konnte nicht ausgeführt werden.</p>
+  <p data-wf="meldung" role="alert">Der Sammelauftrag wurde nicht gefunden.</p>
+  <p data-wf="meldung" role="status">Sammelauftrag ausgeführt.</p>
+</details>
