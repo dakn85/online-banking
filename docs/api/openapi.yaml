@@ -793,6 +793,71 @@ paths:
                 $ref: "#/components/schemas/Fehler"
       x-use-cases:
         - UC-017
+    put:
+      summary: Vorgemerkten Auftrag ändern
+      description: "Ersetzt Betrag, Verwendungszweck und Ausführungstag des vorgemerkten Auftrags der angemeldeten Kundin; Auftrags-Kennung, Empfänger, IBAN des Empfängers, Auftraggeberkonto, Status und Zeitpunkt des Vormerkens bleiben. Der Dienst prüft in dieser Reihenfolge: Pflicht und Format (400), dann den Betrag gegen den aktuellen verfügbaren Betrag des Girokontos (BR-0004; 422), dann den Ausführungstag (BR-0079; 422), diesen nur, wenn er vom gespeicherten Wert abweicht. Ein Betrag mit mehr als zwei Nachkommastellen wird mit 400 abgelehnt, nicht gerundet. Das Tageslimit prüft der Dienst nicht. Eine unbekannte Kennung, ein Auftrag einer anderen Kundin, ein gelöschter oder ein ausgeführter Auftrag wird mit 404 beantwortet, ohne gültige Sitzung mit 401 (BR-0080). Bei 400, 422 und 404 steht im Feld fehler der Meldungstext aus UC-017 (A5 bis A8, A10), den die Oberfläche unverändert zeigt."
+      operationId: terminueberweisungAendern
+      tags:
+        - Überweisung
+      x-use-cases:
+        - UC-017
+      parameters:
+        - name: auftragsId
+          in: path
+          required: true
+          description: Kennung des vorgemerkten Auftrags
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 36
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Terminueberweisungsaenderung'
+      responses:
+        "200":
+          description: Auftrag geändert; Antwort ist der Auftrag mit den neuen Werten
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Terminueberweisung'
+        "400":
+          description: Verwendungszweck fehlt oder ist zu lang, Betrag fehlt, ist keine Zahl, liegt unter 0,10 oder hat mehr als zwei Nachkommastellen, Ausführungstag kein gültiges Datum; das Feld fehler enthält den Text aus UC-017 A5 oder A6
+          x-rules:
+            - Überweisung.betrag
+            - Überweisung.verwendungszweck
+            - Überweisung.ausfuehrungstag
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "401":
+          description: Keine gültige Sitzung
+          x-rules:
+            - BR-0080
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "404":
+          description: Kein vorgemerkter Auftrag der Kundin mit dieser Kennung; das Feld fehler enthält „Der vorgemerkte Auftrag existiert nicht mehr.“ (UC-017 A10)
+          x-rules:
+            - BR-0080
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "422":
+          description: fehler „Der Betrag übersteigt den verfügbaren Betrag des Girokontos.“ (BR-0004) oder fehler „Der Ausführungstag muss zwischen morgen und 365 Tagen ab heute liegen.“ (BR-0079, nur bei geändertem Ausführungstag); der Auftrag bleibt unverändert
+          x-rules:
+            - BR-0004
+            - BR-0079
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
   /api/konten/{iban}/debitkarte:
     get:
       summary: Debitkarte des Girokontos der angemeldeten Kundin abrufen
@@ -3105,3 +3170,24 @@ components:
             - passt_nicht
             - keine_pruefung_moeglich
           description: Ergebnis des Namensabgleichs des Empfängernamens zur IBAN
+    Terminueberweisungsaenderung:
+      type: object
+      x-entity: Überweisung
+      required:
+        - betrag
+        - verwendungszweck
+        - ausfuehrungstag
+      properties:
+        betrag:
+          type: number
+          minimum: 0.1
+          multipleOf: 0.01
+          description: Betrag in Euro, mindestens 0,10, höchstens zwei Nachkommastellen; höchstens der aktuelle verfügbare Betrag des Girokontos
+        verwendungszweck:
+          type: string
+          minLength: 1
+          maxLength: 140
+        ausfuehrungstag:
+          type: string
+          format: date
+          description: Frühestens morgen und höchstens 365 Tage nach heute; nur geprüft, wenn er vom gespeicherten Wert abweicht
