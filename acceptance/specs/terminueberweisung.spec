@@ -2,14 +2,19 @@
 
 ## Eine Terminüberweisung wird vorgemerkt und nichts gebucht
 
-Tags: UC-002, PK-53
+Tags: UC-002, PK-217, PK-53, BR-0070
 
 * Testdaten sind zurückgesetzt
 * "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Überweisung vom Girokonto
+* Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und wählt „Weiter“
+* Die Kundin wählt in der Überweisung „Als Posten hinzufügen“
+* Die Kundin öffnet in der Überweisung den Sammelauftrag
+* Die Kundin gibt den Sammelauftrag "1" Mal frei und sieht die Meldung "Sammelauftrag ausgeführt."
+* Die Kundin öffnet die Überweisung vom Girokonto
 * Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711" und Ausführungstag "in 5 Tagen" und wählt „Weiter“
 * Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung vorgemerkt."
-* Die Zeile "Girokonto" zeigt "Saldo" "2.145,30 €"
+* Die Zeile "Girokonto" zeigt "Saldo" "2.095,30 €"
 
 ## Ein Ausführungstag heute wird abgelehnt und keine Zusammenfassung gezeigt
 
@@ -152,14 +157,19 @@ Tags: UC-002, PK-53, BR-0079
 
 ## Beim Vormerken gilt das Tageslimit nicht
 
-Tags: UC-002, PK-53, BR-0070
+Tags: UC-002, PK-217, PK-53, BR-0070
 
 * Testdaten sind zurückgesetzt
 * "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet das Tageslimit
-* Die Kundin setzt das Tageslimit auf "0,00 €"
+* Die Kundin setzt das Tageslimit auf "100,00 €"
 * Die Kundin öffnet die Überweisung vom Girokonto
-* Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "500,00 €", Verwendungszweck "Rechnung 4711" und Ausführungstag "in 5 Tagen" und wählt „Weiter“
+* Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "100,00 €", Verwendungszweck "Rechnung 4711" und wählt „Weiter“
+* Die Kundin wählt in der Überweisung „Als Posten hinzufügen“
+* Die Kundin öffnet in der Überweisung den Sammelauftrag
+* Die Kundin gibt den Sammelauftrag "1" Mal frei und sieht die Meldung "Sammelauftrag ausgeführt."
+* Die Kundin öffnet die Überweisung vom Girokonto
+* Die Kundin erfasst Empfänger "Möbel Nord GmbH", IBAN "DE89 3704 0044 0532 0130 00", Betrag "500,00 €", Verwendungszweck "Rechnung 4712" und Ausführungstag "in 5 Tagen" und wählt „Weiter“
 * Die Kundin bestätigt die Überweisung "1" Mal und sieht die Meldung "Überweisung vorgemerkt."
 
 ## Nach dem Vormerken entsteht kein Umsatz
