@@ -188,3 +188,58 @@ Tags: UC-033, PK-217, BR-0140
 | feld            | wert        |
 |-----------------|-------------|
 | sammelauftragId | unbekannt-1 |
+
+## Ein Posten mit der Kennung eines fremden Sammelauftrags wird angenommen
+
+Tags: UC-033, PK-217, BR-0140
+
+* Testdaten sind zurückgesetzt
+* Die Kundin meldet sich über die Schnittstelle mit Kennung "{{KUNDE_JONAS}}" und PIN "{{KUNDE_JONAS_PIN}}" an
+* Die angemeldete Kundin ruft "POST /api/sammelauftraege" mit den Angaben auf und erhält den Status "201"
+| feld            | wert        |
+|-----------------|-------------|
+| sammelauftragId | S-geteilt-1 |
+* Die Kundin meldet sich über die Schnittstelle mit Kennung "{{KUNDE_LENA}}" und PIN "{{KUNDE_LENA_PIN}}" an
+* Die angemeldete Kundin ruft "POST /api/sammelauftraege" mit den Angaben auf und erhält den Status "201"
+| feld            | wert        |
+|-----------------|-------------|
+| sammelauftragId | S-geteilt-1 |
+
+## Ein Posten zu einem ausgeführten Sammelauftrag wird mit 404 abgelehnt
+
+Tags: UC-033, PK-217, BR-0140
+
+* Testdaten sind zurückgesetzt
+* Die Kundin meldet sich über die Schnittstelle mit Kennung "{{KUNDE_LENA}}" und PIN "{{KUNDE_LENA_PIN}}" an
+* Die angemeldete Kundin ruft "POST /api/sammelauftraege" mit den Angaben auf und erhält den Status "201"
+| feld            | wert            |
+|-----------------|-----------------|
+| sammelauftragId | S-ausgefuehrt-1 |
+* Die angemeldete Kundin ruft "POST /api/sammelauftraege/S-ausgefuehrt-1/freigabe" mit den Angaben auf und erhält den Status "200"
+| feld            | wert            |
+|-----------------|-----------------|
+| sammelauftragId | S-ausgefuehrt-1 |
+* Die angemeldete Kundin ruft "POST /api/sammelauftraege" mit den Angaben auf und erhält den Status "404"
+| feld            | wert            |
+|-----------------|-----------------|
+| sammelauftragId | S-ausgefuehrt-1 |
+
+## Ein Posten eines ausgeführten Sammelauftrags lässt sich nicht entfernen
+
+Tags: UC-033, PK-217, BR-0140
+
+* Testdaten sind zurückgesetzt
+* Die Kundin meldet sich über die Schnittstelle mit Kennung "{{KUNDE_LENA}}" und PIN "{{KUNDE_LENA_PIN}}" an
+* Die angemeldete Kundin ruft "POST /api/sammelauftraege" mit den Angaben auf und erhält den Status "201"
+| feld            | wert            |
+|-----------------|-----------------|
+| sammelauftragId | S-ausgefuehrt-1 |
+* Die angemeldete Kundin ruft "POST /api/sammelauftraege/S-ausgefuehrt-1/freigabe" mit den Angaben auf und erhält den Status "200"
+| feld            | wert            |
+|-----------------|-----------------|
+| sammelauftragId | S-ausgefuehrt-1 |
+* Die angemeldete Kundin ruft "DELETE /api/sammelauftraege/{sammelauftragId}/posten/{postenId}" mit den Angaben auf und erhält den Status "404" und die Meldung "Der Sammelauftrag wurde nicht gefunden."
+| feld            | wert            |
+|-----------------|-----------------|
+| sammelauftragId | S-ausgefuehrt-1 |
+| postenId        | P-0001          |

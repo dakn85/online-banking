@@ -199,6 +199,16 @@
 
 **Danach:** weiter mit Schritt 2
 
+### A17: Posten zu einem ausgeführten Sammelauftrag hinzufügen
+
+**Auslöser:** Der Posten trägt die sammelauftragId eines Sammelauftrags der angemeldeten Kundin, der bereits ausgeführt ist (BR-0140). (Schritt 5).  
+**Ablauf:**
+
+1. Der Dienst legt keinen Posten an, ändert den Sammelauftrag nicht und antwortet mit Status 404 und der Meldung „Der Sammelauftrag wurde nicht gefunden.“; der ausgeführte Sammelauftrag ist für die Kundin nicht mehr vorhanden.
+2. Die Kundin erfasst in der Überweisung neue Posten ohne diese Kennung (Schritt 2) oder bricht ab (A4).
+
+**Danach:** weiter mit Schritt 2
+
 ## Sequenzdiagramm
 
 ```mermaid
@@ -245,7 +255,7 @@ sequenceDiagram
 
 ### BR-0140: Posten eines Sammelauftrags
 
-Ein Sammelauftrag gehört zu der angemeldeten Kundin und geht von ihrem Girokonto aus (BR-0007). Er besteht aus Posten; jeder Posten trägt Empfänger, IBAN des Empfängers, Betrag in Euro und Verwendungszweck mit den Feldregeln von Sammelauftragsposten im Datenmodell. Die IBAN jedes Postens ist gültig (BR-0003), der Betrag jedes Postens übersteigt den verfügbaren Betrag des Girokontos nicht (BR-0004), und der Dienst ermittelt je Posten den Namensabgleich des Empfängernamens zur IBAN (BR-0138); der Hinweis bei fehlender Übereinstimmung blockiert weder das Hinzufügen noch die Freigabe. Die Postenliste zeigt die Posten in der Reihenfolge der Erfassung, den zuletzt erfassten zuletzt, und darunter die Summe aller Posten in Euro. Ein Posten lässt sich einzeln entfernen; der letzte Posten lässt sich ebenfalls entfernen, die Liste ist danach leer und die Maske zeigt den Hinweis „Der Sammelauftrag enthält keine Posten.“. Ein begonnener, nicht freigegebener Sammelauftrag bleibt im Speicher des Dienstes, ist für die Kundin nicht wieder aufrufbar und wird beim Test-Reset verworfen (ADR-002).
+Ein Sammelauftrag gehört zu der angemeldeten Kundin und geht von ihrem Girokonto aus (BR-0007). Er besteht aus Posten; jeder Posten trägt Empfänger, IBAN des Empfängers, Betrag in Euro und Verwendungszweck mit den Feldregeln von Sammelauftragsposten im Datenmodell. Die IBAN jedes Postens ist gültig (BR-0003), der Betrag jedes Postens übersteigt den verfügbaren Betrag des Girokontos nicht (BR-0004), und der Dienst ermittelt je Posten den Namensabgleich des Empfängernamens zur IBAN (BR-0138); der Hinweis bei fehlender Übereinstimmung blockiert weder das Hinzufügen noch die Freigabe. Die Postenliste zeigt die Posten in der Reihenfolge der Erfassung, den zuletzt erfassten zuletzt, und darunter die Summe aller Posten in Euro. Ein Posten lässt sich einzeln entfernen; der letzte Posten lässt sich ebenfalls entfernen, die Liste ist danach leer und die Maske zeigt den Hinweis „Der Sammelauftrag enthält keine Posten.“. Ein begonnener, nicht freigegebener Sammelauftrag bleibt im Speicher des Dienstes, ist für die Kundin nicht wieder aufrufbar und wird beim Test-Reset verworfen (ADR-002). Die sammelauftragId ist je Kundin eindeutig. Ein ausgeführter Sammelauftrag ist für die Kundin nicht mehr vorhanden: Ein Posten, den sie mit der Kennung eines bereits ausgeführten Sammelauftrags hinzufügt, wird nicht angelegt, und ein Posten dieses Sammelauftrags lässt sich nicht mehr entfernen; der Dienst antwortet mit Status 404 und der Meldung „Der Sammelauftrag wurde nicht gefunden.“ und ändert nichts. Trägt ein Posten die Kennung eines Sammelauftrags einer anderen Kundin oder eine noch nicht vorhandene Kennung, legt der Dienst einen neuen offenen Sammelauftrag mit dieser Kennung an und fügt den Posten hinzu (Status 201). Ein ausgeführter Sammelauftrag bleibt unter seiner Kennung gespeichert, sodass eine erneute Freigabe mit derselben Kennung nicht erneut bucht (BR-0141).
 
 ### BR-0139: Freigabe nur mit mindestens einem Posten
 

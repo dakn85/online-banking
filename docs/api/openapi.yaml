@@ -1887,7 +1887,7 @@ paths:
   /api/sammelauftraege:
     post:
       summary: Sammelauftrag anlegen und einen Posten hinzufügen
-      description: Legt den Sammelauftrag der angemeldeten Kundin an, wenn noch keiner offen ist, und fügt ihm den Posten hinzu. Die sammelauftragId vergibt die Seite beim Anlegen des Sammelauftrags und schickt sie mit jedem weiteren Posten und mit der Freigabe; sie bleibt für denselben Sammelauftrag unverändert (BR-0141). Die IBAN des Empfängers muss gültig sein und zu einem SEPA-Land gehören (BR-0003), der Betrag mindestens 0,10 Euro betragen und darf den verfügbaren Betrag des Girokontos nicht übersteigen (BR-0004); sonst wird kein Posten angelegt. Der Dienst ermittelt den Namensabgleich des Empfängernamens zur IBAN (BR-0138) und gibt das Ergebnis als namensabgleich des Postens zurück; der Hinweis bei fehlender Übereinstimmung blockiert das Hinzufügen nicht. Das Tageslimit prüft der Dienst hier nicht; es gilt erst bei der Freigabe (BR-0142). Das Auftraggeberkonto ist ein Girokonto der angemeldeten Kundin (BR-0007).
+      description: "Legt den Sammelauftrag der angemeldeten Kundin an, wenn noch keiner offen ist, und fügt ihm den Posten hinzu. Die sammelauftragId vergibt die Seite beim Anlegen des Sammelauftrags und schickt sie mit jedem weiteren Posten und mit der Freigabe; sie bleibt für denselben Sammelauftrag unverändert (BR-0141). Die IBAN des Empfängers muss gültig sein und zu einem SEPA-Land gehören (BR-0003), der Betrag mindestens 0,10 Euro betragen und darf den verfügbaren Betrag des Girokontos nicht übersteigen (BR-0004); sonst wird kein Posten angelegt. Der Dienst ermittelt den Namensabgleich des Empfängernamens zur IBAN (BR-0138) und gibt das Ergebnis als namensabgleich des Postens zurück; der Hinweis bei fehlender Übereinstimmung blockiert das Hinzufügen nicht. Das Tageslimit prüft der Dienst hier nicht; es gilt erst bei der Freigabe (BR-0142). Das Auftraggeberkonto ist ein Girokonto der angemeldeten Kundin (BR-0007). Die sammelauftragId ist je Kundin eindeutig: Trägt der Posten die Kennung eines Sammelauftrags einer anderen Kundin oder eine noch nicht vorhandene Kennung, legt der Dienst einen neuen offenen Sammelauftrag mit dieser Kennung an und fügt den Posten hinzu (201, BR-0140). Trägt er die Kennung eines bereits ausgeführten Sammelauftrags der angemeldeten Kundin, ist dieser Sammelauftrag für die Kundin nicht mehr vorhanden; der Dienst legt keinen Posten an, ändert nichts und antwortet mit Status 404 und der Meldung „Der Sammelauftrag wurde nicht gefunden.“ (BR-0140)."
       operationId: sammelauftragPostenHinzufuegen
       requestBody:
         required: true
@@ -1925,6 +1925,14 @@ paths:
                 $ref: '#/components/schemas/Fehler'
           x-rules:
             - BR-0007
+        "404":
+          description: sammelauftragId gehört zu einem bereits ausgeführten Sammelauftrag der angemeldeten Kundin; Meldung „Der Sammelauftrag wurde nicht gefunden.“
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+          x-rules:
+            - BR-0140
         "422":
           description: Betrag übersteigt den verfügbaren Betrag des Girokontos (BR-0004)
           content:
