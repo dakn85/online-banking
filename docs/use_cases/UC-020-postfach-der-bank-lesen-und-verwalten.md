@@ -88,7 +88,7 @@
 
 **Danach:** Ende
 
-### A7: Nachricht als ungelesen markieren
+### A8: Nachricht als ungelesen markieren
 
 **Auslöser:** Die Kundin wählt an einer Nachricht „Als ungelesen markieren“. (Schritt 2).  
 **Ablauf:**

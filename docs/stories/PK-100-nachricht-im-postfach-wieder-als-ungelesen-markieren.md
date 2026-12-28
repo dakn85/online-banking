@@ -22,7 +22,7 @@ Filter oder Ansicht nur ungelesener Nachrichten: Die Idee nennt keine Filterung 
 | NachrichtLesestatus | Neu | Schema neu |
 | Nachricht | Geändert | Beschreibung geändert, Attribut gelesen geändert |
 | Postfach | Geändert | Aktion Als ungelesen markieren neu, Skizze geändert |
-| UC-020 Postfach der Bank lesen und verwalten | Geändert | A4 geändert, A5 geändert, A7 geändert, und 5 weitere |
+| UC-020 Postfach der Bank lesen und verwalten | Geändert | A4 geändert, A5 geändert, A8 neu: Nachricht als ungelesen markieren, und 5 weitere |
 | BR-0086 Zahl ungelesener Nachrichten | Geändert | Text geändert |
 | BR-0087 Lesestatus beim Öffnen und als ungelesen Markieren | Geändert | Text geändert |
 
@@ -47,7 +47,7 @@ Filter oder Ansicht nur ungelesener Nachrichten: Die Idee nennt keine Filterung 
 - [ ] Postfach: Skizze geändert
 - [ ] UC-020: A4 geändert
 - [ ] UC-020: A5 geändert
-- [ ] UC-020: A7 geändert
+- [ ] UC-020: A8 neu: Nachricht als ungelesen markieren
 - [ ] UC-020: Sequenzdiagramm geändert
 - [ ] UC-020: Erfolg 1 geändert
 - [ ] UC-020: Fehlschlag 1 geändert
@@ -58,10 +58,6 @@ Filter oder Ansicht nur ungelesener Nachrichten: Die Idee nennt keine Filterung 
 - [ ] Fehlende Steps der Akzeptanztests mit Tag PK-100 implementieren
 - [ ] Alle Akzeptanztests mit Tag PK-100 grün
 
-## Offene Fragen
-
-- [ ] Soll die Meldung im Postfach aufklappbar sein, oder bleibt sie als Meldungszeile über der Liste stehen?
-
 ## Entscheidungen
 
 - BR-0087 verbietet heute ausdrücklich das Markieren als ungelesen; die Story führt es ein. Wie soll die Regel lauten? (Aussage „BR-0087 sagt: „Eine eigene Aktion zum Markieren gibt es nicht, ein Zurücksetzen “)
@@ -70,3 +66,6 @@ Filter oder Ansicht nur ungelesener Nachrichten: Die Idee nennt keine Filterung 
 - BR-0086 nennt nur das Sinken der Zahl; das Markieren als ungelesen lässt sie steigen. Wie soll die Regel lauten? (Aussage „BR-0086 sagt: „Die Zahl sinkt beim Öffnen und beim Löschen einer ungelesenen Nac“)
   **Antwort:** BR-0086 wird ergänzt: Die Zahl sinkt beim Öffnen und beim Löschen einer ungelesenen Nachricht und steigt beim Markieren einer gelesenen Nachricht als ungelesen um eins.
   _→ eingearbeitet in UC-020, BR-0086, BR-0087 · 2fd4f9b_
+- Soll die Meldung im Postfach aufklappbar sein, oder bleibt sie als Meldungszeile über der Liste stehen?
+  **Antwort:** Sie bleibt als Meldungszeile über der Liste stehen; der Baustein klappe bleibt ohne Komponente, wie eingetragen.
+  _→ noch nicht in der Spezifikation_
