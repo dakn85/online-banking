@@ -61,6 +61,7 @@ Historie oder Report ausgeführter Sammelaufträge: Die Idee nennt keine Auswert
 - `acceptance/specs/sammelauftrag.spec`: Ein Posten mit einer IBAN außerhalb des SEPA-Raums wird mit 400 abgelehnt
 - `acceptance/specs/sammelauftrag.spec`: Ein Posten zu einem ausgeführten Sammelauftrag wird mit 404 abgelehnt
 - `acceptance/specs/sammelauftrag.spec`: Ein unbekannter Sammelauftrag wird beim Entfernen eines Postens mit 404 abgelehnt
+- `acceptance/specs/ueberweisung.spec`: Der Dienst lehnt bei Verletzung von verfügbarem Betrag und Tageslimit mit der Meldung zum verfügbaren Betrag ab
 
 ## Aufgaben für die Umsetzung
 

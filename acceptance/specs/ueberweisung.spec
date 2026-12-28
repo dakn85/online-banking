@@ -236,12 +236,22 @@ Tags: UC-002, PK-60, BR-0004, BR-0070
 
 ## Der Dienst lehnt bei Verletzung von verfügbarem Betrag und Tageslimit mit der Meldung zum verfügbaren Betrag ab
 
-Tags: UC-002, PK-60, BR-0004, BR-0070
+Tags: UC-002, PK-217, BR-0004, BR-0070
 
 * Testdaten sind zurückgesetzt
-* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
-* Die Kundin öffnet das Tageslimit
-* Die Kundin setzt das Tageslimit auf "100,00"
+* Die Kundin meldet sich über die Schnittstelle mit Kennung "{{KUNDE_LENA}}" und PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin setzt über die Schnittstelle das Tageslimit auf "3.200,00 €"
+* Die angemeldete Kundin ruft "POST /api/sammelauftraege" mit den Angaben auf und erhält den Status "201"
+| feld             | wert            |
+|------------------|-----------------|
+| sammelauftragId  | S-tageslimit-1  |
+| empfaenger       | Möbel Nord GmbH |
+| betrag           | 60,00 €         |
+| verwendungszweck | Rechnung 4711   |
+* Die angemeldete Kundin ruft "POST /api/sammelauftraege/S-tageslimit-1/freigabe" mit den Angaben auf und erhält den Status "200"
+| feld            | wert           |
+|-----------------|----------------|
+| sammelauftragId | S-tageslimit-1 |
 * Die Kundin führt die Überweisung an "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00" und Betrag "3.200,00" direkt beim Dienst aus und der Dienst antwortet mit dem Status "422" und der Meldung "Der Betrag übersteigt den verfügbaren Betrag des Girokontos."
 
 ## Passt der Name zur IBAN, zeigt die Zusammenfassung die Übereinstimmung
