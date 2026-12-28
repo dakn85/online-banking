@@ -1,7 +1,8 @@
 /* UC-022 Lastschrift zurückgeben: BR-0093 bis BR-0095. Je Kundin im Speicher (ADR-002), kennt kein HTTP. */
+import { transaktion } from './datenbank';
 import { gutschreiben, kontoMitIban } from './konten';
 import { Kunde } from './kunden';
-import { buchen, heuteUtc, Umsatz, umsatzMitId } from './umsaetze';
+import { buchen, heuteUtc, Umsatz, umsatzAendern, umsatzMitId } from './umsaetze';
 
 export const KONTO_FEHLER = 'Das Konto wurde nicht gefunden.';
 export const UMSATZ_FEHLER = 'Der Umsatz wurde nicht gefunden.';
@@ -26,20 +27,24 @@ const tage = (tag: string) => Date.parse(`${tag}T00:00:00Z`) / 86_400_000;
  * UC-022 Schritt 5: Prüfreihenfolge Format (400), Konto (404, BR-0011), Umsatz (404), Lastschrift (422), schon zurückgegeben (422),
  * Frist (422, BR-0093); dann Gutschrift, Umsatz und Rückgabestatus (BR-0095).
  */
-export function zurueckgeben(kunde: Pick<Kunde, 'kennung' | 'speichergrenze'>, iban: string, umsatzId: string): Rueckgabe {
+export async function zurueckgeben(kunde: Pick<Kunde, 'kennung' | 'speichergrenze'>, iban: string, umsatzId: string): Promise<Rueckgabe> {
   if (umsatzId.length < 1 || umsatzId.length > 36) throw new Rueckgabefehler(400, FORMAT_FEHLER);
-  const konto = kontoMitIban(kunde.kennung, iban);
+  return transaktion(kunde.kennung, () => zurueckgebenAlsTransaktion(kunde, iban, umsatzId));
+}
+
+async function zurueckgebenAlsTransaktion(kunde: Pick<Kunde, 'kennung' | 'speichergrenze'>, iban: string, umsatzId: string): Promise<Rueckgabe> {
+  const konto = await kontoMitIban(kunde.kennung, iban);
   if (!konto) throw new Rueckgabefehler(404, KONTO_FEHLER);
-  const lastschrift = umsatzMitId(konto.iban, umsatzId);
+  const lastschrift = await umsatzMitId(konto.iban, umsatzId);
   if (!lastschrift) throw new Rueckgabefehler(404, UMSATZ_FEHLER);
   if (!lastschrift.sepaLastschrift) throw new Rueckgabefehler(422, KEINE_LASTSCHRIFT_FEHLER);
   if (lastschrift.zurueckgegeben) throw new Rueckgabefehler(422, SCHON_ZURUECK_FEHLER);
   const heute = heuteUtc();
   if (tage(heute) - tage(lastschrift.buchungstag) > FRIST_TAGE) throw new Rueckgabefehler(422, FRIST_FEHLER);
   const betrag = Math.abs(lastschrift.betrag);
-  const saldo = gutschreiben(kunde.kennung, konto.iban, betrag);
-  lastschrift.zurueckgegeben = true;
-  const gutschrift = buchen(konto.iban, {
+  const saldo = await gutschreiben(kunde.kennung, konto.iban, betrag);
+  await umsatzAendern(konto.iban, lastschrift.umsatzId, { zurueckgegeben: true });
+  const gutschrift = await buchen(konto.iban, {
     buchungstag: heute, gebuchtAm: new Date().toISOString(), gegenpartei: lastschrift.gegenpartei, verwendungszweck: VERWENDUNGSZWECK,
     betrag, kategorie: lastschrift.kategorie, saldoDanach: saldo,
   }, kunde.speichergrenze);

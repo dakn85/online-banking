@@ -1,4 +1,5 @@
 /* UC-015 Tageslimit für Überweisungen festlegen: BR-0070, je Kundin im Speicher (ADR-002). Kennt kein HTTP. */
+import { abfrage, mitDatenbank, zuruecksetzen as datenbankZuruecksetzen } from './datenbank';
 import { Auswahl, istDemokunde } from './kunden';
 
 /** BR-0070: Standardlimit in Euro, für alle Kundinnen gleich und nicht änderbar. */
@@ -16,24 +17,33 @@ export class Tageslimitfehler extends Error {
   constructor() { super(TAGESLIMIT_FEHLER); }
 }
 
-/** Gesetzte Limits je Kennung; wer fehlt, hat das Standardlimit. */
+/** Gesetzte Limits je Kennung; wer fehlt, hat das Standardlimit. Mit Datenbank die Tabelle tageslimit. */
 const limits = new Map<string, number>();
 
 /** Setzt das Tageslimit der ausgewählten Kennungen auf das Standardlimit; ohne Auswahl das der Demo-Kundinnen. */
-export function zuruecksetzen(auswahl: Auswahl = istDemokunde): void {
+export async function zuruecksetzen(auswahl: Auswahl = istDemokunde): Promise<void> {
+  if (mitDatenbank) return datenbankZuruecksetzen(auswahl);
   for (const kennung of [...limits.keys()]) if (auswahl(kennung)) limits.delete(kennung);
 }
 
 /** Aktuelles Tageslimit und Standardlimit der Kundin. Die Tageslimit-Prüfung der Überweisung (PK-12) misst gegen tageslimit. */
-export function lesen(kennung: string): Tageslimit {
-  return { tageslimit: limits.get(kennung) ?? STANDARDLIMIT, standardlimit: STANDARDLIMIT };
+export async function lesen(kennung: string): Promise<Tageslimit> {
+  const gesetzt = mitDatenbank
+    ? (await abfrage<{ tageslimit: number }>('SELECT tageslimit FROM tageslimit WHERE kennung = $1', [kennung]))[0]?.tageslimit
+    : limits.get(kennung);
+  return { tageslimit: gesetzt ?? STANDARDLIMIT, standardlimit: STANDARDLIMIT };
 }
 
 /** Kunde.tageslimit: Zahl von 0 bis zum Standardlimit mit höchstens zwei Nachkommastellen; sonst bleibt das Limit, wie es ist. */
-export function setzen(kennung: string, wert: unknown): Tageslimit {
+export async function setzen(kennung: string, wert: unknown): Promise<Tageslimit> {
   if (typeof wert !== 'number' || !Number.isFinite(wert)) throw new Tageslimitfehler();
   const cent = Math.round(wert * 100);
   if (Math.abs(wert * 100 - cent) > 1e-6 || cent < 0 || cent > STANDARDLIMIT * 100) throw new Tageslimitfehler();
-  limits.set(kennung, cent / 100);
+  if (mitDatenbank) {
+    await abfrage(`INSERT INTO tageslimit (kennung, tageslimit) VALUES ($1, $2)
+      ON CONFLICT (kennung) DO UPDATE SET tageslimit = EXCLUDED.tageslimit`, [kennung, cent / 100]);
+  } else {
+    limits.set(kennung, cent / 100);
+  }
   return lesen(kennung);
 }

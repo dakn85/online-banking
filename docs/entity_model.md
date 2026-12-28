@@ -18,6 +18,12 @@ erDiagram
     Debitkarte |o--|| Konto : "gehört zum Girokonto"
     Kontoauszug }o--|| Konto : "gehört zu"
     Umsatznotiz |o--|| Umsatz : "gehört zu"
+    Wertpapierdepot ||--|| Kunde : "gehört zu"
+    Wertpapierdepot |o--|| Konto : "verrechnet über"
+    Depotposition }o--|| Wertpapierdepot : "gehört zu"
+    Depotposition }o--|| Wertpapier : "bezieht sich auf"
+    Kursverlaufspunkt }o--|| Wertpapier : "bezieht sich auf"
+    Wertpapierorder }o--|| Wertpapier : "bezieht sich auf"
 ```
 
 ## Entitäten
@@ -81,12 +87,13 @@ Ein einmaliger Überweisungsauftrag von einem Girokonto, wie ihn die Überweisun
 | status | Stand des Auftrags: ausgefuehrt nach der Ausführung, vorgemerkt bei einer Terminüberweisung | String |  | Pflicht; Werte ausgefuehrt, vorgemerkt; Beispiel ausgefuehrt |
 | erfasstAm | Zeitpunkt der Ausführung, bei einem vorgemerkten Auftrag der Zeitpunkt der Vormerkung | DateTime |  | Pflicht; Beispiel 2026-02-14T10:15:00Z |
 | ausfuehrungstag | Kalendertag, an dem eine Terminüberweisung ausgeführt werden soll; nur bei einem vorgemerkten Auftrag belegt | Date |  | Pflicht bei Status vorgemerkt; nur bei Status vorgemerkt; Anzeigeformat TT.MM.JJJJ; Beispiel 2026-12-24 |
+| namensabgleich | Ergebnis des Namensabgleichs des Empfängernamens zur IBAN, das der Dienst beim Bestätigen einer sofortigen Überweisung ermittelt und das die Überweisung trägt; eine Terminüberweisung trägt es nicht, auch nicht nach ihrer Ausführung. | String |  | Werte passt, passt_nicht, keine_pruefung_moeglich; Beispiel passt; Pflicht bei einer sofortigen Überweisung, die der Dienst beim Bestätigen ausführt, und nur dort belegt |
 
 ### Umsatz
 
 **Bereich:** Finanzstatus  
 
-Eine Buchung auf einem Konto der Kundin, wie sie die Umsätze mit Buchungstag, Gegenpartei, Verwendungszweck, Betrag und Saldo danach zeigen. Im Ausgangsstand trägt jedes Demo-Konto einige Demo-Umsätze mit festen Buchungstagen und festen Uhrzeiten, der jüngste mit dem Kontosaldo als Saldo danach (C-001); das Tagesgeldkonto hat im Ausgangsstand keine. Weitere Umsätze entstehen aus einer ausgeführten Überweisung (BR-0012), deren gebuchtAm der Ausführungszeitpunkt ist, und aus einer ausgeführten Umbuchung (BR-0090), die auf beiden Konten je einen Umsatz mit der Gegenpartei Kontoname des anderen Kontos und dem Verwendungszweck Umbuchung erzeugt, und aus der Rückgabe einer Lastschrift (BR-0095). Das Girokonto trägt im Ausgangsstand zwei SEPA-Lastschriften mit gebuchtAm 08:00:00 UTC und Buchungstag relativ zum Tag des Resets: Fitnessstudio Vital, Mitgliedsbeitrag, -29.90, Buchungstag der letzte Tag des Vormonats des Resettags (damit nie im Monat des Resets, höchstens 31 Tage davor und somit in der Rückgabefrist von 8 Wochen, BR-0093), Saldo danach 2145.30, und Zeitungsverlag Nord, Zeitungsabo, -14.90, 70 Tage davor, Saldo danach 2175.20; die Lastschrift Fitnessstudio Vital ist damit der jüngste Umsatz, der Kontosaldo bleibt 2145.30, die Salden danach der älteren Demo-Umsätze des Girokontos lauten Bäckerei Krause 2190.10, Energieversorgung Nord 2202.10, Lindner Logistik GmbH 2288.10 und Hausverwaltung Berger -351.90.
+Eine Buchung auf einem Konto der Kundin, wie sie die Umsätze mit Buchungstag, Gegenpartei, Verwendungszweck, Betrag und Saldo danach zeigen. Im Ausgangsstand trägt jedes Demo-Konto einige Demo-Umsätze mit festen Buchungstagen und festen Uhrzeiten, der jüngste mit dem Kontosaldo als Saldo danach (C-001); das Tagesgeldkonto hat im Ausgangsstand keine. Weitere Umsätze entstehen aus einer ausgeführten Überweisung (BR-0012), deren gebuchtAm der Ausführungszeitpunkt ist, und aus einer ausgeführten Umbuchung (BR-0090), die auf beiden Konten je einen Umsatz mit der Gegenpartei Kontoname des anderen Kontos und dem Verwendungszweck Umbuchung erzeugt, und aus der Rückgabe einer Lastschrift (BR-0095) und aus einer ausgeführten Wertpapierorder (BR-0132), deren gebuchtAm der Ausführungszeitpunkt und deren Gegenpartei Wertpapierkauf oder Wertpapierverkauf ist. Das Girokonto trägt im Ausgangsstand zwei SEPA-Lastschriften mit gebuchtAm 08:00:00 UTC und Buchungstag relativ zum Tag des Resets: Fitnessstudio Vital, Mitgliedsbeitrag, -29.90, Buchungstag der letzte Tag des Vormonats des Resettags (damit nie im Monat des Resets, höchstens 31 Tage davor und somit in der Rückgabefrist von 8 Wochen, BR-0093), Saldo danach 2145.30, und Zeitungsverlag Nord, Zeitungsabo, -14.90, 70 Tage davor, Saldo danach 2175.20; die Lastschrift Fitnessstudio Vital ist damit der jüngste Umsatz, der Kontosaldo bleibt 2145.30, die Salden danach der älteren Demo-Umsätze des Girokontos lauten Bäckerei Krause 2190.10, Energieversorgung Nord 2202.10, Lindner Logistik GmbH 2288.10 und Hausverwaltung Berger -351.90.
 
 | Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
 |---|---|---|---|---|
@@ -97,7 +104,7 @@ Eine Buchung auf einem Konto der Kundin, wie sie die Umsätze mit Buchungstag, G
 | waehrung | Währung des Betrags | String |  | Pflicht; Werte EUR; Standard EUR |
 | saldoDanach | Saldo des Kontos nach dieser Buchung in Euro. Anzeige in der Umsatzliste mit Dezimalkomma, Tausenderpunkt und Währungszeichen, Beispiel 2.095,30 €. In der CSV-Datei in Euro mit Dezimalkomma, ohne Tausenderpunkt und ohne Währungszeichen, Beispiel 2095,30 | Decimal |  | Pflicht; Beispiel 2095.30; Anzeige im Kontoauszug in Euro mit Tausenderpunkt und Komma, Beispiel 2.095,30 € |
 | gebuchtAm | Zeitpunkt der Buchung in UTC; entscheidet bei gleichem Buchungstag über die Reihenfolge, der jüngere steht oben (BR-0008) | DateTime |  | Pflicht; Beispiel 2026-02-14T10:15:00Z |
-| kategorie | Kategorie des Umsatzes aus der festen Werteliste, die die Validierungsspalte nennt; dieselbe Werteliste nutzen die Ausgabenanalyse (UC-019, BR-0083) und der Kategoriefilter der Umsatzliste (BR-0104). „Alle“ ist keine Kategorie, sondern die nicht einschränkende Auswahl der Maske Umsätze. Der Umsatz einer ausgeführten Überweisung trägt Sonstiges (BR-0012), die Gutschrift einer Lastschrift-Rückgabe die Kategorie der zurückgegebenen Lastschrift (BR-0095). Die Demo-Umsätze tragen ihre Kategorie fest: Girokonto Fitnessstudio Vital (SEPA-Lastschrift, -29,90 Euro) Freizeit, Zeitungsverlag Nord (SEPA-Lastschrift, -14,90 Euro) Freizeit, Bäckerei Krause (-12,00 Euro) Lebensmittel, Energieversorgung Nord (-86,00 Euro) Wohnen, Lindner Logistik GmbH (Gehalt, +2.640,00 Euro) Sonstiges, Hausverwaltung Berger (Buchungstag 28.01.2026, -950,00 Euro) Wohnen. Kreditkarte: Buchhandlung Seitenweise Freizeit, Reisebüro Fernweh Mobilität, Aventa Bank (Ausgleich, Eingang) Sonstiges | String |  | Pflicht; Werte Wohnen, Lebensmittel, Mobilität, Freizeit, Versicherungen, Gesundheit, Sonstiges; Beispiel Wohnen |
+| kategorie | Kategorie des Umsatzes aus der festen Werteliste, die die Validierungsspalte nennt; dieselbe Werteliste nutzen die Ausgabenanalyse (UC-019, BR-0083) und der Kategoriefilter der Umsatzliste (BR-0104). „Alle“ ist keine Kategorie, sondern die nicht einschränkende Auswahl der Maske Umsätze. Der Umsatz einer ausgeführten Überweisung trägt Sonstiges (BR-0012), der Umsatz einer ausgeführten Wertpapierorder Sonstiges (BR-0132), die Gutschrift einer Lastschrift-Rückgabe die Kategorie der zurückgegebenen Lastschrift (BR-0095). Die Demo-Umsätze tragen ihre Kategorie fest: Girokonto Fitnessstudio Vital (SEPA-Lastschrift, -29,90 Euro) Freizeit, Zeitungsverlag Nord (SEPA-Lastschrift, -14,90 Euro) Freizeit, Bäckerei Krause (-12,00 Euro) Lebensmittel, Energieversorgung Nord (-86,00 Euro) Wohnen, Lindner Logistik GmbH (Gehalt, +2.640,00 Euro) Sonstiges, Hausverwaltung Berger (Buchungstag 28.01.2026, -950,00 Euro) Wohnen. Kreditkarte: Buchhandlung Seitenweise Freizeit, Reisebüro Fernweh Mobilität, Aventa Bank (Ausgleich, Eingang) Sonstiges | String |  | Pflicht; Werte Wohnen, Lebensmittel, Mobilität, Freizeit, Versicherungen, Gesundheit, Sonstiges; Beispiel Wohnen |
 | umsatzId | Kennung des Umsatzes, vom Dienst vergeben; die Zeilenaktion „Zurückgeben“ der Umsätze führt sie mit | String | 1..36 | Pflicht; Eindeutig; Länge 1..36; Beispiel U-0007 |
 | sepaLastschrift | Kennzeichen: der Umsatz ist eine SEPA-Lastschrift; nur das Girokonto trägt solche | Boolean |  | Pflicht; Standard false; Beispiel true |
 | zurueckgegeben | Rückgabestatus der SEPA-Lastschrift (BR-0094). Die Spalte Rückgabe der Umsätze zeigt bei sepaLastschrift true und zurueckgegeben false „Zurückgeben“, bei zurueckgegeben true „Zurückgegeben“, sonst keinen Text | Boolean |  | Pflicht; Standard false; Beispiel false |
@@ -171,9 +178,9 @@ Eine Nachricht der Bank an die Kundin im Postfach mit Absender, Betreff, Text, D
 | betreff | Betreff der Nachricht | String | 1..100 | Pflicht; Länge 1..100; Beispiel Ihr Kontoauszug für Oktober |
 | text | Text der Nachricht | String | 1..2000 | Pflicht; Länge 1..2000; Beispiel Ihr Kontoauszug für Oktober liegt zum Abruf bereit. |
 | versendetAm | Datum, an dem die Bank die Nachricht versendet hat; angezeigt als TT.MM.JJJJ | Date |  | Pflicht; Beispiel 2026-11-17 |
-| gelesen | Lesestatus: false, solange die Kundin die Nachricht nicht geöffnet hat oder sie wieder als ungelesen markiert hat, true ab dem Öffnen | Boolean |  | Pflicht; Standard false; Beispiel false |
+| gelesen | Lesestatus: false, solange die Kundin die Nachricht nicht geöffnet hat oder sie wieder als ungelesen markiert hat, true ab dem Öffnen und wieder false, sobald die Kundin sie als ungelesen markiert | Boolean |  | Pflicht; Standard false; Beispiel false |
 
-**Einschränkungen:** Eine Nachricht gehört genau einer Kundin und liegt nur im Speicher (ADR-002). Die Kundin setzt den Lesestatus durch Öffnen auf true und durch Markieren als ungelesen auf false und löscht Nachrichten endgültig; die Bank erzeugt die Nachrichten (hier als Demo-Daten, C-001). Außerdem entsteht eine Nachricht durch eine bestätigte Änderung der persönlichen Daten (UC-023): absender Aventa Bank, betreff z. B. Ihre persönlichen Daten wurden geändert, text nennt, welche Angaben geändert wurden, ohne Werte (Beispiel Ihre E-Mail-Adresse wurde geändert.), versendetAm der Tag der Änderung, gelesen false. Der Test-Reset stellt den Ausgangsstand der Nachrichten wieder her und entfernt damit auch solche Bestätigungsnachrichten.
+**Einschränkungen:** Eine Nachricht gehört genau einer Kundin und liegt nur im Speicher (ADR-002). Die Kundin setzt den Lesestatus durch Öffnen auf true und durch Markieren als ungelesen wieder auf false und löscht Nachrichten endgültig; die Bank erzeugt die Nachrichten (hier als Demo-Daten, C-001). Außerdem entsteht eine Nachricht durch eine bestätigte Änderung der persönlichen Daten (UC-023): absender Aventa Bank, betreff z. B. Ihre persönlichen Daten wurden geändert, text nennt, welche Angaben geändert wurden, ohne Werte (Beispiel Ihre E-Mail-Adresse wurde geändert.), versendetAm der Tag der Änderung, gelesen false. Der Test-Reset stellt den Ausgangsstand der Nachrichten wieder her und entfernt damit auch solche Bestätigungsnachrichten.
 
 ### Ausgabenanalyse
 
@@ -238,3 +245,101 @@ Die eigene Notiz der Kundin zu einem Umsatz der Umsatzliste. Zu jedem Umsatz gib
 | text | Eigene Notiz der Kundin zu dem Umsatz | String | 1..140 | Pflicht; Länge 1..140; Beispiel Rückfrage an den Vermieter |
 
 **Einschränkungen:** Zu einem Umsatz gibt es höchstens eine Notiz: Die Beziehung der Notiz zum Umsatz ist |o--|| wie bei der Debitkarte. Eine leere Notiz gibt es nicht: Der Dienst entfernt führende und folgende Leerzeichen und lehnt einen danach leeren Text mit 400 ab; entfernt wird eine Notiz nur über „Notiz löschen“ (UC-003, BR-0107).
+
+### Wertpapier
+
+**Bereich:** Depot  
+
+Ein Wertpapier des festen Angebots handelbarer Aktien und ETFs, das der Dienst als Demo-Daten führt (C-001); einen Börsenanschluss gibt es nicht. Seinen Kurs bewegt der Dienst im Takt von 5 Sekunden, der Test-Reset setzt ihn auf den festen Ausgangsstand.
+
+| Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
+|---|---|---|---|---|
+| wkn | Wertpapierkennnummer des Wertpapiers | String | 6..6 | Pflicht; Eindeutig; Länge 6..6; Beispiel QSW420 |
+| isin | ISIN des Wertpapiers | String | 12..12 | Pflicht; Eindeutig; Länge 12..12; Beispiel DE000QSW4204 |
+| name | Name des Wertpapiers, etwa „Quantis Software SE“ | String | 1..70 | Pflicht; Länge 1..70; Beispiel Quantis Software SE |
+| art | Art des Wertpapiers | String |  | Pflicht; Werte Aktie, ETF; Beispiel Aktie |
+| kurs | Aktueller Kurs in Euro; der Dienst bewegt ihn im Takt von 5 Sekunden und der Test-Reset setzt ihn auf den festen Ausgangsstand | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 176.30; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 176,30 € |
+| vortagesschluss | Schlusskurs des Vortags in Euro; Bezug für die Veränderung heute (BR-0118). Im Demo-Betrieb ist es der Kurs zu Beginn des Handelstags (0 Uhr in Frankfurt), den der Dienst aus der Zeit rechnet und nicht speichert (BR-0125) | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 173.85; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 173,85 € |
+| veraenderungHeuteProzent | Veränderung heute in Prozent: aktueller Kurs minus Vortagesschluss, bezogen auf den Vortagesschluss; der Dienst rechnet sie zu jedem Takt (BR-0118) und speichert sie nicht | Decimal |  | Pflicht; Beispiel 1.41; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Prozentzeichen, z. B. +1,41 % |
+| veraenderungHeuteEuro | Veränderung heute in Euro: aktueller Kurs minus Vortagesschluss (BR-0118); nicht gespeichert | Decimal |  | Pflicht; Beispiel 2.45; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Euro-Zeichen, z. B. +2,45 € |
+| geldkurs | Geldkurs in Euro: Kurs minus halbe Spanne, mindestens 0,01 € (BR-0125); nicht gespeichert | Decimal |  | Pflicht; Wertebereich mindestens 0.01; höchstens Briefkurs; Beispiel 176.21; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 176,21 € |
+| briefkurs | Briefkurs in Euro: Kurs plus halbe Spanne (BR-0125); nicht gespeichert | Decimal |  | Pflicht; Wertebereich größer 0; mindestens Geldkurs; Beispiel 176.39; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 176,39 € |
+| tageshoch | Höchster Kurs seit Beginn des Handelstags (0 Uhr in Frankfurt) in Euro (BR-0125); nicht gespeichert | Decimal |  | Pflicht; Wertebereich größer 0; mindestens aktueller Kurs; Beispiel 177.98; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 177,98 € |
+| tagestief | Niedrigster Kurs seit Beginn des Handelstags (0 Uhr in Frankfurt) in Euro (BR-0125); nicht gespeichert | Decimal |  | Pflicht; Wertebereich größer 0; höchstens aktueller Kurs; Beispiel 173.29; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 173,29 € |
+
+**Einschränkungen:** Der Dienst führt das feste Angebot handelbarer Aktien und ETFs mit festen Ausgangskursen als Demo-Daten (C-001). Die Kurse rechnet der Dienst zu jedem Takt aus der Zeit (BR-0117); gespeichert werden sie nicht. Geldkurs, Briefkurs, Tageshoch und Tagestief leitet er aus demselben simulierten Kursverlauf ab; gespeichert werden auch sie nicht.
+
+### Wertpapierdepot
+
+**Bereich:** Depot  
+
+Das Wertpapierdepot der Kundin, wie es die Maske Depot mit Depotwert, Veränderung heute und Gewinn/Verlust gesamt zeigt. Jede Kundin hat genau ein Depot; sein Verrechnungskonto ist ihr Girokonto.
+
+| Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
+|---|---|---|---|---|
+| verrechnungskontoIban | IBAN des Verrechnungskontos, das zugleich das Girokonto der Kundin ist | String | 22..22 | Pflicht; Länge 22..22; Beispiel DE02500105175407324911 |
+| depotwert | Depotwert in Euro: Summe der Kurswerte aller Positionen | Decimal |  | Pflicht; Beispiel 13342.55; höchstens zwei Nachkommastellen; Anzeige mit Tausenderpunkt, Komma und Euro-Zeichen, z. B. 13.342,55 € |
+| veraenderungHeuteEuro | Veränderung heute in Euro: Summe der Veränderungen heute der Positionen gegenüber den Vortagesschlüssen | Decimal |  | Pflicht; Beispiel 125.25; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Euro-Zeichen, z. B. +125,25 € |
+| veraenderungHeuteProzent | Veränderung heute in Prozent, bezogen auf den Depotwert zu den Vortagesschlüssen | Decimal |  | Pflicht; Beispiel 0.95; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Prozentzeichen, z. B. +0,95 % |
+| gewinnVerlustGesamtEuro | Gewinn/Verlust gesamt in Euro gegenüber dem Einstandswert: Summe der Gewinn/Verluste der Positionen | Decimal |  | Pflicht; Beispiel 1198.95; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Tausenderpunkt, Komma und Euro-Zeichen, z. B. +1.198,95 € |
+| gewinnVerlustGesamtProzent | Gewinn/Verlust gesamt in Prozent, bezogen auf den Einstandswert aller Positionen | Decimal |  | Pflicht; Beispiel 9.87; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Prozentzeichen, z. B. +9,87 % |
+
+**Einschränkungen:** Jede Kundin hat genau ein Wertpapierdepot, und sein Verrechnungskonto ist das Girokonto der Kundin. Das Depot besteht aus den Positionen der Kundin und braucht keinen eigenen Datensatz: Kundinnen, die es vor dieser Story schon gab, haben damit von Anfang an ein leeres Depot, ohne dass vorhandene Daten übernommen werden. Ein Depot ohne Position hat den Depotwert 0,00 €, die Veränderung heute 0,00 € und 0,00 % und den Gewinn/Verlust gesamt 0,00 € und 0,00 %. Im Ausgangsstand hat lena.hoffmann Positionen im Depot, jonas.weber ein leeres Depot; die Lastkunden haben je dieselben Positionen wie lena.hoffmann, damit ein Lasttest volle Depots abruft (PK-190 E1). Depot und Positionen liegen dort, wo der Dienst die Konten führt (ADR-002), und gehören zum Ausgangsstand des Test-Resets.
+
+### Depotposition
+
+**Bereich:** Depot  
+
+Eine Position im Wertpapierdepot der Kundin: ein Wertpapier mit Stück und Einstandskurs und den daraus mit dem aktuellen Kurs berechneten Werten.
+
+| Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
+|---|---|---|---|---|
+| stueck | Anzahl der Stücke des Wertpapiers in dieser Position | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 12; höchstens vier Nachkommastellen; Anzeige mit Komma, z. B. 12,5 |
+| einstandskurs | Kurs, zu dem die Kundin das Wertpapier erworben hat, in Euro | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 142.80; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 142,80 € |
+| kurswert | Kurswert der Position in Euro: Stück mal aktueller Kurs des Wertpapiers | Decimal |  | Pflicht; Beispiel 2115.60; höchstens zwei Nachkommastellen; Anzeige mit Tausenderpunkt, Komma und Euro-Zeichen, z. B. 2.115,60 € |
+| veraenderungHeuteProzent | Veränderung heute in Prozent: aktueller Kurs minus Vortagesschluss des Wertpapiers, bezogen auf den Vortagesschluss | Decimal |  | Pflicht; Beispiel 1.41; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Prozentzeichen, z. B. +1,41 % |
+| gewinnVerlustEuro | Gewinn/Verlust in Euro: aktueller Kurs minus Einstandskurs, mal Stück | Decimal |  | Pflicht; Beispiel 402.00; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Euro-Zeichen, z. B. +402,00 € |
+| gewinnVerlustProzent | Gewinn/Verlust in Prozent, bezogen auf den Einstandswert der Position, also Stück mal Einstandskurs | Decimal |  | Pflicht; Beispiel 23.46; höchstens zwei Nachkommastellen; Anzeige mit Vorzeichen, Komma und Prozentzeichen, z. B. +23,46 % |
+
+**Einschränkungen:** Je Depot und Wertpapier gibt es höchstens eine Position. Die Positionen stehen in der Reihenfolge, in der sie im Depot angelegt sind, und wechseln bei Kursänderungen nicht. Kurswert, Veränderung heute und Gewinn/Verlust werden bei jedem Abruf aus Stück, Einstandskurs und aktuellem Kurs neu berechnet.
+
+### Kursverlaufspunkt
+
+**Bereich:** Depot  
+
+Ein Punkt des Kursverlaufs eines Wertpapiers in einem Zeitraum 1T, 1W, 1M oder 1J (BR-0124): Zeitpunkt und Kurs. Auch Kurse vor dem Handelstag, bis 52 Wochen zurück, rechnet der Dienst mit derselben Kursbewegung aus der Zeit wie den aktuellen Kurs. Der Dienst rechnet die Punkte aus der Zeit wie die Kurse (BR-0117); gespeichert werden sie nicht.
+
+| Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
+|---|---|---|---|---|
+| zeit | Zeitpunkt des Punktes (Marktzeit) | DateTime |  | Pflicht; ISO-8601 mit Zeitzone; Beispiel 2026-12-16T13:00:00.000Z |
+| kurs | Kurs des Wertpapiers zu diesem Zeitpunkt in Euro | Decimal |  | Pflicht; Wertebereich größer 0; Beispiel 171.20; höchstens zwei Nachkommastellen; Anzeige mit Komma und Euro-Zeichen, z. B. 171,20 € |
+
+### Wertpapierorder
+
+**Bereich:** Depot  
+
+Eine Kauf- oder Verkaufsorder der angemeldeten Privatkundin zu einem Wertpapier des festen Angebots, mit Kurswert, Kosten, Gesamtbetrag und Status (UC-031). Der Dienst führt sie beim Bestätigen aus oder legt sie offen an; offene Orders prüft er in jedem Kurstakt und setzt sie auf ausgeführt, abgelaufen oder abgelehnt (BR-0129).
+
+| Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
+|---|---|---|---|---|
+| auftragsId | Auftrags-Kennung, von der Seite je Order vergeben; eine wiederholte Bestätigung mit derselben Kennung legt nichts neu an (BR-0131) | String | 1..64 | Pflicht beim Anlegen; eindeutig je Kundin; Länge 1..64; Meldung bei fehlender Kennung „Die Auftrags-Kennung fehlt.“ |
+| isin | ISIN des Wertpapiers aus dem festen Angebot; Groß- und Kleinschreibung zählen nicht (BR-0123) | String | 12..12 | Pflicht; Beispiel DE000QSW4204 |
+| richtung | Richtung der Order | String |  | Pflicht; Werte Kauf, Verkauf; Meldung bei anderem Wert „Bitte prüfen Sie Richtung, Orderart und Handelsplatz.“ |
+| stueck | Stück des Wertpapiers; Bruchstücke gibt es nicht | Integer |  | Pflicht; ganze Zahl von 1 bis 10000; Beispiel 10; Meldung „Bitte geben Sie eine ganze Stückzahl von 1 bis 10.000 ein.“ |
+| orderart | Orderart; Market gilt nur sofort, Limit verlangt ein Limit | String |  | Pflicht; Werte Market, Limit; Meldung bei anderem Wert „Bitte prüfen Sie Richtung, Orderart und Handelsplatz.“ |
+| limit | Limit in Euro (BR-0129); Anzeige mit Komma und Euro-Zeichen | Decimal |  | Pflicht bei Orderart Limit, bei Market leer; größer 0; höchstens zwei Nachkommastellen; Beispiel 150.00; Meldung „Bitte geben Sie ein Limit größer 0 mit höchstens zwei Nachkommastellen ein.“ |
+| gueltigBis | Letzter Tag der Gültigkeit in Frankfurter Zeit; bei Market und bei Limit „Heute“ der heutige Tag (BR-0129) | Date |  | In der Eingabe kein Pflichtfeld: nur bei Orderart Limit mit „Bis Datum“ angegeben, sonst setzt der Dienst den heutigen Tag; in der gespeicherten Order immer belegt; von heute bis 90 Kalendertage nach heute; Beispiel 2026-12-31; Meldung „Die Gültigkeit muss zwischen heute und 90 Tagen ab heute liegen.“ |
+| handelsplatz | Handelsplatz; sein Entgelt geht in die Kosten ein (BR-0126) | String |  | Pflicht; Werte Börse, Direkthandel; Standard Börse |
+| kurs | Kurs, mit dem Kurswert, Kosten und Gesamtbetrag gerechnet sind: bei Market Briefkurs (Kauf) oder Geldkurs (Verkauf) des Takts, bei Limit das Limit (BR-0126) | Decimal |  | Pflicht; größer 0; Beispiel 176.39 |
+| kurswert | Stück mal Kurs (BR-0126); nach der Ausführung Stück mal Ausführungskurs | Decimal |  | Pflicht; Beispiel 1763.90 |
+| provision | Orderprovision: 0,25 % des Kurswerts, mindestens 4,90 €, höchstens 29,90 € (BR-0126) | Decimal |  | Pflicht; Beispiel 4.90 |
+| handelsplatzentgelt | Entgelt des Handelsplatzes: Börse 1,50 €, Direkthandel 0,00 € (BR-0126) | Decimal |  | Pflicht; Beispiel 1.50 |
+| kosten | Orderprovision plus Handelsplatzentgelt (BR-0126) | Decimal |  | Pflicht; Beispiel 6.40 |
+| gesamtbetrag | Kurswert plus Kosten beim Kauf, Kurswert minus Kosten beim Verkauf (BR-0126) | Decimal |  | Pflicht; Kauf höchstens verfügbarer Betrag des Girokontos (BR-0127); Verkauf größer 0 (BR-0128); Beispiel 1770.30 |
+| verrechnungskonto | IBAN des Girokontos der Kundin, über das die Order bucht (BR-0116) | String | 22..22 | Pflicht; Beispiel DE02500105175407324911 |
+| status | Stand der Order (BR-0129) | String |  | Pflicht; Werte ausgeführt, offen, abgelaufen, abgelehnt |
+| ausfuehrungskurs | Kurs der Ausführung: Briefkurs (Kauf) oder Geldkurs (Verkauf) des Takts der Ausführung | Decimal |  | nur bei Status ausgeführt belegt; Beispiel 176.39 |
+| erfasstAm | Zeitpunkt der Bestätigung in UTC | DateTime |  | Pflicht |
+| ausgefuehrtAm | Zeitpunkt der Ausführung in UTC | DateTime |  | nur bei Status ausgeführt belegt |
+
+**Einschränkungen:** Orders gehören zu der angemeldeten Kundin und ihrem Depot (BR-0116). Der Dienst speichert sie wie Konten und Depotpositionen; der Test-Reset (POST /api/test/reset) entfernt die Orders der Demo-Kundinnen und stellt Depot und Girokonto auf den Ausgangsstand zurück, der Last-Reset (POST /api/test/lasttest/reset) dasselbe für die Lastkunden. Für die Kundin ist eine Order nur über die Bestätigung und ihr Ergebnis sichtbar; eine Liste der Orders gehört nicht zu dieser Story.

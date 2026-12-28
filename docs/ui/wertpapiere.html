@@ -1,0 +1,31 @@
+<!-- maske: {
+  "title": "Wertpapiersuche",
+  "useCases": ["UC-028"],
+  "fields": [
+    {"name":"q","label":"Suchbegriff","kind":"text","rules":{"minLength":2,"pattern":"^\\s*\\S.*\\S\\s*$"}},
+    {"name":"name","label":"Name","kind":"anzeige","attribute":"Wertpapier.name"},
+    {"name":"art","label":"Art","kind":"anzeige","attribute":"Wertpapier.art"},
+    {"name":"wkn","label":"WKN","kind":"anzeige","attribute":"Wertpapier.wkn"},
+    {"name":"isin","label":"ISIN","kind":"anzeige","attribute":"Wertpapier.isin"},
+    {"name":"kurs","label":"Kurs","kind":"anzeige","attribute":"Wertpapier.kurs"},
+    {"name":"veraenderungHeuteProzent","label":"Veränderung heute","kind":"anzeige","attribute":"Wertpapier.veraenderungHeuteProzent"}
+  ],
+  "actions": [
+    {"label":"Öffnen","useCase":"UC-028#5"}
+  ]
+} -->
+<header data-wf="kopf"><h1>Wertpapiersuche</h1><p>Im festen Angebot handelbarer Aktien und ETFs nach Name, WKN oder ISIN suchen.</p></header>
+<div data-wf="filter"><label data-wf="feld"><span>Suchbegriff</span><input type="search" name="q" placeholder="Name, WKN oder ISIN"></label></div>
+<table data-wf="tabelle" data-kann="suchen">
+  <caption>Treffer</caption>
+  <thead>
+    <tr><th>Name</th><th>Art</th><th>WKN</th><th>ISIN</th><th>Kurs</th><th>Veränderung heute</th><th></th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Alpenblick Versicherung AG</td><td>Aktie</td><td>AVS970</td><td>DE000AVS9707</td><td>241,10 €</td><td>+0,56 %</td><td><button>Öffnen</button></td></tr>
+    <tr><td>Quantis Software SE</td><td>Aktie</td><td>QSW420</td><td>DE000QSW4204</td><td>176,30 €</td><td>+1,41 %</td><td><button>Öffnen</button></td></tr>
+    <tr><td>Atlas Welt Aktien UCITS ETF</td><td>ETF</td><td>ATW010</td><td>IE000ATW0109</td><td>98,42 €</td><td>+0,47 %</td><td><button>Öffnen</button></td></tr>
+  </tbody>
+</table>
+<p data-wf="meldung" role="status">Bitte geben Sie mindestens zwei Zeichen ein.</p>
+<div data-wf="leer"><p>Kein Wertpapier gefunden.</p></div>

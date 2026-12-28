@@ -22,7 +22,7 @@ paths:
       x-use-cases: [ UC-001 ]
   /api/ueberweisungen:
     post:
-      description: "Legt den Überweisungsauftrag an und führt ihn genau einmal aus. Die IBAN des Empfängers muss gültig sein und zu einem SEPA-Land gehören, der Betrag muss mindestens 0,10 Euro betragen und darf den verfügbaren Betrag des Girokontos nicht übersteigen; der Betrag zusammen mit den am laufenden UTC-Tag des Ausführungszeitpunkts (erfasstAm) ausgeführten Überweisungen der Kundin darf ihr Tageslimit nicht übersteigen (BR-0070, auch bei einem Tageslimit von 0,00 Euro; eine Summe genau in Höhe des Limits ist zulässig); sonst wird nichts gebucht. Prüfreihenfolge: IBAN, verfügbarer Betrag (BR-0004), Tageslimit; bei mehreren Verletzungen gilt die Meldung der zuerst verletzten. Übersteigt der Betrag zugleich den verfügbaren Betrag und das Tageslimit, antwortet der Dienst allein mit der Meldung zu BR-0004. Das Tageslimit gilt auch für die Lastkunden im Testbetrieb; ihre Ausgänge des Tages hängen nicht am Fenster der jüngsten 200 auftragsIds. Das Auftraggeberkonto ist ein Girokonto der angemeldeten Kundin. Eine wiederholte Bestätigung mit derselben auftragsId einer bereits ausgeführten sofortigen Überweisung bucht nicht erneut (200). Ist die auftragsId der Kundin schon für eine Terminüberweisung verwendet worden (vorgemerkt oder gelöscht), wird mit 422 und dem Text „Diese Auftrags-Kennung wurde bereits verwendet.“ abgelehnt und nichts gebucht. Die auftragsId gilt je Kundin, dieselbe Kennung einer anderen Kundin ist ein eigener Auftrag. Lastkunden im Testbetrieb: Der Dienst merkt sich je Kundin nur die jüngsten 200 auftragsIds. Beträge in Euro."
+      description: "Legt den Überweisungsauftrag an und führt ihn genau einmal aus. Die IBAN des Empfängers muss gültig sein und zu einem SEPA-Land gehören, der Betrag muss mindestens 0,10 Euro betragen und darf den verfügbaren Betrag des Girokontos nicht übersteigen; der Betrag zusammen mit den am laufenden UTC-Tag des Ausführungszeitpunkts (erfasstAm) ausgeführten Überweisungen der Kundin darf ihr Tageslimit nicht übersteigen (BR-0070, auch bei einem Tageslimit von 0,00 Euro; eine Summe genau in Höhe des Limits ist zulässig); sonst wird nichts gebucht. Prüfreihenfolge: IBAN, verfügbarer Betrag (BR-0004), Tageslimit; bei mehreren Verletzungen gilt die Meldung der zuerst verletzten. Übersteigt der Betrag zugleich den verfügbaren Betrag und das Tageslimit, antwortet der Dienst allein mit der Meldung zu BR-0004. Das Tageslimit gilt auch für die Lastkunden im Testbetrieb; ihre Ausgänge des Tages hängen nicht am Fenster der jüngsten 200 auftragsIds. Das Auftraggeberkonto ist ein Girokonto der angemeldeten Kundin. Eine wiederholte Bestätigung mit derselben auftragsId einer bereits ausgeführten sofortigen Überweisung bucht nicht erneut (200). Ist die auftragsId der Kundin schon für eine Terminüberweisung verwendet worden (vorgemerkt oder gelöscht), wird mit 422 und dem Text „Diese Auftrags-Kennung wurde bereits verwendet.“ abgelehnt und nichts gebucht. Die auftragsId gilt je Kundin, dieselbe Kennung einer anderen Kundin ist ein eigener Auftrag. Lastkunden im Testbetrieb: Der Dienst merkt sich je Kundin nur die jüngsten 200 auftragsIds. Beträge in Euro. Der Dienst ermittelt beim Bestätigen außerdem den Namensabgleich des Empfängernamens zur IBAN erneut (BR-0138) und gibt das Ergebnis als namensabgleich in der Antwort zurück; der Hinweis bei fehlender Übereinstimmung blockiert die Ausführung nicht und ändert weder Status noch Buchung (BR-0138)."
       operationId: ueberweisungAusfuehren
       requestBody:
         content: { application/json: { schema: { $ref: '#/components/schemas/Ueberweisungsauftrag' } } }
@@ -33,7 +33,7 @@ paths:
           description: Auftrag mit dieser auftragsId war bereits ausgeführt; keine weitere Buchung, keine erneute Tageslimitprüfung
         "201":
           content: { application/json: { schema: { $ref: '#/components/schemas/Ueberweisung' } } }
-          description: "Auftrag ausgeführt, Saldo des Girokontos gemindert"
+          description: "Auftrag ausgeführt, Saldo des Girokontos gemindert; namensabgleich nennt das Ergebnis des Namensabgleichs beim Bestätigen"
         "400":
           content: { application/json: { schema: { $ref: '#/components/schemas/Fehler' } } }
           description: "IBAN ungültig oder gehört zu keinem SEPA-Land, oder Betrag kleiner als 0,10 Euro"
@@ -299,7 +299,7 @@ paths:
   /api/test/reset:
     post:
       summary: Demo-Testdaten zurücksetzen (nur Testbetrieb)
-      description: "Nur im Testbetrieb (TEST_MODE=1) vorhanden, sonst antwortet der Dienst mit 404. Beendet die Sitzungen der Demo-Kundinnen und setzt deren Konten, Umsätze, Empfängervorlagen, Daueraufträge, Nachrichten mit ihrem Lesestatus, Tageslimit, Debitkarte und persönliche Daten (Anschrift, E-Mail-Adresse, Telefonnummer) auf den Ausgangsstand (Tageslimit gleich Standardlimit, Debitkarte mit Status aktiv und ohne Sperrgrund). Nachrichten stehen danach wieder im Ausgangsstand; Bestätigungsnachrichten einer Änderung der persönlichen Daten sind entfernt. Im Ausgangsstand führt jonas.weber den Dauerauftrag „Hausverwaltung Weber“ (650,00 €, Miete, monatlich) mit erstem Ausführungstag 30 Tage vor dem Zurücksetzen und ohne Enddatum; lena.hoffmann hat keinen Dauerauftrag. Ausgeführte und vorgemerkte Aufträge der Demo-Kundinnen sind vergessen. Lastkunden (lasttest-…) mit ihren Konten, Umsätzen, Aufträgen, persönlichen Daten, Postfachnachrichten und Sitzungen bleiben unberührt. Ohne Anmeldung aufrufbar."
+      description: "Nur im Testbetrieb (TEST_MODE=1) vorhanden, sonst antwortet der Dienst mit 404. Beendet die Sitzungen der Demo-Kundinnen und setzt deren Konten, Umsätze, Empfängervorlagen, Daueraufträge, Nachrichten mit ihrem Lesestatus, Tageslimit, Debitkarte, persönliche Daten (Anschrift, E-Mail-Adresse, Telefonnummer) und Wertpapierdepots mit ihren Positionen auf den Ausgangsstand (Tageslimit gleich Standardlimit, Debitkarte mit Status aktiv und ohne Sperrgrund). Die Kurse setzt der Reset für alle Depots auf ihren festen Ausgangsstand und hält sie an; ohne weiteren Reset bewegen sie sich nach 15 Minuten wieder. Nachrichten stehen danach wieder im Ausgangsstand; Bestätigungsnachrichten einer Änderung der persönlichen Daten sind entfernt. Im Ausgangsstand führt jonas.weber den Dauerauftrag „Hausverwaltung Weber“ (650,00 €, Miete, monatlich) mit erstem Ausführungstag 30 Tage vor dem Zurücksetzen und ohne Enddatum; lena.hoffmann hat keinen Dauerauftrag. lena.hoffmann hat Positionen im Wertpapierdepot, jonas.weber hat ein leeres Depot. Ausgeführte und vorgemerkte Aufträge der Demo-Kundinnen sind vergessen. Lastkunden (lasttest-…) mit ihren Konten, Umsätzen, Aufträgen, persönlichen Daten, Postfachnachrichten und Sitzungen bleiben unberührt. Ohne Anmeldung aufrufbar."
       operationId: testdatenZuruecksetzen
       tags: [ Testbetrieb ]
       x-testbetrieb: true
@@ -311,7 +311,7 @@ paths:
   /api/test/lasttest/reset:
     post:
       summary: Lastdaten zurücksetzen (nur Testbetrieb)
-      description: "Nur im Testbetrieb (TEST_MODE=1) vorhanden, sonst antwortet der Dienst mit 404. Beendet die Sitzungen der Lastkunden lasttest-001 bis lasttest-300 und setzt ihre Girokonten auf den Ausgangsstand (Saldo 10.000 Euro, Dispositionsrahmen 1.000 Euro, je 200 Umsätze mit Buchungstagen in den sechs Monaten vor dem Tag des Resets, verteilt über alle sieben Kategorien der Werteliste von Umsatz.kategorie (BR-0104) und mit gestreuten Beträgen in beiden Richtungen (BR-0009)), ihr Tageslimit auf das Standardlimit und ihre persönlichen Daten auf den Ausgangsstand; ihre ausgeführten und vorgemerkten Aufträge, Empfängervorlagen und Daueraufträge sind vergessen, im Ausgangsstand haben die Lastkunden keine Daueraufträge. Lastkunden haben im Ausgangsstand keine Nachrichten: Ihr Postfach ist leer und die Zahl ungelesener Nachrichten ist 0; der Reset leert es wieder, wenn eine Bestätigungsnachricht einer Änderung der persönlichen Daten angelegt wurde. Demo-Kundinnen und ihre Nachrichten bleiben unberührt. Ohne Anmeldung aufrufbar."
+      description: "Nur im Testbetrieb (TEST_MODE=1) vorhanden, sonst antwortet der Dienst mit 404. Beendet die Sitzungen der Lastkunden lasttest-001 bis lasttest-300 und setzt ihre Wertpapierdepots auf den Ausgangsstand (je dieselben Positionen wie lena.hoffmann, UC-027) und ihre Girokonten auf den Ausgangsstand (Saldo 10.000 Euro, Dispositionsrahmen 1.000 Euro, je 200 Umsätze mit Buchungstagen in den sechs Monaten vor dem Tag des Resets, verteilt über alle sieben Kategorien der Werteliste von Umsatz.kategorie (BR-0104) und mit gestreuten Beträgen in beiden Richtungen (BR-0009)), ihr Tageslimit auf das Standardlimit und ihre persönlichen Daten auf den Ausgangsstand; ihre ausgeführten und vorgemerkten Aufträge, Empfängervorlagen und Daueraufträge sind vergessen, im Ausgangsstand haben die Lastkunden keine Daueraufträge. Lastkunden haben im Ausgangsstand keine Nachrichten: Ihr Postfach ist leer und die Zahl ungelesener Nachrichten ist 0; der Reset leert es wieder, wenn eine Bestätigungsnachricht einer Änderung der persönlichen Daten angelegt wurde. Demo-Kundinnen und ihre Nachrichten bleiben unberührt. Ohne Anmeldung aufrufbar."
       operationId: lastdatenZuruecksetzen
       tags: [ Testbetrieb ]
       x-testbetrieb: true
@@ -1029,7 +1029,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NachrichtLesestatus'
+              $ref: "#/components/schemas/NachrichtLesestatus"
         required: true
     delete:
       summary: Nachricht löschen
@@ -1519,6 +1519,378 @@ paths:
         - Finanzstatus
       x-use-cases:
         - UC-001
+  /api/nachrichten/{nachrichtId}/ungelesen:
+    patch:
+      summary: Nachricht wieder als ungelesen markieren
+      description: Setzt den Lesestatus einer Nachricht der angemeldeten Kundin wieder auf ungelesen und liefert die Nachricht. Der Aufruf braucht keinen Inhalt; der Text der Nachricht bleibt unverändert. Eine Kennung außerhalb der Länge 1 bis 36 beantwortet der Dienst mit 400, eine wohlgeformte unbekannte Kennung oder eine Nachricht einer anderen Kundin mit 404, ohne gültige Sitzung mit 401.
+      operationId: nachrichtUngelesenMarkieren
+      tags:
+        - Postfach
+      parameters:
+        - name: nachrichtId
+          in: path
+          required: true
+          description: Kennung der Nachricht
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 36
+      responses:
+        "200":
+          description: Nachricht mit Lesestatus ungelesen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Nachricht'
+        "400":
+          description: Kennung verletzt die Feldregeln
+          x-rules:
+            - Nachricht.nachrichtId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "404":
+          description: Keine Nachricht der Kundin mit dieser Kennung
+          x-rules:
+            - BR-0085
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+      x-use-cases:
+        - UC-020
+  /api/depot:
+    get:
+      description: "Liefert das Wertpapierdepot der angemeldeten Kundin für die Maske Depot: Depotwert, Veränderung heute in Euro und Prozent, Gewinn/Verlust gesamt in Euro und Prozent gegenüber dem Einstandswert und je Position das Wertpapier mit Name, WKN, ISIN und Art, Stück, Einstandskurs, aktuellen Kurs, Kurswert, Veränderung heute in Prozent und Gewinn/Verlust in Euro und Prozent. Ein Depot ohne Position liefert keine Position, den Depotwert 0 und die übrigen Werte 0. Beträge in Euro; die Veränderung heute rechnet gegen den Vortagesschluss, der Gewinn/Verlust gegen den Einstandskurs. Die Kurse sind Demo-Daten und bewegen sich im Takt von 5 Sekunden; jede offene Seite fragt im selben Takt ab und sieht denselben Kurs wie alle anderen. Ohne gültige Sitzung antwortet der Dienst mit 401; die Seite selbst leitet auf die Anmeldeseite um."
+      operationId: depotLesen
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Depot'
+          description: Depot der Kundin mit Depotwert und Positionen
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+          description: Keine gültige Sitzung
+      summary: Wertpapierdepot der angemeldeten Kundin mit Depotwert, Veränderung heute, Gewinn/Verlust gesamt und Positionen
+      tags:
+        - Depot
+      x-use-cases: [ UC-027 ]
+  /api/wertpapiere:
+    get:
+      operationId: wertpapiereSuchen
+      summary: Wertpapiere des festen Angebots nach Name, WKN oder ISIN suchen
+      description: Liefert die Treffer der Wertpapiersuche im festen Angebot handelbarer Aktien und ETFs, nach Name sortiert, je Treffer Name, Art, WKN, ISIN, aktuellen Kurs und Veränderung heute in Prozent. Gesucht wird ohne Rücksicht auf Groß- und Kleinschreibung als Teilzeichenfolge in Name, WKN oder ISIN; die Randleerzeichen des Suchbegriffs zählen nicht. Die Veränderung heute rechnet wie im Depot gegen den Vortagesschluss. Die Kurse sind Demo-Daten und bewegen sich im Takt von 5 Sekunden; jede offene Seite fragt im selben Takt ab und sieht denselben Kurs wie alle anderen. Die Maske Wertpapiersuche fragt erst ab zwei Zeichen ab. Ohne gültige Sitzung antwortet der Dienst mit 401; die Seite selbst leitet auf die Anmeldeseite um.
+      tags:
+        - Depot
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Suchbegriff; gesucht wird als Teilzeichenfolge in Name, WKN oder ISIN, ohne Randleerzeichen und ohne Rücksicht auf Groß- und Kleinschreibung (BR-0119). Der Dienst nimmt jeden Suchbegriff und prüft keine Länge; fehlt er oder ist er ohne Randleerzeichen leer, ist er Teilzeichenfolge jedes Wertpapiers und der Dienst liefert das ganze Angebot. Die Mindestlänge von zwei Zeichen gilt nur in der Maske Wertpapiersuche (UC-028 A1).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Treffer nach Name sortiert, je Treffer Name, Art, WKN, ISIN, Kurs und Veränderung heute in Prozent
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WertpapierTreffer'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+      x-use-cases:
+        - UC-028
+  /api/wertpapiere/{isin}:
+    get:
+      operationId: wertpapierdetailLesen
+      summary: Wertpapierdetail mit Kurs, Veränderung heute, Geld- und Briefkurs, Tageshoch, Tagestief und eigenem Bestand
+      description: Liefert zu einem Wertpapier des festen Angebots den Kurs des aktuellen Takts, Vortagesschluss und Veränderung heute in Euro und Prozent (BR-0118), Geldkurs, Briefkurs, Tageshoch und Tagestief (BR-0125) und den Bestand der angemeldeten Kundin, gerechnet wie im Depot; bestand ist null, wenn sie das Wertpapier nicht im Depot hat. Alle Werte rechnet der Dienst aus der Zeit wie die Kurse (BR-0117); die Seite fragt im Takt von 5 Sekunden neu ab. Ohne gültige Sitzung antwortet der Dienst mit 401; die Seite /wertpapier selbst leitet auf die Anmeldeseite um.
+      tags:
+        - Depot
+      parameters:
+        - name: isin
+          in: path
+          required: true
+          description: ISIN des Wertpapiers; Groß- und Kleinschreibung zählen nicht (BR-0123)
+          example: DE000QSW4204
+          schema:
+            type: string
+            minLength: 12
+            maxLength: 12
+          x-attribute: Wertpapier.isin
+      responses:
+        "200":
+          description: Wertpapierdetail der angemeldeten Kundin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wertpapierdetail'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "404":
+          description: Wertpapier nicht im festen Angebot, fehler „Das Wertpapier gehört nicht zum festen Angebot.“
+          x-rules:
+            - BR-0123
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+      x-use-cases:
+        - UC-030
+  /api/wertpapiere/{isin}/kursverlauf:
+    get:
+      operationId: kursverlaufLesen
+      summary: Kursverlauf eines Wertpapiers für 1T, 1W, 1M oder 1J
+      description: Liefert die Punkte des Kursverlaufs im Zeitraum, ältester Punkt zuerst, der aktuelle Takt mit dem aktuellen Kurs als letzter Punkt, in der Auflösung nach BR-0124. Die Punkte rechnet der Dienst aus der Zeit wie die Kurse (BR-0117); gespeichert werden sie nicht. Ohne gültige Sitzung antwortet der Dienst mit 401.
+      tags:
+        - Depot
+      parameters:
+        - name: isin
+          in: path
+          required: true
+          description: ISIN des Wertpapiers; Groß- und Kleinschreibung zählen nicht (BR-0123)
+          example: DE000QSW4204
+          schema:
+            type: string
+            minLength: 12
+            maxLength: 12
+          x-attribute: Wertpapier.isin
+        - name: zeitraum
+          in: query
+          required: false
+          description: Zeitraum des Kursverlaufs; ohne Angabe 1T
+          schema:
+            type: string
+            enum: [ 1T, 1W, 1M, 1J ]
+            default: 1T
+      responses:
+        "200":
+          description: Punkte des Kursverlaufs, ältester zuerst
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Kursverlaufspunkt'
+        "400":
+          description: Ungültiger Zeitraum, fehler „Der Zeitraum muss 1T, 1W, 1M oder 1J sein.“
+          x-rules:
+            - BR-0124
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "404":
+          description: Wertpapier nicht im festen Angebot, fehler „Das Wertpapier gehört nicht zum festen Angebot.“
+          x-rules:
+            - BR-0123
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+      x-use-cases:
+        - UC-030
+  /api/wertpapierorders/vorschau:
+    post:
+      operationId: ordervorschauRechnen
+      tags:
+        - Depot
+      summary: Kurswert, Kosten und Gesamtbetrag einer Wertpapierorder vor dem Bestätigen
+      description: "„Weiter“ der Seite /wertpapierorder. Prüft die Angaben (Feldregeln der Entität Wertpapierorder), rechnet Kurs, Kurswert, Orderprovision, Handelsplatzentgelt, Kosten und Gesamtbetrag mit dem Kurs des aktuellen Takts (BR-0126) und prüft beim Kauf die Deckung (BR-0127), beim Verkauf den verkaufbaren Bestand und den Erlös (BR-0128). Legt keine Order an und bucht nichts. Prüfreihenfolge: Wertpapier (404), Richtung, Orderart und Handelsplatz, Stück, Limit, Gültigkeit (400), Deckung oder Bestand, dann Erlös (422). Ohne gültige Sitzung 401. Beträge in Euro."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Ordereingabe'
+      responses:
+        "200":
+          description: Vorschau der Order zum Kurs des aktuellen Takts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ordervorschau'
+        "400":
+          description: "Angabe verletzt eine Feldregel der Entität Wertpapierorder: „Bitte geben Sie eine ganze Stückzahl von 1 bis 10.000 ein.“ (feld stueck), „Bitte geben Sie ein Limit größer 0 mit höchstens zwei Nachkommastellen ein.“ (feld limit), „Die Gültigkeit muss zwischen heute und 90 Tagen ab heute liegen.“ (feld gueltigBis) oder „Bitte prüfen Sie Richtung, Orderart und Handelsplatz.“ (ohne feld)"
+          x-rules:
+            - Wertpapierorder.richtung
+            - Wertpapierorder.orderart
+            - Wertpapierorder.stueck
+            - Wertpapierorder.limit
+            - Wertpapierorder.gueltigBis
+            - Wertpapierorder.handelsplatz
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orderfehler'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "404":
+          description: "„Das Wertpapier gehört nicht zum festen Angebot.“ (feld isin)"
+          x-rules:
+            - BR-0123
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orderfehler'
+        "422":
+          description: "„Der Gesamtbetrag übersteigt den verfügbaren Betrag des Verrechnungskontos.“ (BR-0127), „Die Stückzahl übersteigt Ihren verkaufbaren Bestand.“ oder „Der Verkaufserlös deckt die Kosten nicht.“ (BR-0128); jeweils feld stueck"
+          x-rules:
+            - BR-0127
+            - BR-0128
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orderfehler'
+      x-use-cases:
+        - UC-031
+  /api/wertpapierorders:
+    post:
+      operationId: wertpapierorderAnlegen
+      tags:
+        - Depot
+      summary: Wertpapierorder bestätigen, genau einmal erfassen und ausführen oder offen anlegen
+      description: "„Bestätigen“ der Seite /wertpapierorder. Prüft wie die Vorschau erneut mit dem Kurs des aktuellen Takts (BR-0126, BR-0127, BR-0128), erfasst die Order genau einmal (BR-0131) und führt sie aus oder legt sie offen an (BR-0129). Bei der Ausführung bucht der Dienst Depotposition und Saldo des Girokontos (BR-0130) und einen Umsatz (BR-0132). Eine offene Order führt der Dienst in einem späteren Kurstakt aus oder setzt sie auf abgelaufen oder abgelehnt (BR-0129). Ohne gültige Sitzung 401. Beträge in Euro."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Orderauftrag'
+      responses:
+        "200":
+          description: Die auftragsId hat die Kundin schon verwendet; die bereits erfasste Order, nichts erneut gebucht (BR-0131)
+          x-rules:
+            - BR-0131
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wertpapierorder'
+        "201":
+          description: Order erfasst; status ausgeführt mit ausfuehrungskurs, Depot, Girokonto und Umsatz gebucht (BR-0130, BR-0132), oder status offen (BR-0129)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wertpapierorder'
+        "400":
+          description: "Wie bei der Vorschau, dazu „Die Auftrags-Kennung fehlt.“ (feld auftragsId), wenn auftragsId fehlt, leer oder länger als 64 Zeichen ist (BR-0131)"
+          x-rules:
+            - Wertpapierorder.auftragsId
+            - Wertpapierorder.richtung
+            - Wertpapierorder.orderart
+            - Wertpapierorder.stueck
+            - Wertpapierorder.limit
+            - Wertpapierorder.gueltigBis
+            - Wertpapierorder.handelsplatz
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orderfehler'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "404":
+          description: "„Das Wertpapier gehört nicht zum festen Angebot.“ (feld isin)"
+          x-rules:
+            - BR-0123
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orderfehler'
+        "422":
+          description: Wie bei der Vorschau (BR-0127, BR-0128); es entsteht keine Order
+          x-rules:
+            - BR-0127
+            - BR-0128
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orderfehler'
+      x-use-cases:
+        - UC-031
+  /api/ueberweisungen/namensabgleich:
+    get:
+      summary: Namensabgleich des Empfängernamens zur IBAN
+      description: Vergleicht den eingegebenen Empfängernamen mit dem Inhabernamen der eingegebenen IBAN des Empfängers (BR-0138). Der Dienst führt ein Demo-Inhaberverzeichnis mit den Konten der Demo-Kundinnen und festen Demo-Empfängern; steht die IBAN nicht im Verzeichnis, antwortet er mit keine_pruefung_moeglich. Zwei Namen passen, wenn sie ohne Beachtung der Groß-/Kleinschreibung und ohne führende und folgende Leerzeichen gleich sind. Der Vergleich läuft nur bei gültiger IBAN (BR-0003); sonst antwortet der Dienst mit 400 und der Meldung „Die IBAN ist ungültig oder gehört zu keinem SEPA-Land.“. Das Ergebnis blockiert keine Freigabe (BR-0138) und ändert weder Status noch Buchung eines Auftrags.
+      operationId: namensabgleichAbrufen
+      tags:
+        - Überweisung
+      x-use-cases:
+        - UC-002
+      parameters:
+        - name: empfaenger
+          in: query
+          required: true
+          description: Eingegebener Name des Empfängers
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 70
+        - name: empfaengerIban
+          in: query
+          required: true
+          description: IBAN des Empfängers; Länderkennzeichen muss in der SEPA-Länderliste stehen
+          schema:
+            type: string
+            minLength: 15
+            maxLength: 34
+      responses:
+        "200":
+          description: Ergebnis des Namensabgleichs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Namensabgleich'
+        "400":
+          description: IBAN ungültig oder gehört zu keinem SEPA-Land, oder Name des Empfängers fehlt oder ist länger als 70 Zeichen
+          x-rules:
+            - Überweisung.empfaenger
+            - Überweisung.empfaengerIban
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
+        "401":
+          description: Keine gültige Sitzung
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fehler'
 components:
   schemas:
     Anmeldedaten:
@@ -1625,14 +1997,21 @@ components:
       properties:
         auftragsId:
           type: string
+          minLength: 1
+          maxLength: 36
         auftraggeberIban:
           type: string
         betrag:
           type: number
+          minimum: 0.1
         empfaenger:
           type: string
+          minLength: 1
+          maxLength: 70
         empfaengerIban:
           type: string
+          minLength: 15
+          maxLength: 34
         erfasstAm:
           format: date-time
           type: string
@@ -1642,16 +2021,26 @@ components:
           type: string
         verwendungszweck:
           type: string
+          minLength: 1
+          maxLength: 140
         waehrung:
           enum:
             - EUR
           type: string
+        namensabgleich:
+          type: string
+          enum:
+            - passt
+            - passt_nicht
+            - keine_pruefung_moeglich
+          description: Ergebnis des Namensabgleichs, vom Dienst beim Bestätigen ermittelt
       required:
         - auftragsId
         - betrag
         - waehrung
         - status
         - erfasstAm
+        - namensabgleich
       type: object
       x-entity: Überweisung
     Ueberweisungsauftrag:
@@ -2383,6 +2772,346 @@ components:
       required:
         - eigenerName
       type: object
+    Depot:
+      properties:
+        depotwert:
+          type: number
+        gewinnVerlustGesamtEuro:
+          type: number
+        gewinnVerlustGesamtProzent:
+          type: number
+        positionen:
+          items:
+            $ref: '#/components/schemas/Depotposition'
+          type: array
+        veraenderungHeuteEuro:
+          type: number
+        veraenderungHeuteProzent:
+          type: number
+      required:
+        - depotwert
+        - veraenderungHeuteEuro
+        - veraenderungHeuteProzent
+        - gewinnVerlustGesamtEuro
+        - gewinnVerlustGesamtProzent
+        - positionen
+      type: object
+      x-entity: Wertpapierdepot
+    Depotposition:
+      properties:
+        einstandskurs:
+          type: number
+        gewinnVerlustEuro:
+          type: number
+        gewinnVerlustProzent:
+          type: number
+        kurswert:
+          type: number
+        stueck:
+          type: number
+        veraenderungHeuteProzent:
+          type: number
+        wertpapier:
+          $ref: '#/components/schemas/Wertpapier'
+      required:
+        - wertpapier
+        - stueck
+        - einstandskurs
+        - kurswert
+        - veraenderungHeuteProzent
+        - gewinnVerlustEuro
+        - gewinnVerlustProzent
+      type: object
+      x-entity: Depotposition
+    Wertpapier:
+      properties:
+        art:
+          type: string
+          enum: [ Aktie, ETF ]
+        isin:
+          type: string
+          minLength: 12
+          maxLength: 12
+        kurs:
+          type: number
+        name:
+          type: string
+          minLength: 1
+          maxLength: 70
+        wkn:
+          type: string
+          minLength: 6
+          maxLength: 6
+      required:
+        - name
+        - wkn
+        - isin
+        - art
+        - kurs
+      type: object
+      x-entity: Wertpapier
+    WertpapierTreffer:
+      type: object
+      x-entity: Wertpapier
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 70
+        wkn:
+          type: string
+          minLength: 6
+          maxLength: 6
+        isin:
+          type: string
+          minLength: 12
+          maxLength: 12
+        art:
+          type: string
+          enum:
+            - Aktie
+            - ETF
+        kurs:
+          type: number
+        veraenderungHeuteProzent:
+          type: number
+          description: Veränderung heute in Prozent, gerechnet wie im Depot gegen den Vortagesschluss (BR-0118)
+      required:
+        - name
+        - wkn
+        - isin
+        - art
+        - kurs
+        - veraenderungHeuteProzent
+    Wertpapierdetail:
+      type: object
+      x-entity: Wertpapier
+      required:
+        - wertpapier
+        - vortagesschluss
+        - veraenderungHeuteEuro
+        - veraenderungHeuteProzent
+        - geldkurs
+        - briefkurs
+        - tageshoch
+        - tagestief
+        - bestand
+      properties:
+        wertpapier:
+          $ref: '#/components/schemas/Wertpapier'
+        vortagesschluss:
+          type: number
+        veraenderungHeuteEuro:
+          type: number
+        veraenderungHeuteProzent:
+          type: number
+        geldkurs:
+          type: number
+          minimum: 0.01
+          description: Kurs minus halbe Spanne, mindestens 0,01 € (BR-0125)
+        briefkurs:
+          type: number
+          minimum: 0.01
+          description: Kurs plus halbe Spanne (BR-0125)
+        tageshoch:
+          type: number
+          minimum: 0.01
+        tagestief:
+          type: number
+          minimum: 0.01
+        bestand:
+          description: Bestand der angemeldeten Kundin an diesem Wertpapier; null, wenn sie es nicht im Depot hat
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Wertpapierbestand'
+    Wertpapierbestand:
+      type: object
+      x-entity: Depotposition
+      required:
+        - stueck
+        - einstandskurs
+        - kurswert
+        - gewinnVerlustEuro
+        - gewinnVerlustProzent
+      properties:
+        stueck:
+          type: number
+        einstandskurs:
+          type: number
+        kurswert:
+          type: number
+        gewinnVerlustEuro:
+          type: number
+        gewinnVerlustProzent:
+          type: number
+    Kursverlaufspunkt:
+      type: object
+      x-entity: Kursverlaufspunkt
+      required:
+        - zeit
+        - kurs
+      properties:
+        zeit:
+          type: string
+          format: date-time
+        kurs:
+          type: number
+    Ordereingabe:
+      type: object
+      required:
+        - isin
+        - richtung
+        - stueck
+        - orderart
+        - handelsplatz
+      properties:
+        isin:
+          type: string
+          minLength: 12
+          maxLength: 12
+          example: DE000QSW4204
+          x-attribute: Wertpapierorder.isin
+          description: ISIN aus dem festen Angebot; Groß- und Kleinschreibung zählen nicht (BR-0123)
+        richtung:
+          type: string
+          enum: [ Kauf, Verkauf ]
+          x-attribute: Wertpapierorder.richtung
+        stueck:
+          type: integer
+          minimum: 1
+          maximum: 10000
+          example: 10
+          x-attribute: Wertpapierorder.stueck
+        orderart:
+          type: string
+          enum: [ Market, Limit ]
+          x-attribute: Wertpapierorder.orderart
+        limit:
+          type: number
+          nullable: true
+          exclusiveMinimum: true
+          minimum: 0
+          multipleOf: 0.01
+          example: 150.00
+          x-attribute: Wertpapierorder.limit
+          description: Pflicht bei orderart Limit, sonst ohne Bedeutung
+        gueltigBis:
+          type: string
+          format: date
+          nullable: true
+          example: "2026-12-31"
+          x-attribute: Wertpapierorder.gueltigBis
+          description: "Kein Pflichtfeld. Nur bei orderart Limit mit Gültigkeit „Bis Datum“; fehlt er oder ist er null, gilt die Order heute. Bei orderart Market ohne Bedeutung, der Dienst setzt den heutigen Tag. Von heute bis 90 Kalendertage nach heute, Frankfurter Zeit"
+        handelsplatz:
+          type: string
+          enum: [ Börse, Direkthandel ]
+          x-attribute: Wertpapierorder.handelsplatz
+    Orderauftrag:
+      allOf:
+        - $ref: '#/components/schemas/Ordereingabe'
+        - type: object
+          required:
+            - auftragsId
+          properties:
+            auftragsId:
+              type: string
+              minLength: 1
+              maxLength: 64
+              example: 3f6c2a91d0b84e17a5c9e2f04b7d1c68
+              x-attribute: Wertpapierorder.auftragsId
+              description: Auftrags-Kennung, von der Seite je Order vergeben (BR-0131)
+    Ordervorschau:
+      type: object
+      x-entity: Wertpapierorder
+      required:
+        - wertpapier
+        - richtung
+        - stueck
+        - orderart
+        - limit
+        - gueltigBis
+        - handelsplatz
+        - kurs
+        - kurswert
+        - provision
+        - handelsplatzentgelt
+        - kosten
+        - gesamtbetrag
+        - verrechnungskonto
+      properties:
+        wertpapier:
+          type: object
+          required: [ name, wkn, isin, art ]
+          properties:
+            name: { type: string }
+            wkn: { type: string, minLength: 6, maxLength: 6 }
+            isin: { type: string, minLength: 12, maxLength: 12 }
+            art: { type: string, enum: [ Aktie, ETF ] }
+        richtung: { type: string, enum: [ Kauf, Verkauf ] }
+        stueck: { type: integer, minimum: 1, maximum: 10000 }
+        orderart: { type: string, enum: [ Market, Limit ] }
+        limit: { type: number, nullable: true, description: bei Market null }
+        gueltigBis:
+          type: string
+          format: date
+          description: "In der Antwort immer belegt: der letzte Tag der Gültigkeit, bei Market und bei Limit ohne Tag der heutige"
+        handelsplatz: { type: string, enum: [ Börse, Direkthandel ] }
+        kurs:
+          type: number
+          description: "Briefkurs (Kauf) oder Geldkurs (Verkauf) des Takts bei Market, das Limit bei Limit (BR-0126)"
+        kurswert: { type: number, description: Stück mal Kurs (BR-0126) }
+        provision:
+          type: number
+          description: "0,25 % des Kurswerts, mindestens 4,90, höchstens 29,90 (BR-0126)"
+        handelsplatzentgelt: { type: number, description: "Börse 1,50, Direkthandel 0,00 (BR-0126)" }
+        kosten: { type: number, description: Provision plus Handelsplatzentgelt (BR-0126) }
+        gesamtbetrag:
+          type: number
+          description: "Kauf Kurswert plus Kosten, Verkauf Kurswert minus Kosten (BR-0126)"
+        verrechnungskonto: { type: string, description: IBAN des Girokontos der Kundin (BR-0116) }
+    Wertpapierorder:
+      x-entity: Wertpapierorder
+      allOf:
+        - $ref: '#/components/schemas/Ordervorschau'
+        - type: object
+          required:
+            - auftragsId
+            - status
+            - ausfuehrungskurs
+            - erfasstAm
+            - ausgefuehrtAm
+          properties:
+            auftragsId: { type: string, minLength: 1, maxLength: 64 }
+            status: { type: string, enum: [ ausgeführt, offen, abgelaufen, abgelehnt ], description: BR-0129 }
+            ausfuehrungskurs:
+              type: number
+              nullable: true
+              description: "nur bei status ausgeführt; Kurswert, Kosten und Gesamtbetrag gelten dann zu diesem Kurs"
+            erfasstAm: { type: string, format: date-time }
+            ausgefuehrtAm: { type: string, format: date-time, nullable: true }
+    Orderfehler:
+      type: object
+      required:
+        - fehler
+      properties:
+        fehler:
+          type: string
+          description: Meldung für die Kundin
+        feld:
+          type: string
+          description: Name des Felds, an dem die Seite die Meldung zeigt (stueck, limit, gueltigBis, isin, auftragsId); fehlt bei Richtung, Orderart oder Handelsplatz
+    Namensabgleich:
+      type: object
+      required:
+        - namensabgleich
+      properties:
+        namensabgleich:
+          type: string
+          enum:
+            - passt
+            - passt_nicht
+            - keine_pruefung_moeglich
+          description: Ergebnis des Namensabgleichs des Empfängernamens zur IBAN
     NachrichtLesestatus:
       description: Befehl zum Setzen des Lesestatus; kein Teil der Nachricht, sondern der Zielstatus der Aktion.
       properties:

@@ -5,7 +5,7 @@
 Tags: UC-016, PK-52
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "in 60 Tagen" an
 * Die Daueraufträge zeigen die Meldung "Dauerauftrag gespeichert."
@@ -19,7 +19,7 @@ Tags: UC-016, PK-52
 Tags: UC-016, PK-52
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin legt einen Dauerauftrag an Empfänger "Stadtwerke Nord" mit IBAN "DE44 5001 0517 5407 3249 31", Betrag "85,00 €", Verwendungszweck "Abschlag Strom", Turnus "vierteljährlich", erstem Ausführungstag "in 20 Tagen" und Enddatum "" an
 * Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "jährlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
@@ -34,7 +34,7 @@ Tags: UC-016, PK-52
 Tags: UC-016, PK-52
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
 * Die Daueraufträge zeigen die Meldung "Die Angaben zum Dauerauftrag sind unvollständig oder ungültig."
@@ -44,7 +44,7 @@ Tags: UC-016, PK-52
 Tags: UC-016, PK-52
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "TR33 0006 1005 1978 6457 8413 26", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
 * Die Daueraufträge zeigen die Meldung "Die IBAN ist ungültig oder gehört zu keinem SEPA-Land."
@@ -54,7 +54,7 @@ Tags: UC-016, PK-52
 Tags: UC-016, PK-52
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "0,09 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
 * Die Daueraufträge zeigen die Meldung "Der Betrag muss mindestens 0,10 € betragen."
@@ -64,7 +64,7 @@ Tags: UC-016, PK-52
 Tags: UC-016, PK-52, BR-0077
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "gestern" und Enddatum "" an
 * Die Daueraufträge zeigen die Meldung "Der erste Ausführungstag darf nicht in der Vergangenheit liegen."
@@ -74,7 +74,7 @@ Tags: UC-016, PK-52, BR-0077
 Tags: UC-016, PK-52, BR-0077
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 10 Tagen" und Enddatum "in 5 Tagen" an
 * Die Daueraufträge zeigen die Meldung "Das Enddatum darf nicht vor dem ersten Ausführungstag liegen."
@@ -84,7 +84,7 @@ Tags: UC-016, PK-52, BR-0077
 Tags: UC-016, PK-52
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
 * Die Kundin ändert beim Dauerauftrag "Möbel Nord GmbH" das Feld "Betrag" auf "75,00 €"
@@ -99,7 +99,7 @@ Tags: UC-016, PK-52
 Tags: UC-016, PK-52, BR-0077
 
 * Testdaten sind zurückgesetzt
-* "jonas.weber" meldet sich mit der PIN "13579" an
+* "{{KUNDE_JONAS}}" meldet sich mit der PIN "{{KUNDE_JONAS_PIN}}" an
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin ändert beim Dauerauftrag "Hausverwaltung Weber" das Feld "Betrag" auf "700,00 €"
 * Die Daueraufträge zeigen die Meldung "Dauerauftrag geändert."
@@ -113,7 +113,7 @@ Tags: UC-016, PK-52, BR-0077
 Tags: UC-016, PK-52, BR-0077
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
 * Die Kundin ändert beim Dauerauftrag "Möbel Nord GmbH" das Feld "Erster Ausführungstag" auf "gestern"
@@ -124,7 +124,7 @@ Tags: UC-016, PK-52, BR-0077
 Tags: UC-016, PK-52
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
 * Die Kundin legt einen Dauerauftrag an Empfänger "Stadtwerke Nord" mit IBAN "DE44 5001 0517 5407 3249 31", Betrag "85,00 €", Verwendungszweck "Abschlag Strom", Turnus "vierteljährlich", erstem Ausführungstag "in 20 Tagen" und Enddatum "" an
@@ -140,7 +140,7 @@ Tags: UC-016, PK-52
 Tags: UC-016, PK-52
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
 * Die Kundin wählt den Dauerauftrag "Möbel Nord GmbH" zum Löschen und antwortet auf die Sicherheitsabfrage "Nein"
@@ -161,7 +161,7 @@ Tags: UC-016, PK-52, BR-0078, NFR-001
 Tags: UC-016, PK-52, BR-0077
 
 * Testdaten sind zurückgesetzt
-* "jonas.weber" meldet sich mit der PIN "13579" an
+* "{{KUNDE_JONAS}}" meldet sich mit der PIN "{{KUNDE_JONAS_PIN}}" an
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin ändert beim Dauerauftrag "Hausverwaltung Weber" das Feld "Enddatum" auf "vor 40 Tagen"
 * Die Daueraufträge zeigen die Meldung "Das Enddatum darf nicht vor dem ersten Ausführungstag liegen."
@@ -171,7 +171,7 @@ Tags: UC-016, PK-52, BR-0077
 Tags: UC-016, PK-52
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin legt einen Dauerauftrag an Empfänger "Stadtwerke Nord" mit IBAN "DE44 5001 0517 5407 3249 31", Betrag "85,00 €", Verwendungszweck "Abschlag Strom", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
 * Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
@@ -186,7 +186,7 @@ Tags: UC-016, PK-52
 Tags: UC-016, PK-52, BR-0077
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "heute" und Enddatum "" an
 * Die Daueraufträge zeigen die Meldung "Dauerauftrag gespeichert."
@@ -196,7 +196,7 @@ Tags: UC-016, PK-52, BR-0077
 Tags: UC-016, PK-52, BR-0077
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "50,00 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "in 5 Tagen" an
 * Die Daueraufträge zeigen die Meldung "Dauerauftrag gespeichert."
@@ -206,7 +206,7 @@ Tags: UC-016, PK-52, BR-0077
 Tags: UC-016, PK-52
 
 * Testdaten sind zurückgesetzt
-* "lena.hoffmann" meldet sich mit der PIN "24680" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin öffnet die Daueraufträge
 * Die Kundin legt einen Dauerauftrag an Empfänger "Möbel Nord GmbH" mit IBAN "DE89 3704 0044 0532 0130 00", Betrag "10,555 €", Verwendungszweck "Rechnung 4711", Turnus "monatlich", erstem Ausführungstag "in 5 Tagen" und Enddatum "" an
 * Die Daueraufträge zeigen die Meldung "Die Angaben zum Dauerauftrag sind unvollständig oder ungültig."

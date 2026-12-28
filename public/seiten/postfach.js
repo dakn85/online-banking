@@ -34,6 +34,12 @@
           ${leer ? `<div class="flaeche leer">${symbol('postfach')}<strong role="status">Keine Nachrichten.</strong>Neue Nachrichten der Bank erscheinen hier.</div>` : `
           <div class="postfach__raster">
             <section class="flaeche postfach__liste" aria-label="Nachrichten"><ul class="liste" data-felder="Absender|Betreff|Datum|Status">${liste.nachrichten.map(zeile).join('')}</ul></section>
+            <div class="postfach__lesen">
+            <form class="flaeche postfach__auswahl" aria-label="Nachricht öffnen">
+              <div class="feld"><label for="nachrichtOeffnen">Nachricht zum Öffnen</label>
+                <select id="nachrichtOeffnen" name="nachrichtOeffnen">${liste.nachrichten.map(n => `<option value="${html(n.nachrichtId)}" data-status="${n.gelesen ? 'gelesen' : 'ungelesen'}"${geoeffnet && geoeffnet.nachrichtId === n.nachrichtId ? ' selected' : ''}>${html(n.betreff)}</option>`).join('')}</select></div>
+              <button type="submit" class="knopf knopf--klein">Öffnen</button>
+            </form>
             ${geoeffnet ? `<article class="flaeche lesen" aria-labelledby="lesen-betreff">
               <div class="lesen__kopf"><div>
                 <h2 id="lesen-betreff">${html(geoeffnet.betreff)}</h2>
@@ -41,7 +47,9 @@
               </div>
               <button type="button" class="symbolknopf symbolknopf--gefahr" data-loeschen="${html(geoeffnet.nachrichtId)}" aria-label="Nachricht löschen" title="Löschen">${symbol('muell')}</button></div>
               <div id="nachrichtText">${html(geoeffnet.text)}</div>
+              <div class="lesen__aktionen"><button type="button" class="knopf knopf--klein" data-ungelesen="${html(geoeffnet.nachrichtId)}">Als ungelesen markieren</button></div>
             </article>` : `<div class="flaeche lesen lesen--leer">${symbol('postfach', 28)}<p>Wählen Sie eine Nachricht, um sie zu lesen.</p></div>`}
+            </div>
           </div>`}
           ${abfrage && zuLoeschen ? Aventa.rueckfrage({ frage: 'Nachricht löschen?', text: `„${zuLoeschen.betreff}“ wird endgültig entfernt.` }) : ''}
         </div>`;
@@ -61,12 +69,24 @@
       }
 
       function verdrahten() {
-        flaeche.querySelectorAll('[data-oeffnen]').forEach(k => k.addEventListener('click', async () => {
-          const id = k.dataset.oeffnen;
+        const oeffnen = async id => {
           try {
             const nachricht = await Aventa.api(`/api/nachrichten/${encodeURIComponent(id)}`, { method: 'PATCH' });
             await laden();
             geoeffnet = { ...liste.nachrichten.find(n => n.nachrichtId === id), ...nachricht, nachrichtId: id };
+            zeigen();
+          } catch (fehler) { geoeffnet = null; await fehlerbehandeln(fehler); }
+        };
+        flaeche.querySelectorAll('[data-oeffnen]').forEach(k => k.addEventListener('click', () => oeffnen(k.dataset.oeffnen)));
+        const auswahl = flaeche.querySelector('.postfach__auswahl');
+        if (auswahl) auswahl.addEventListener('submit', e => { e.preventDefault(); oeffnen(auswahl.querySelector('select').value); });
+        // UC-020 A7: Lesestatus wieder auf ungelesen, der Text bleibt stehen; Liste und Zahl kommen neu vom Dienst.
+        flaeche.querySelectorAll('[data-ungelesen]').forEach(k => k.addEventListener('click', async () => {
+          const id = k.dataset.ungelesen;
+          try {
+            const nachricht = await Aventa.api(`/api/nachrichten/${encodeURIComponent(id)}/ungelesen`, { method: 'PATCH' });
+            await laden();
+            geoeffnet = { ...geoeffnet, ...nachricht, nachrichtId: id };
             zeigen();
           } catch (fehler) { geoeffnet = null; await fehlerbehandeln(fehler); }
         }));

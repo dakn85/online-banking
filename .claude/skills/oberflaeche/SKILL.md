@@ -15,7 +15,7 @@ Online-Banking für Privatkunden. Die Oberfläche soll sich anfühlen wie eine g
 
 ## Haltung
 
-- **Eine kräftige Stelle je Seite, alles andere ruhig.** Kräftig sind nur die Vermögenskarte im Finanzstatus und die Debitkarte: Tannengrün mit dem Guillochen-Muster der Anmeldeseite (`Marke.guilloche`). Sonst weiße Flächen auf hellem Grau-Grün, feine Linien, keine Schatten (nur Blatt und Dialog schweben).
+- **Eine kräftige Stelle je Seite, alles andere ruhig.** Kräftig sind nur die Vermögenskarte im Finanzstatus, die Depotkarte und die Debitkarte: Tannengrün mit dem Guillochen-Muster der Anmeldeseite (`Marke.guilloche`). Sonst weiße Flächen auf hellem Grau-Grün, feine Linien, keine Schatten (nur Blatt und Dialog schweben).
 - **Geld steht rechts und ist groß.** Beträge mit Tabellenziffern, rechtsbündig; Eingänge grün (`.plus`), Ausgänge in Tinte, nur ein negativer Saldo rot (`.minus`).
 - **Die Aktion sitzt am Gegenstand.** Ändern und Löschen stehen an der Zeile, nicht in einer Auswahlliste „… zum Ändern“. Überweisen steht am Girokonto und an der Vorlage.
 - **Eine Hauptaktion je Seite**, rechts im Seitenkopf (`#kopf-aktion`, `.knopf--haupt`); auf dem Telefon schwebt sie über der Tab-Leiste.
@@ -35,7 +35,7 @@ Schrift: Inter 400/500/600, Ziffern tabellarisch. Seitentitel 30 px, Abschnitte 
 
 ## Rahmen
 
-- Desktop: helle Seitenleiste links (Navigation in Gruppen „Zahlungen“ und „Service“, Kunde unten), Inhalt bis 1120 px.
+- Desktop: helle Seitenleiste links (Navigation in Gruppen „Zahlungen“, „Wertpapiere“ und „Service“, Kunde unten), Inhalt bis 1120 px.
 - Telefon (≤ 860 px): Tab-Leiste unten (Übersicht, Überweisen, Aufträge, Postfach, Mehr); „Mehr“ schiebt die ganze Navigation von unten herein. Jede Funktion steht in der Navigation `#hauptnavigation`.
 - Unterseiten eines Kontos (Umsätze, Ausgabenanalyse, Debitkarte, Kontoauszug) markieren „Finanzstatus“ (`BEREICH` in `app.js`) und haben oben einen Zurück-Verweis (`.zurueck`).
 
@@ -44,7 +44,9 @@ Schrift: Inter 400/500/600, Ziffern tabellarisch. Seitentitel 30 px, Abschnitte 
 1. **Übersicht** (Finanzstatus): Vermögenskarte mit Schnellzugriff, Konten als Karten (`.kontenliste`, das Girokonto doppelt breit), darunter Vorschau und Verweise (`.uebersicht`).
 2. **Liste** (Umsätze, Daueraufträge, Vorlagen, Vorgemerkte): Kopf mit Hauptaktion, ggf. Filterleiste (`.filterleiste`, Segmentschalter `.segmente` statt Auswahlliste bei 2–4 Möglichkeiten), dann **eine** Fläche mit der Liste. Anlegen und Ändern im **Blatt**, Löschen über die **Rückfrage**.
 3. **Lesen** (Postfach): Liste links, geöffneter Eintrag rechts; ein Klick auf die Zeile öffnet.
-4. **Formular** (Überweisung, Umbuchung, Tageslimit, Daten, Kontoauszug): `.formseite` mit `.formkarte` links (bündig mit dem Titel) und `.seitenkarte` rechts für den Kontext (Konto, Limit, Verweise). Mehrstufig mit `.schritte`. Felder in sinnvollen Paaren (`.raster-2`), Beträge in `.feld--betrag`.
+4. **Depot** (UC-027): Depotkarte (`.depotkarte`, Tanne mit Guillochen) mit dem Depotwert groß, daneben `.live` (pulsierender Punkt, „Kurse live · Stand …“), darunter Kennzahlen als helle Glaskacheln (`.depotkarte__kennzahl`: Euro groß, Prozent als `.tendenz--hell`). Darunter die Positionen als **Positionsliste** (`.position`): eine Liste mit Spalten, weil Kurse und Werte untereinander verglichen werden; am Desktop mit Spaltenkopf (`.position--kopf`, nur zur Ansicht), auf dem Telefon je Position das Papier oben und die Werte in zwei Spalten mit Bezeichnung darüber.
+5. **Suche** (UC-028 Wertpapiersuche): eine Suchkarte (`.suchkarte`) mit einem großen Suchfeld (`.feld--gross`), darunter die Treffer als Liste (`.treffer`) mit Kurs und Tendenz rechts und „Öffnen“ an der Zeile; die ganze Zeile öffnet. Unter der Mindestlänge und ohne Treffer steht der Hinweis in der leeren Fläche. Der Suchbegriff steht in der Adresse (`?q=`), damit „Zurück“ dieselben Treffer zeigt.
+6. **Formular** (Überweisung, Umbuchung, Tageslimit, Daten, Kontoauszug): `.formseite` mit `.formkarte` links (bündig mit dem Titel) und `.seitenkarte` rechts für den Kontext (Konto, Limit, Verweise). Mehrstufig mit `.schritte`. Felder in sinnvollen Paaren (`.raster-2`), Beträge in `.feld--betrag`.
 
 ## Bausteine (app.js `Aventa.*`, styles.css)
 
@@ -54,6 +56,8 @@ Schrift: Inter 400/500/600, Ziffern tabellarisch. Seitentitel 30 px, Abschnitte 
 - **Rückfrage** `Aventa.rueckfrage({ frage, text, nein, ja })`: kleiner Dialog „Sicherheitsabfrage“, „Nein“/„Abbrechen“ links mit Fokus, die gefährliche Aktion rot.
 - **Meldungen** `Aventa.meldungen({ erfolg, fehler })` oben auf der Seite (`role="status"` / `role="alert"`).
 - **Symbole** `Aventa.symbol(name)`: 20×20, Strich 1,6, Liste in `SYMBOLE` (app.js). Neue Symbole im selben Stil ergänzen.
+- **Tendenz** `.tendenz` (+ `.plus`/`.minus`): Veränderung in Prozent als kleines rundes Etikett, grün steigend, rot fallend, neutral bei 0; auf Tanne `.tendenz--hell`. Beträge mit Vorzeichen über `Intl.NumberFormat(…, { signDisplay: 'exceptZero' })`.
+- **Live-Kurs** `.kurs` mit `data-wert`: Eine Seite mit Kursen fragt im Takt des Dienstes neu ab und setzt nur geänderte Werte (kein Neuaufbau, Fokus und Scroll bleiben); ein neuer Kurs blinkt kurz grün (`.kurs--hoch`) oder rot (`.kurs--runter`). Ohne Bewegung (`prefers-reduced-motion`) bleibt es beim neuen Wert.
 - **Format**: `Aventa.euro`, `Aventa.datum` (TT.MM.JJJJ), `Aventa.iban` (Vierergruppen), `Aventa.html` für jeden Text aus dem Dienst.
 - **Abrufe** `Aventa.api(pfad)`; was nur ergänzt (Vorschau, Zähler), mit `{ nebenbei: true }`: Es leitet ohne Sitzung nicht zur Anmeldung um.
 

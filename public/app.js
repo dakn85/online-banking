@@ -8,6 +8,7 @@
 
   /** Symbole auf 20×20, Strich wie die Navigation. */
   const SYMBOLE = {
+    haken: 'M4.5 10.5 8 14l7.5-8',
     ueberweisen: 'M3.5 7h12m-3.5-3.5L15.5 7 12 10.5M16.5 13h-12M8 9.5 4.5 13 8 16.5',
     umbuchen: 'M6 3.5v13M6 16.5 3.5 14M6 16.5 8.5 14M14 16.5v-13M14 3.5 11.5 6M14 3.5 16.5 6',
     dauerauftrag: 'M16 10a6 6 0 1 1-1.8-4.3M16 3.5v3h-3M10 7v3.2l2 1.3',
@@ -33,6 +34,7 @@
     giro: 'M3 7h14v9H3zM3 10h14',
     tagesgeld: 'M4 14l4-4 3 3 5-6M12 7h4v4',
     leer: 'M3.5 11.5 6 4.5h8l2.5 7v4h-13zM3.5 11.5h4l1 2h3l1-2h4',
+    depot: 'M3.5 16.5h13M5.5 13.5V10M9 13.5V7.5M12.5 13.5V9M16 13.5V5M4.5 8.5 8.5 5l3.5 2.5 4-4',
   };
   const symbol = (name, groesse = 20) => `<svg class="symbol" width="${groesse}" height="${groesse}" viewBox="0 0 20 20" aria-hidden="true"><path d="${SYMBOLE[name] || ''}"/></svg>`;
 
@@ -107,7 +109,7 @@
 
   const BEREICH = {
     '/umsaetze': '/finanzstatus', '/ausgabenanalyse': '/finanzstatus', '/debitkarte': '/finanzstatus', '/kontoauszug': '/finanzstatus',
-    '/vorgemerkte-ueberweisungen': '/ueberweisung',
+    '/vorgemerkte-ueberweisungen': '/ueberweisung', '/wertpapier': '/wertpapiere', '/wertpapierorder': '/wertpapiere',
   };
 
   function tageszeit() {

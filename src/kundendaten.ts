@@ -1,4 +1,5 @@
 /* UC-023 Persönliche Daten anzeigen und ändern: BR-0096, BR-0097, je Kundin im Speicher (ADR-002). Kennt kein HTTP. */
+import { abfrage, mitDatenbank, transaktion, zuruecksetzen as datenbankZuruecksetzen } from './datenbank';
 import { Auswahl, istDemokunde } from './kunden';
 import { nachrichtAnlegen } from './nachrichten';
 
@@ -28,20 +29,24 @@ const AUSGANGSSTAND: Record<string, Kundendaten> = {
   'jonas.weber': { strasse: 'Hauptstraße 5', postleitzahl: '80331', ort: 'München', email: 'jonas.weber@example.org', telefonnummer: '+49 89 7654321' },
   'maria.schulz': { strasse: 'Elbchaussee 40', postleitzahl: '22763', ort: 'Hamburg', email: 'maria.schulz@example.org', telefonnummer: '+49 40 2345678' },
 };
-const lastkunde = (kennung: string): Kundendaten => ({
+export const lastkunde = (kennung: string): Kundendaten => ({
   strasse: 'Teststraße 1', postleitzahl: '10115', ort: 'Berlin', email: `${kennung}@example.org`, telefonnummer: '+49 30 1234567',
 });
 
-/** Geänderte Stände je Kennung; wer fehlt, hat den Ausgangsstand. */
+/** Geänderte Stände je Kennung; wer fehlt, hat den Ausgangsstand. Mit Datenbank stehen die Angaben an der Kundin (Tabelle kunde). */
 const stand = new Map<string, Kundendaten>();
 
 /** Setzt die Daten der ausgewählten Kennungen auf den Ausgangsstand; ohne Auswahl die der Demo-Kundinnen. */
-export function zuruecksetzen(auswahl: Auswahl = istDemokunde): void {
+export async function zuruecksetzen(auswahl: Auswahl = istDemokunde): Promise<void> {
+  if (mitDatenbank) return datenbankZuruecksetzen(auswahl);
   for (const kennung of [...stand.keys()]) if (auswahl(kennung)) stand.delete(kennung);
 }
 
-export function lesen(kennung: string): Kundendaten {
-  return { ...(stand.get(kennung) ?? AUSGANGSSTAND[kennung] ?? lastkunde(kennung)) };
+export async function lesen(kennung: string): Promise<Kundendaten> {
+  const gespeichert = mitDatenbank
+    ? (await abfrage<Kundendaten>('SELECT strasse, postleitzahl, ort, email, telefonnummer FROM kunde WHERE kennung = $1', [kennung]))[0]
+    : stand.get(kennung);
+  return { ...(gespeichert ?? AUSGANGSSTAND[kennung] ?? lastkunde(kennung)) };
 }
 
 const bereinigt = (wert: unknown): string | undefined => (typeof wert === 'string' ? wert.trim() : undefined);
@@ -76,11 +81,18 @@ function geaendertText(alt: Kundendaten, neu: Kundendaten): string {
 }
 
 /** UC-023 Schritte 4 und 5: Felder prüfen (400), dann TAN (422, BR-0096), speichern und bei Änderung genau eine Nachricht (BR-0097). */
-export function aendern(kennung: string, auftrag: unknown): Kundendaten {
+export async function aendern(kennung: string, auftrag: unknown): Promise<Kundendaten> {
   const { daten, tan } = pruefen(auftrag && typeof auftrag === 'object' ? auftrag as Record<string, unknown> : {});
   if (tan !== TAN) throw new Kundendatenfehler(422, TAN_FALSCH);
-  const geaendert = geaendertText(lesen(kennung), daten);
-  stand.set(kennung, daten);
-  if (geaendert) nachrichtAnlegen(kennung, { absender: ABSENDER, betreff: BETREFF, text: geaendert });
-  return lesen(kennung);
+  return transaktion(kennung, async () => {
+    const geaendert = geaendertText(await lesen(kennung), daten);
+    if (mitDatenbank) {
+      await abfrage('UPDATE kunde SET strasse = $2, postleitzahl = $3, ort = $4, email = $5, telefonnummer = $6 WHERE kennung = $1',
+        [kennung, daten.strasse, daten.postleitzahl, daten.ort, daten.email, daten.telefonnummer]);
+    } else {
+      stand.set(kennung, daten);
+    }
+    if (geaendert) await nachrichtAnlegen(kennung, { absender: ABSENDER, betreff: BETREFF, text: geaendert });
+    return lesen(kennung);
+  });
 }
