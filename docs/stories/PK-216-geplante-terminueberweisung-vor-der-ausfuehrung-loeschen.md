@@ -18,6 +18,7 @@ Löschen nach dem Ausführungstag: Die Idee betrifft nur die Löschung vor der A
 
 | Element | Änderung | Zusammenfassung |
 |---|---|---|
+| Vorgemerkte Aufträge der angemeldeten Kundin | Geändert | Beschreibung geändert, Antwort 200 geändert |
 | Terminüberweisung vormerken | Geändert | Beschreibung geändert, Antwort 200 geändert |
 | Vorgemerkten Auftrag löschen | Geändert | Beschreibung geändert, Antwort 404 geändert |
 | Überweisung | Geändert | Beschreibung geändert, Attribut status geändert, Attribut geloescht_am neu |
@@ -32,6 +33,8 @@ Löschen nach dem Ausführungstag: Die Idee betrifft nur die Löschung vor der A
 
 ## Aufgaben für die Umsetzung
 
+- [ ] Vorgemerkte Aufträge der angemeldeten Kundin: Beschreibung geändert
+- [ ] Vorgemerkte Aufträge der angemeldeten Kundin: Antwort 200 geändert
 - [ ] Terminüberweisung vormerken: Beschreibung geändert
 - [ ] Terminüberweisung vormerken: Antwort 200 geändert
 - [ ] Vorgemerkten Auftrag löschen: Beschreibung geändert
@@ -56,7 +59,7 @@ Löschen nach dem Ausführungstag: Die Idee betrifft nur die Löschung vor der A
   _→ ohne Änderung: Bleibt unverändert: Die Maske vorgemerkte-ueberweisungen hat die Aktion „Löschen“ an der Zeile, die Rückfrage mit „Ja“ und „Nein“, den Aufruf DELETE /api/terminueberweisungen/{auftragsId} und die Meldung „Vorgemerkter Auftrag gelöscht.“ bereits; das Löschen braucht dort kein neues Feld und keine neue Aktion._
 - Darf die Kundin eine Terminüberweisung noch löschen, deren Ausführungstag erreicht oder verstrichen ist, die aber weiter als vorgemerkt in der Liste steht?
   **Antwort:** Ja, ein vorgemerkter Auftrag bleibt löschbar; der Ausführungstag begrenzt das Löschen nicht, solange keine Ausführung stattfindet (die folgt mit PK-119).
-  _→ eingearbeitet in UC-017, BR-0080, Überweisung, POST /api/terminueberweisungen, DELETE /api/terminueberweisungen/{auftragsId}, vorgemerkte-ueberweisungen_
+  _→ eingearbeitet in UC-017, BR-0080, Überweisung, POST /api/terminueberweisungen, DELETE /api/terminueberweisungen/{auftragsId}, vorgemerkte-ueberweisungen · 4c64f0c_
 - Bestätigen Sie bitte diese Punkte zum Löschen der Terminüberweisung; Abweichendes schreiben Sie in eigenen Worten. 1. Der Lösch-Endpunkt ist der bestehende DELETE /api/terminueberweisungen/{auftragsId}; es entsteht kein zweiter Endpunkt mit dem Pfadparameter terminueberweisungId.: Es bleibt beim bestehenden Endpunkt mit dem Pfadparameter auftragsId; NFR-001 und die OpenAPI führen ihn bereits, die Aufzählung bleibt unverändert. (Grundlage: Endpunkt DELETE /api/terminueberweisungen/{auftragsId} (Bestand aus PK-53)) 2. Wie die Entität Überweisung das Löschen abbildet: gelöschter Auftrag bleibt gespeichert, verschwindet aus der Liste und gilt als nicht mehr vorgemerkt.: Die Entität trägt den Löschzeitpunkt geloescht_am; der Status bleibt vorgemerkt, und die Liste zeigt nur Aufträge ohne geloescht_am. (Grundlage: Entität Überweisung und BR-0080 (Bestand aus PK-53)) 3. Was die Kundin sieht, wenn der Dienst das Löschen mit 404 ablehnt, etwa weil der Auftrag in einem anderen Fenster schon gelöscht ist oder einer anderen Kundin gehört.: Der Dienst antwortet mit 404 und dem Text „Der vorgemerkte Auftrag existiert nicht mehr.“ im Feld fehler; die Maske zeigt ihn mit der neu geladenen Liste. (Grundlage: Endpunkt DELETE /api/dauerauftraege/{dauerauftragId} und UC-016 A10) 4. Rückfrage vor dem Löschen und Rückmeldung danach.: Die Rückfrage lautet „Vorgemerkten Auftrag löschen?“ mit „Ja“ und „Nein“; danach zeigt die Maske die neu geladene Liste mit „Vorgemerkter Auftrag gelöscht.“ (Grundlage: Maske vorgemerkte-ueberweisungen und UC-016 A7, A9)
   **Antwort:** Alle Punkte wie aufgeführt übernehmen
-  _→ eingearbeitet in UC-017, BR-0080, Überweisung, POST /api/terminueberweisungen, DELETE /api/terminueberweisungen/{auftragsId}, vorgemerkte-ueberweisungen_
+  _→ eingearbeitet in UC-017, BR-0080, Überweisung, POST /api/terminueberweisungen, DELETE /api/terminueberweisungen/{auftragsId}, vorgemerkte-ueberweisungen · 4c64f0c_

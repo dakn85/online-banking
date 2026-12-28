@@ -737,13 +737,13 @@ paths:
                 $ref: "#/components/schemas/Fehler"
     get:
       summary: Vorgemerkte Aufträge der angemeldeten Kundin
-      description: Liefert die Aufträge mit Status vorgemerkt der angemeldeten Kundin (BR-0080), nach Ausführungstag aufsteigend, bei gleichem Tag der früher vorgemerkte zuerst. Ohne vorgemerkten Auftrag ist die Liste leer; ohne gültige Sitzung antwortet der Dienst mit 401.
+      description: Liefert die Aufträge mit Status vorgemerkt und ohne Löschzeitpunkt geloescht_am der angemeldeten Kundin (BR-0080), nach Ausführungstag aufsteigend, bei gleichem Tag der früher vorgemerkte zuerst. Ein gelöschter Auftrag bleibt mit geloescht_am gespeichert, behält den Status vorgemerkt und erscheint in dieser Liste nicht. Ohne vorgemerkten Auftrag ist die Liste leer; ohne gültige Sitzung antwortet der Dienst mit 401.
       operationId: terminueberweisungenAbrufen
       tags:
         - Überweisung
       responses:
         "200":
-          description: Vorgemerkte Aufträge der Kundin
+          description: Vorgemerkte, nicht gelöschte Aufträge der Kundin
           content:
             application/json:
               schema:
