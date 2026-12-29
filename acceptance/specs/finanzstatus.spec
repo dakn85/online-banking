@@ -130,3 +130,41 @@ Tags: UC-001, PK-85
 * Testdaten sind zurückgesetzt
 * "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Antwort auf den Aufruf "GET /api/konten" liefert für das Konto "Tagesgeldkonto" den eigenen Namen "null"
+
+## Die erste Anmeldung zeigt den Hinweis statt eines Zeitpunkts
+
+Tags: UC-001, PK-219, BR-0144
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Der Finanzstatus zeigt als letzte Anmeldung den Hinweis "Dies ist Ihre erste Anmeldung."
+
+## Die zweite Anmeldung zeigt den Zeitpunkt der ersten Anmeldung
+
+Tags: UC-001, PK-219, BR-0145
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin meldet sich ab
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Der Finanzstatus zeigt als letzte Anmeldung einen Zeitpunkt, der höchstens "5" Minuten zurückliegt
+
+## Eine fehlgeschlagene Anmeldung zählt nicht als letzte Anmeldung
+
+Tags: UC-001, PK-219, BR-0145
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "00000" an
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Der Finanzstatus zeigt als letzte Anmeldung den Hinweis "Dies ist Ihre erste Anmeldung."
+
+## Der Zeitpunkt der letzten Anmeldung bleibt beim erneuten Aufruf des Finanzstatus gleich
+
+Tags: UC-001, PK-219, BR-0144
+
+* Testdaten sind zurückgesetzt
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin meldet sich ab
+* "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Die Kundin ruft den Finanzstatus erneut auf
+* Der Finanzstatus zeigt als letzte Anmeldung einen Zeitpunkt, der höchstens "5" Minuten zurückliegt

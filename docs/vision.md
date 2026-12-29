@@ -36,6 +36,7 @@ Online-Banking der Aventa Bank für Privatkunden. Die Kundin meldet sich mit Ken
 | Z-20 | Wertpapierdetail mit Kursverlauf und eigenem Bestand einsehen | Anteil der Wertpapierdetails, die die Maske Wertpapierdetail mit Kurs, Veränderung heute, Geld- und Briefkurs, Tageshoch, Tagestief, dem Kursverlauf über 1 Tag, 1 Woche, 1 Monat und 1 Jahr und dem eigenen Bestand zeigen | 100 % |
 | Z-21 | Wertpapierorder selbst erfassen und bestätigen | Anteil der Bestätigungen einer Kauf- oder Verkaufsorder zu einem Wertpapier des festen Angebots, die der Dienst erfasst und genau einmal ausführt oder offen anlegt | 100 % |
 | Z-22 | Namensabgleich vor dem Freigeben einer Überweisung | Anteil der Zusammenfassungen einer sofortigen Überweisung, die vor dem Freigeben das Ergebnis des Namensabgleichs des Empfängernamens zur IBAN zeigen und bei fehlender Übereinstimmung den Hinweis, ohne die Freigabe zu blockieren | 100 % |
+| Z-23 | Letzte Anmeldung im Finanzstatus sehen | Anteil der Finanzstatus-Aufrufe, die den Zeitpunkt der vorherigen Anmeldung oder den Hinweis auf die erste Anmeldung zeigen | 100 % |
 
 ## Abgrenzung
 

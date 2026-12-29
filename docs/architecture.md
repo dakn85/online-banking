@@ -136,7 +136,7 @@ sequenceDiagram
 
 Der Ablauf zeigt, dass die Sitzung im Dienst entsteht und jede angemeldete Seite sie erneut prüft; ohne gültige Sitzung sieht die Kundin nur die Anmeldung (NFR-001).
 
-Die Anmeldung ist `POST /api/anmeldung` mit JSON `{kennung, pin}`. Passt beides, antwortet der Dienst mit 200 und `{name}` und setzt das Cookie `aventa_sitzung`; sonst kommt 401 mit `{fehler: "Kennung oder PIN ist falsch."}`, gleich ob die Kennung unbekannt oder die PIN falsch ist. `GET /api/sitzung` nennt Name und Kundennummer für den Rahmen, `POST /api/abmeldung` beendet die Sitzung und antwortet immer mit 204. Jeder geschützte Endpunkt holt die Kundin aus der Sitzung; Konten, Umsätze, Überweisungen, Empfängervorlagen, Daueraufträge und persönliche Daten gehen nur über ihre Kennung, eine Kennung im Auftrag oder in der Adresse gibt es nicht.
+Die Anmeldung ist `POST /api/anmeldung` mit JSON `{kennung, pin}`. Passt beides, antwortet der Dienst mit 200 und `{name}` und setzt das Cookie `aventa_sitzung`; sonst kommt 401 mit `{fehler: "Kennung oder PIN ist falsch."}`, gleich ob die Kennung unbekannt oder die PIN falsch ist. `GET /api/sitzung` nennt Name und Kundennummer für den Rahmen und den Zeitpunkt der Anmeldung vor dieser Sitzung für den Finanzstatus; diesen Zeitpunkt hält die Anmeldung am Kunden fest und übergibt ihn bei der nächsten Anmeldung an die Sitzung (BR-0145), `POST /api/abmeldung` beendet die Sitzung und antwortet immer mit 204. Jeder geschützte Endpunkt holt die Kundin aus der Sitzung; Konten, Umsätze, Überweisungen, Empfängervorlagen, Daueraufträge und persönliche Daten gehen nur über ihre Kennung, eine Kennung im Auftrag oder in der Adresse gibt es nicht.
 
 ### Überweisung mit genau einmaliger Ausführung
 

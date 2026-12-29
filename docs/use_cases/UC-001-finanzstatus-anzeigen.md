@@ -7,7 +7,7 @@
 **Bereich:** Finanzstatus  
 **Primärakteur:** Privatkundin  
 **Ziel:** Die Kundin sieht alle ihre Konten mit Kontoname, IBAN und Saldo sowie ihr Gesamtvermögen auf einen Blick.  
-**Ziele:** Z-1, Z-2, Z-3, Z-4, Z-17  
+**Ziele:** Z-1, Z-2, Z-3, Z-4, Z-17, Z-23  
 **Anforderungen:** NFR-001, C-001
 
 ## Vorbedingungen
@@ -27,6 +27,7 @@
 9. Das System zeigt in jeder Zeile den Knopf „Name vergeben“; er öffnet das Blatt „Eigenen Namen vergeben“ für dieses Konto (A3).
 10. Die Kundin liest Salden und Gesamtvermögen ab.
 11. Das System zeigt im Kopf den Knopf „Umbuchen“; er öffnet die Umbuchung zwischen den eigenen Konten (UC-021).
+12. Das System zeigt im Kopf unter der Begrüßung die Zeile „Letzte Anmeldung“ mit Datum und Uhrzeit der Anmeldung vor dieser Sitzung, als „TT.MM.JJJJ, HH:mm Uhr“ in der Zeit von Europe/Berlin (BR-0144); der Dienst liefert den Zeitpunkt in GET /api/sitzung als vorherigeAnmeldung und hat ihn bei der Anmeldung festgehalten (BR-0145). Gibt es keine frühere Anmeldung, geht der Ablauf bei A6 weiter.
 
 ## Alternativabläufe
 
@@ -73,6 +74,15 @@
 1. Der Dienst antwortet mit Status 404; das System speichert nichts und zeigt „Das Konto wurde nicht gefunden.“.
 2. Die Kundin ruft den Finanzstatus neu auf; der Ablauf beginnt bei Schritt 1, oder sie wechselt auf eine andere Seite.
 
+### A6: Erste Anmeldung
+
+**Auslöser:** Es gibt keine Anmeldung vor dieser Sitzung, etwa bei der ersten Anmeldung der Kundin oder nach dem Test-Reset; vorherigeAnmeldung ist null. (Schritt 11).  
+**Ablauf:**
+
+1. Das System zeigt in der Zeile „Letzte Anmeldung“ statt eines Zeitpunkts den Hinweis „Dies ist Ihre erste Anmeldung.“ (BR-0144).
+
+**Danach:** Ende
+
 ## Sequenzdiagramm
 
 ```mermaid
@@ -111,6 +121,14 @@ Nur das Girokonto hat einen Dispositionsrahmen. Sein verfügbarer Betrag ist der
 
 Der Dienst setzt und ändert einen eigenen Kontonamen nur an einem Konto der angemeldeten Kundin: Er sucht das Konto über die IBAN im Aufruf unter der Kennung der Sitzung. Gehört die IBAN zu keinem Konto der Kundin, ändert er nichts und antwortet mit Status 404 und „Das Konto wurde nicht gefunden.“. Zwei Konten derselben Kundin dürfen denselben eigenen Namen tragen. Der eigene Name ersetzt den Kontonamen nicht: Kontoname, Art, IBAN und Saldo des Kontos bleiben unverändert, und es gibt keine TAN-Bestätigung und keine Nachricht im Postfach.
 
+### BR-0144: Anzeige der letzten Anmeldung
+
+Der Finanzstatus zeigt den Zeitpunkt der Anmeldung vor der aktuellen Sitzung, nicht den der aktuellen. Er gilt für die ganze Sitzung: Jeder Aufruf des Finanzstatus zeigt denselben Zeitpunkt, auch wenn sich die Kundin zwischendurch anderswo anmeldet. Gibt es keine frühere erfolgreiche Anmeldung, zeigt er statt des Zeitpunkts den festen Hinweis „Dies ist Ihre erste Anmeldung.“. Fehlgeschlagene Anmeldungen zählen nicht. Ohne gültige Sitzung zeigt der Dienst nichts und antwortet wie bei A1 mit 401.
+
+### BR-0145: Zeitpunkt der Anmeldung festhalten
+
+Bei jeder erfolgreichen Anmeldung (POST /api/anmeldung mit Status 200) übernimmt der Dienst den bisher am Kunden gespeicherten Zeitpunkt der letzten Anmeldung als vorherigeAnmeldung in die neue Sitzung und speichert den Zeitpunkt dieser Anmeldung am Kunden. Eine Anmeldung mit Status 401 ändert nichts; das Abrufen von GET /api/sitzung zählt nicht als Anmeldung. Der Zeitpunkt liegt nur im Speicher (ADR-002); nach dem Test-Reset und für die Lastkunden gibt es keinen früheren.
+
 ## Notizen
 
-Die Konten sind Demo-Daten (C-001). Der Knopf „Überweisen“ öffnet die Überweisung (UC-002). Der eigene Name liegt am Konto im Speicher (ADR-002) und gehört zum Ausgangsstand des Test-Resets: Nach jedem Reset trägt kein Konto einen eigenen Namen. Die Zeile eines Kontos bleibt über den Kontonamen erreichbar; der eigene Name steht in einer eigenen Spalte daneben.
+Die Konten sind Demo-Daten (C-001). Der Knopf „Überweisen“ öffnet die Überweisung (UC-002). Der eigene Name liegt am Konto im Speicher (ADR-002) und gehört zum Ausgangsstand des Test-Resets: Nach jedem Reset trägt kein Konto einen eigenen Namen. Die Zeile eines Kontos bleibt über den Kontonamen erreichbar; der eigene Name steht in einer eigenen Spalte daneben. Der Zeitpunkt der letzten Anmeldung liegt am Kunden im Speicher (ADR-002) und gehört zum Ausgangsstand des Test-Resets und der Lastkunden: Danach gibt es keine frühere Anmeldung, die erste Anmeldung zeigt den Hinweis, die zweite den Zeitpunkt der ersten.

@@ -2,6 +2,7 @@
   "title": "Finanzstatus",
   "useCases": ["UC-001","UC-003","UC-015","UC-016","UC-018","UC-019","UC-021","UC-023"],
   "fields": [
+    {"name":"letzteAnmeldung","label":"Letzte Anmeldung","kind":"anzeige","attribute":"Kunde.vorherigeAnmeldung"},
     {"name":"gesamtvermoegen","label":"Gesamtvermögen","kind":"anzeige"},
     {"name":"kontoname","label":"Kontoname","kind":"anzeige","attribute":"Konto.kontoname"},
     {"name":"eigenerName","label":"Eigener Name","kind":"anzeige","attribute":"Konto.eigenerName"},
@@ -13,7 +14,6 @@
     {"name":"eigenerNameEingabe","label":"Eigener Name","kind":"text","attribute":"Konto.eigenerName","rules":{"required":true,"maxLength":60}}
   ],
   "actions": [
-    {"label":"Überweisen","useCase":"UC-001#7","screen":"ueberweisung"},
     {"label":"Überweisen","useCase":"UC-001#7","screen":"ueberweisung"},
     {"label":"Umsätze","useCase":"UC-001#8","screen":"umsaetze"},
     {"label":"Tageslimit","useCase":"UC-015#1","screen":"tageslimit"},
@@ -30,6 +30,8 @@
 <header data-wf="kopf" data-stil="ueberzeile" data-erscheinen="einblenden">
   <h1>Finanzstatus</h1>
   <p>Guten Morgen, Lena</p>
+  <p title="Letzte Anmeldung" data-zustand="Standard">Letzte Anmeldung: 28.12.2026, 08:15 Uhr</p>
+  <p data-wf="meldung" role="status" data-zustand="Erste Anmeldung">Dies ist Ihre erste Anmeldung.</p>
 </header>
 <div data-wf="hauptwert" data-verlauf="tief" data-muster="kreise" data-erscheinen="aufsteigen">
   <p>Gesamtvermögen</p>

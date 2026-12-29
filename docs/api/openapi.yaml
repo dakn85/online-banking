@@ -259,7 +259,7 @@ paths:
   /api/anmeldung:
     post:
       summary: Anmelden mit Kennung und PIN
-      description: "Prüft Kennung und PIN gegen die Demo-Kunden (C-001), im Testbetrieb auch gegen die Lastkunden lasttest-001 bis lasttest-300. Die Kennung zählt ohne führende und folgende Leerzeichen und ohne Groß-/Kleinschreibung. Passt beides, legt der Dienst eine Sitzung an und setzt das Cookie aventa_sitzung (HttpOnly, SameSite Lax, Pfad /); alle geschützten Seiten und Endpunkte finden die Kundin über dieses Cookie. Eine unbekannte Kennung und eine falsche PIN beantwortet der Dienst gleich mit 401, ohne zu sagen, was nicht stimmt."
+      description: "Prüft Kennung und PIN gegen die Demo-Kunden (C-001), im Testbetrieb auch gegen die Lastkunden lasttest-001 bis lasttest-300. Die Kennung zählt ohne führende und folgende Leerzeichen und ohne Groß-/Kleinschreibung. Passt beides, legt der Dienst eine Sitzung an und setzt das Cookie aventa_sitzung (HttpOnly, SameSite Lax, Pfad /); alle geschützten Seiten und Endpunkte finden die Kundin über dieses Cookie. Bei jeder erfolgreichen Anmeldung hält der Dienst den Zeitpunkt am Kunden fest und gibt der Sitzung den bisherigen Zeitpunkt als vorherigeAnmeldung mit (BR-0145). Eine unbekannte Kennung und eine falsche PIN beantwortet der Dienst gleich mit 401, ohne zu sagen, was nicht stimmt, und ohne etwas festzuhalten."
       operationId: anmelden
       tags: [ Anmeldung ]
       requestBody:
@@ -276,6 +276,8 @@ paths:
         "401":
           description: Kennung unbekannt oder PIN falsch; Meldung „Kennung oder PIN ist falsch.“
           content: { application/json: { schema: { $ref: '#/components/schemas/Fehler' } } }
+      x-use-cases:
+        - UC-001
   /api/abmeldung:
     post:
       summary: Abmelden
@@ -286,7 +288,7 @@ paths:
   /api/sitzung:
     get:
       summary: Angemeldete Kundin
-      description: "Liefert Name und Kundennummer der angemeldeten Kundin für den Rahmen der Oberfläche. Ohne gültige Sitzung antwortet der Dienst mit 401."
+      description: "Liefert Name und Kundennummer der angemeldeten Kundin für den Rahmen der Oberfläche und den Zeitpunkt der Anmeldung vor dieser Sitzung für den Finanzstatus (BR-0144); vorherigeAnmeldung ist immer vorhanden und null bei der ersten Anmeldung. Ohne gültige Sitzung antwortet der Dienst mit 401."
       operationId: sitzungLesen
       tags: [ Anmeldung ]
       responses:
@@ -296,6 +298,8 @@ paths:
         "401":
           description: Keine gültige Sitzung
           content: { application/json: { schema: { $ref: '#/components/schemas/Fehler' } } }
+      x-use-cases:
+        - UC-001
   /api/test/reset:
     post:
       summary: Demo-Testdaten zurücksetzen (nur Testbetrieb)
@@ -1915,10 +1919,18 @@ components:
           type: string
         kundennummer:
           type: string
+        vorherigeAnmeldung:
+          description: Zeitpunkt der Anmeldung vor dieser Sitzung (UTC); null, solange es keine frühere erfolgreiche Anmeldung gibt
+          type:
+            - string
+            - "null"
+          format: date-time
       required:
         - vorname
         - nachname
         - kundennummer
+        - vorherigeAnmeldung
+      x-entity: Kunde
     Fehler:
       properties:
         fehler:
