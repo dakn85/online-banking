@@ -81,4 +81,4 @@ Anzeige in der Administration oder in Berichten: Nicht gefordert.
   _→ eingearbeitet in UC-001, BR-0144, BR-0145, Kunde, POST /api/anmeldung, GET /api/sitzung, Schema Sitzung, finanzstatus, architektur, ADR-002, vision · ff76359_
 - Die README sagt: Mit DATABASE_URL liegen Kundinnen, Konten und persönliche Daten in Postgres, nur die Sitzungen bleiben im Speicher. BR-0145 und ADR-002 legen den Zeitpunkt der letzten Anmeldung dagegen nur in den Speicher. Wo steht der Zeitpunkt, wenn der Dienst mit DATABASE_URL läuft? (Aussage „Der Zeitpunkt der letzten Anmeldung liegt wie die übrigen Kundendaten nur im…“)
   **Antwort:** Mit DATABASE_URL in Postgres am Kunden, ohne DATABASE_URL im Speicher: Der Zeitpunkt übersteht einen Neustart, Test-Reset und Ausgangsstand der Datenbank setzen ihn zurück; ADR-002, die Entität Kunde und BR-0145 nennen beide Ablagen.
-  _→ eingearbeitet in ADR-002, Kunde, UC-001, BR-0145_
+  _→ eingearbeitet in ADR-002, Kunde, UC-001, BR-0145 · 2acb1d5_

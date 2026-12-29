@@ -146,7 +146,9 @@ Tags: UC-001, PK-219, BR-0145
 * Testdaten sind zurückgesetzt
 * "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin meldet sich ab
+* Die Kundin wartet "4" Sekunden
 * "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
+* Der Finanzstatus zeigt als letzte Anmeldung einen Zeitpunkt, der mindestens "3" Sekunden zurückliegt
 * Der Finanzstatus zeigt als letzte Anmeldung einen Zeitpunkt, der höchstens "5" Minuten zurückliegt
 
 ## Eine fehlgeschlagene Anmeldung zählt nicht als letzte Anmeldung
@@ -165,6 +167,7 @@ Tags: UC-001, PK-219, BR-0144
 * Testdaten sind zurückgesetzt
 * "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
 * Die Kundin meldet sich ab
+* Die Kundin wartet "4" Sekunden
 * "{{KUNDE_LENA}}" meldet sich mit der PIN "{{KUNDE_LENA_PIN}}" an
-* Die Kundin ruft den Finanzstatus erneut auf
-* Der Finanzstatus zeigt als letzte Anmeldung einen Zeitpunkt, der höchstens "5" Minuten zurückliegt
+* Die Kundin meldet sich in einer zweiten Browsersitzung mit Kennung "{{KUNDE_LENA}}" und PIN "{{KUNDE_LENA_PIN}}" an
+* Der Finanzstatus zeigt als letzte Anmeldung einen Zeitpunkt, der mindestens "3" Sekunden zurückliegt
