@@ -34,7 +34,8 @@ Anzeige in der Administration oder in Berichten: Nicht gefordert.
 
 - `acceptance/specs/finanzstatus.spec`: Der Zeitpunkt der letzten Anmeldung bleibt beim erneuten Aufruf des Finanzstatus gleich
 - `acceptance/specs/finanzstatus.spec`: Die erste Anmeldung zeigt den Hinweis statt eines Zeitpunkts
-- `acceptance/specs/finanzstatus.spec`: Die zweite Anmeldung zeigt den Zeitpunkt der ersten Anmeldung
+- `acceptance/specs/finanzstatus.spec`: Die zweite Anmeldung liefert den Zeitpunkt der ersten Anmeldung als vorherigeAnmeldung
+- `acceptance/specs/finanzstatus.spec`: Die zweite Anmeldung zeigt einen Zeitpunkt statt des Hinweises
 - `acceptance/specs/finanzstatus.spec`: Eine fehlgeschlagene Anmeldung zählt nicht als letzte Anmeldung
 
 ## Aufgaben für die Umsetzung
