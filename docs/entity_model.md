@@ -209,7 +209,14 @@ Eine Zeile der Ausgabenanalyse: eine Kategorie mit ihrer Summe und ihrem Anteil 
 
 **Bereich:** Debitkarte  
 
-Die Debitkarte zum Girokonto der Kundin mit ihrem Sperrstatus. Die Kundin erkennt sie an der maskierten Kartennummer.
+Die Debitkarte zum Girokonto der Kundin.
+
+#### Was ein Status bedeutet
+
+| Status | Zahlen | Entsperren |
+|---|---|---|
+| aktiv | ja | nicht nötig |
+| vorübergehend gesperrt | nein | durch die Kundin |
 
 | Attribut | Beschreibung | Datentyp | Länge/Präzision | Validierungsregeln |
 |---|---|---|---|---|
