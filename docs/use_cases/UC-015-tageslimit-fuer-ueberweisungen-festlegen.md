@@ -81,6 +81,8 @@ Umbuchungen zwischen eigenen Konten zählen nicht mit.
 
 ### BR-0146: Hinweis vor dem Limit
 
+Ab 80 Prozent des Limits zeigt die Bank einen Hinweis.
+
 ## Notizen
 
 Die Tageslimit-Prüfung bei der Überweisung (UC-002) läuft gegen das hier gesetzte Limit; dieser Use Case setzt nur das Limit. Das Tageslimit liegt wie die Konten nur im Speicher und gehört zum Ausgangsstand von POST /api/test/reset (ADR-002). Nicht Teil dieses Use Cases: Limit über dem Standardlimit, Freigabe per TAN oder zweitem Faktor, Benachrichtigung, Historie der Änderungen, befristetes Limit mit automatischem Zurücksetzen, Verwaltung des Standardlimits durch die Bank, Limit je Konto oder Empfänger.
