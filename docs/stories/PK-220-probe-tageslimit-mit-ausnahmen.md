@@ -15,6 +15,10 @@ Als Kunde möchte ich mein Tageslimit kennen, damit ich größere Überweisungen
 | BR-0070 Tageslimit der Kundin | Geändert | Text geändert |
 | BR-0146 Hinweis vor dem Limit | Neu | Neu in UC-015 |
 
+## Akzeptanztests
+
+- `acceptance/specs/UC-015-tageslimit-fuer-ueberweisungen-festlegen.spec`: Das Postfach zeigt den Hinweis zum Limit
+
 ## Aufgaben für die Umsetzung
 
 - [ ] Debitkarte: Beschreibung geändert
