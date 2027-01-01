@@ -74,27 +74,40 @@ export async function abfrage<T = Record<string, unknown>>(sql: string, werte: u
  * Führt `schritte` als eine Transaktion aus, je Kennung der Kundin nacheinander (Sperre bis zum Ende der Transaktion),
  * damit Prüfung und Buchung wie im Speicher ohne fremde Änderung dazwischen laufen. Im Speicher und verschachtelt nur `schritte`.
  */
+/** Je Kennung die letzte Transaktion dieses Prozesses; die nächste wartet hier, ohne schon eine Verbindung des Pools zu belegen. */
+const letzteJeKennung = new Map<string, Promise<void>>();
+
 export async function transaktion<T>(kennung: string, schritte: () => Promise<T>): Promise<T> {
   if (!pool || laufend.getStore()) return schritte();
-  await vorbereiten();
-  const verbindung = await geprueft(() => pool.connect());
-  const abgebrochen = (fehler: Error) => console.error(`Datenbank: Verbindung abgebrochen (${fehler.message})`);
-  verbindung.on('error', abgebrochen);
-  let kaputt = false;
-  try {
-    await geprueft(() => verbindung.query('BEGIN'));
-    await geprueft(() => verbindung.query('SELECT pg_advisory_xact_lock(hashtext($1))', [kennung]));
-    const ergebnis = await laufend.run(verbindung, schritte);
-    await geprueft(() => verbindung.query('COMMIT'));
-    return ergebnis;
-  } catch (fehler) {
-    kaputt = fehler instanceof DatenbankNichtErreichbar;
-    if (!kaputt) await verbindung.query('ROLLBACK').catch(() => undefined);
-    throw fehler;
-  } finally {
-    verbindung.off('error', abgebrochen);
-    verbindung.release(kaputt); // eine abgebrochene Verbindung nicht wiederverwenden
-  }
+  const db: Pool = pool;
+  const davor = letzteJeKennung.get(kennung) ?? Promise.resolve();
+  const lauf = davor.then(async () => {
+    await vorbereiten();
+    const verbindung = await geprueft(() => db.connect());
+    const abgebrochen = (fehler: Error) => console.error(`Datenbank: Verbindung abgebrochen (${fehler.message})`);
+    verbindung.on('error', abgebrochen);
+    let kaputt = false;
+    try {
+      await geprueft(() => verbindung.query('BEGIN'));
+      await geprueft(() => verbindung.query('SELECT pg_advisory_xact_lock(hashtext($1))', [kennung]));
+      const ergebnis = await laufend.run(verbindung, schritte);
+      await geprueft(() => verbindung.query('COMMIT'));
+      return ergebnis;
+    } catch (fehler) {
+      kaputt = fehler instanceof DatenbankNichtErreichbar;
+      if (!kaputt) await verbindung.query('ROLLBACK').catch(() => undefined);
+      throw fehler;
+    } finally {
+      verbindung.off('error', abgebrochen);
+      verbindung.release(kaputt); // eine abgebrochene Verbindung nicht wiederverwenden
+    }
+  });
+  const ende = lauf.then(() => undefined, () => undefined);
+  letzteJeKennung.set(kennung, ende);
+  void ende.then(() => {
+    if (letzteJeKennung.get(kennung) === ende) letzteJeKennung.delete(kennung);
+  });
+  return lauf;
 }
 
 const nachDemReset: Array<(auswahl: Auswahl) => Promise<void>> = [];
