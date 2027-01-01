@@ -85,6 +85,8 @@ test('Verkauf, dessen Kurswert die Kosten nicht deckt: abgelehnt, nichts gebucht
 test('Bestätigen Kauf Market: ausgeführt zum Briefkurs, Girokonto belastet, Position gewichtet zugekauft, Umsatz gebucht', async () => {
   await ausgangsstand();
   const vorher = await giro();
+  // Die Saat bucht relativ zum echten Datum, die Order zur festen Zeit JETZT: geprüft wird der Umsatz, der neu dazukommt.
+  const frueher = new Set((await umsaetzeVon(LENA, vorher.iban))!.map(u => u.umsatzId));
   const { neu, order } = await bestaetigen(await kunde(), 'auftrag-1', kaufen(10), JETZT);
   assert.equal(neu, true);
   assert.equal(order.status, 'ausgeführt');
@@ -94,7 +96,9 @@ test('Bestätigen Kauf Market: ausgeführt zum Briefkurs, Girokonto belastet, Po
   const p = (await position(QSW))!;
   assert.equal(p.stueck, 22);
   assert.equal(p.einstandskurs, 158.07, '(12 × 142,80 + 10 × 176,39) / 22');
-  const [umsatz] = (await umsaetzeVon(LENA, vorher.iban))!;
+  const gebucht = (await umsaetzeVon(LENA, vorher.iban))!.filter(u => !frueher.has(u.umsatzId));
+  assert.equal(gebucht.length, 1, 'genau ein Umsatz gebucht');
+  const [umsatz] = gebucht;
   assert.equal(umsatz.gegenpartei, 'Wertpapierkauf');
   assert.equal(umsatz.verwendungszweck, 'Quantis Software SE, 10 Stück zu 176,39 €');
   assert.equal(umsatz.betrag, -1770.30);
